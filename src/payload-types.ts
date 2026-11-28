@@ -679,7 +679,7 @@ export interface ArtistInfo {
    */
   aliases?: string | null;
   /**
-   * 인디 워들에 쓰여요. 비어 있으면 MusicBrainz로 자동으로 채워요.
+   * 인디 워들에 쓰여요. 비어 있으면 MusicBrainz로 자동으로 채워요. K-Pop 장르가 붙은 팀은 「아이돌」로 보여요 (솔로로 골라 두면 솔로).
    */
   kind?: ('solo' | 'band') | null;
   /**

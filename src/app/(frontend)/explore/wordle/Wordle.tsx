@@ -197,6 +197,22 @@ export function Wordle() {
   const won = Boolean(answer && guesses.includes(answer.k))
   const done = won || guesses.length >= TRIES
 
+  // 힌트 3개: ① 장르 하나 ② 발매 연대 ③ 흐린 커버 — 하나씩 열어요
+  const [hints, setHints] = useState(0)
+  useEffect(() => {
+    if (!saveKey) return
+    setHints(Math.min(3, Number(localStorage.getItem(`${saveKey}:h`)) || 0))
+  }, [saveKey])
+  const openHint = () => {
+    const n = Math.min(3, hints + 1)
+    setHints(n)
+    try {
+      localStorage.setItem(`${saveKey}:h`, String(n))
+    } catch {
+      /* 무시 */
+    }
+  }
+
   const suggestions = useMemo(() => {
     const s = norm(q)
     if (!s || !albums) return []
@@ -423,6 +439,25 @@ export function Wordle() {
             </form>
           ) : null}
 
+          {!done && answer ? (
+            <div className="wd-hints">
+              <span className="wd-opt__l">힌트 {hints} / 3</span>
+              {hints >= 1 ? <span className="wd-hint">장르 · {answer.g[0]}</span> : null}
+              {hints >= 2 ? (
+                <span className="wd-hint">발매 · {Math.floor(answer.y / 10) * 10}년대</span>
+              ) : null}
+              {hints >= 3 ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={answer.cv} alt="흐린 커버 힌트" className="wd-hint__cover" />
+              ) : null}
+              {hints < 3 ? (
+                <button type="button" className="text-btn" onClick={openHint}>
+                  {['장르 하나 보기', '발매 연대 보기', '흐린 커버 보기'][hints]}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
+
           {done && answer ? (
             <Result
               answer={answer}
@@ -430,6 +465,7 @@ export function Wordle() {
               rows={rows}
               no={dayNo(date)}
               round={round}
+              hints={hints}
               onAgain={nextRound}
             />
           ) : null}
@@ -542,6 +578,7 @@ function Result({
   no,
   round,
   onAgain,
+  hints,
 }: {
   answer: Album
   won: boolean
@@ -549,6 +586,7 @@ function Result({
   no: number
   round: number
   onAgain: () => void
+  hints: number
 }) {
   const [busy, setBusy] = useState(false)
   const toast = (text: string) =>
@@ -577,7 +615,7 @@ function Result({
       })
       .join('\n')
     const title = round ? `머스캣 인디 워들 (다시 하기)` : `머스캣 인디 워들 #${no}`
-    const text = `${title} (앨범) ${won ? rows.length : 'X'}/${TRIES}\n${grid}\n${window.location.origin}/explore/wordle`
+    const text = `${title} (앨범) ${won ? rows.length : 'X'}/${TRIES}${hints ? ` · 힌트 ${hints}개` : ''}\n${grid}\n${window.location.origin}/explore/wordle`
     try {
       if (navigator.share) await navigator.share({ text })
       else {
@@ -594,7 +632,9 @@ function Result({
       <img src={big(answer.cv)} alt="" className="wd-result__cover" />
       <div className="wd-result__body">
         <p className="label">
-          {won ? `정답! ${rows.length}번 만에 맞혔어요` : '아쉬워요. 오늘의 정답은'}
+          {won
+            ? `정답! ${rows.length}번 만에 맞혔어요${hints ? ` (힌트 ${hints}개)` : ''}`
+            : '아쉬워요. 오늘의 정답은'}
         </p>
         <p className="wd-result__t">{answer.t}</p>
         <p className="wd-result__a">{answer.a}</p>
