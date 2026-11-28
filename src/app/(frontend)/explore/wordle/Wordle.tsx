@@ -47,6 +47,7 @@ const COUNTRY: Record<string, string> = {
   FI: '핀란드',
   BR: '브라질',
 }
+const NONE: string[] = []
 const SQUARE: Record<Cell, string> = { hit: '🟩', near: '🟨', miss: '⬜', unk: '⬜' }
 const KIND: Record<string, string> = { solo: '솔로', band: '밴드', idol: '아이돌' }
 const SEX: Record<string, string> = { male: '남', female: '녀', mixed: '혼성' }
@@ -89,6 +90,35 @@ function compare(g: Album, ans: Album) {
   }
 }
 
+// 정답 고르기: 날짜·범위(·다시 하기 번호)로 정해져요. 구성·성별을 아는 앨범이 충분하면 그중에서.
+// 앨범이 새로 늘어도 정답이 웬만하면 안 바뀌게, 앨범마다 따로 점수를 매겨 가장 낮은 것을 골라요.
+function pickAnswer(pool: Album[], key: string): Album | null {
+  const known = pool.filter((a) => a.s && a.x)
+  const src = known.length >= 30 ? known : pool
+  let best: Album | null = null
+  let bestH = Infinity
+  for (const a of src) {
+    const h = hash(`${key}|${a.k}`)
+    if (h < bestH) {
+      bestH = h
+      best = a
+    }
+  }
+  return best
+}
+
+// 지난 기록 (이 브라우저에만)
+type Hist = { id: string; d: string; daily: boolean; k: string; won: boolean; n: number; h: number }
+const HIST_KEY = 'mm_wordle_hist'
+function loadHist(): Hist[] {
+  try {
+    const h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]') as Hist[]
+    return Array.isArray(h) ? h : []
+  } catch {
+    return []
+  }
+}
+
 function loadOpt(maxYear: number): Opt {
   try {
     const o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null') as Opt | null
@@ -104,30 +134,31 @@ export function Wordle() {
   const [failed, setFailed] = useState(false)
   const [date, setDate] = useState('')
   const [opt, setOpt] = useState<Opt | null>(null)
-  const [guesses, setGuesses] = useState<string[]>([])
-  // 0 = 오늘의 문제, 1부터 = 다시 하기(연습) 판 — 오늘 안에서만 이어져요
-  const [round, setRound] = useState(0)
+  // 넣은 답은 어느 판(saveKey) 것인지 같이 들고 있어요 — 판이 바뀌는 순간 이전 판 답이 새 판에 섞이지 않게
+  const [gs, setGs] = useState<{ key: string; list: string[] }>({ key: '', list: [] })
+  // '' = 오늘의 문제, 그 밖 = 다시 하기 판 번호(무작위) — 누를 때마다 아직 안 해 본 새 문제
+  const [pid, setPid] = useState('')
+  const [hist, setHist] = useState<Hist[]>([])
   useEffect(() => {
     if (!date) return
+    setHist(loadHist())
     try {
       const r = JSON.parse(localStorage.getItem('mm_wordle_round') || 'null') as {
         d?: string
-        n?: number
+        id?: string
       } | null
-      setRound(r?.d === date ? Number(r.n) || 0 : 0)
+      setPid(r?.d === date && typeof r.id === 'string' ? r.id : '')
     } catch {
-      setRound(0)
+      setPid('')
     }
   }, [date])
-  const nextRound = () => {
-    const n = round + 1
-    setRound(n)
+  const savePid = (id: string) => {
+    setPid(id)
     try {
-      localStorage.setItem('mm_wordle_round', JSON.stringify({ d: date, n }))
+      localStorage.setItem('mm_wordle_round', JSON.stringify({ d: date, id }))
     } catch {
       /* 무시 */
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   const [q, setQ] = useState('')
   const [hi, setHi] = useState(0)
@@ -163,39 +194,68 @@ export function Wordle() {
           ),
     [albums, opt],
   )
-  const saveKey = opt
-    ? `mm_wordle_v1:${date}:${opt.scope}:${opt.from}-${opt.to}${round ? `:r${round}` : ''}`
-    : ''
-  // 정답: 날짜·범위로 정해져요. 구성·성별을 아는 앨범이 충분하면 그중에서.
-  // 앨범이 새로 늘어도 오늘 정답이 웬만하면 안 바뀌게, 앨범마다 따로 점수를 매겨 가장 낮은 것을 골라요.
-  const answer = useMemo(() => {
-    const known = pool.filter((a) => a.s && a.x)
-    const src = known.length >= 30 ? known : pool
-    let best: Album | null = null
-    let bestH = Infinity
-    for (const a of src) {
-      const h = hash(`${saveKey}|${a.k}`)
-      if (h < bestH) {
-        bestH = h
-        best = a
-      }
+  const baseKey = opt ? `mm_wordle_v1:${date}:${opt.scope}:${opt.from}-${opt.to}` : ''
+  const saveKey = baseKey ? `${baseKey}${pid ? `:p${pid}` : ''}` : ''
+  const round = pid ? 1 : 0
+  const answer = useMemo(() => pickAnswer(pool, saveKey), [pool, saveKey])
+  const guesses = gs.key === saveKey ? gs.list : NONE
+  const loaded = gs.key === saveKey
+
+  // 다시 하기: 지금까지 정답으로 나온 앨범은 빼고, 새 번호로 새 문제
+  const nextRound = () => {
+    const seen = new Set(loadHist().map((h) => h.k))
+    if (answer) seen.add(answer.k)
+    let id = ''
+    for (let i = 0; i < 40; i++) {
+      id = Math.random().toString(36).slice(2, 8)
+      const a = pickAnswer(pool, `${baseKey}:p${id}`)
+      if (a && !seen.has(a.k)) break
     }
-    return best
-  }, [pool, saveKey])
+    savePid(id)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   // 오늘·이 범위에서 넣었던 답 불러오기
   useEffect(() => {
     if (!saveKey) return
     try {
       const g = JSON.parse(localStorage.getItem(saveKey) || '[]') as string[]
-      setGuesses(Array.isArray(g) ? g.filter((k) => byKey.has(k)).slice(0, TRIES) : [])
+      setGs({
+        key: saveKey,
+        list: Array.isArray(g) ? g.filter((k) => byKey.has(k)).slice(0, TRIES) : [],
+      })
     } catch {
-      setGuesses([])
+      setGs({ key: saveKey, list: [] })
     }
   }, [saveKey, byKey])
 
   const won = Boolean(answer && guesses.includes(answer.k))
   const done = won || guesses.length >= TRIES
+
+  // 끝난 판은 지난 기록에 남겨요 (판마다 한 번)
+  useEffect(() => {
+    if (!loaded || !done || !answer || !saveKey) return
+    const h = loadHist()
+    if (h.some((x) => x.id === saveKey)) return
+    const next = [
+      {
+        id: saveKey,
+        d: date,
+        daily: !pid,
+        k: answer.k,
+        won,
+        n: guesses.length,
+        h: Number(localStorage.getItem(`${saveKey}:h`)) || 0,
+      },
+      ...h,
+    ].slice(0, 100)
+    try {
+      localStorage.setItem(HIST_KEY, JSON.stringify(next))
+    } catch {
+      /* 무시 */
+    }
+    setHist(next)
+  }, [loaded, done, answer, saveKey, date, pid, won, guesses.length])
 
   // 힌트 3개: ① 장르 하나 ② 발매 연대 ③ 흐린 커버 — 하나씩 열어요
   const [hints, setHints] = useState(0)
@@ -249,7 +309,7 @@ export function Wordle() {
   const guess = (a?: Album) => {
     if (!a || done || guesses.includes(a.k)) return
     const next = [...guesses, a.k]
-    setGuesses(next)
+    setGs({ key: saveKey, list: next })
     setQ('')
     setOpen(false)
     setHi(0)
@@ -277,23 +337,9 @@ export function Wordle() {
   return (
     <section className="wrap section wd">
       <p className="label wd-no">
-        {round
-          ? `다시 하기 ${round}판 · 오늘의 문제 #${dayNo(date)}과 다른 문제`
-          : `오늘의 문제 #${dayNo(date)}`}{' '}
-        · {date.replace(/-/g, '.')}
+        {round ? `다시 하기 · 새 문제` : `오늘의 문제 #${dayNo(date)}`} · {date.replace(/-/g, '.')}
         {round ? (
-          <button
-            type="button"
-            className="text-btn wd-back"
-            onClick={() => {
-              setRound(0)
-              try {
-                localStorage.setItem('mm_wordle_round', JSON.stringify({ d: date, n: 0 }))
-              } catch {
-                /* 무시 */
-              }
-            }}
-          >
+          <button type="button" className="text-btn wd-back" onClick={() => savePid('')}>
             오늘의 문제로
           </button>
         ) : null}
@@ -565,6 +611,37 @@ export function Wordle() {
             같은 날·같은 범위면 누구나 같은 정답이에요. 범위를 바꾸면 다른 문제가 나오고, 내일은 새
             문제가 나와요.
           </p>
+
+          {hist.length ? (
+            <div className="wd-hist">
+              <p className="label">지난 기록</p>
+              <ul>
+                {hist.slice(0, 30).map((h) => {
+                  const a = byKey.get(h.k)
+                  if (!a) return null
+                  return (
+                    <li key={h.id}>
+                      <Link href={`/picks/albums/${a.k}`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={thumb(a.cv)} alt="" width={40} height={40} loading="lazy" />
+                        <span>
+                          <b>{a.t}</b>
+                          <small>
+                            {a.a} · {h.d.slice(5).replace('-', '.')}{' '}
+                            {h.daily ? '오늘의 문제' : '다시 하기'}
+                          </small>
+                        </span>
+                        <em className={h.won ? 'is-won' : ''}>
+                          {h.won ? `${h.n}/${TRIES}` : `X/${TRIES}`}
+                          {h.h ? ` · 힌트 ${h.h}` : ''}
+                        </em>
+                      </Link>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ) : null}
         </>
       )}
     </section>
