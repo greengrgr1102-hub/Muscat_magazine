@@ -65,7 +65,7 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
     where p.cover_url like 'https://%/image/%'
     group by right(p.cover_url, 24)`)
   const gmap = new Map(gen.rows.map((r) => [String(r.k), (r.gs as string[]) || []]))
-  // 아이돌: K-Pop 장르가 붙은 아티스트 (K-Pop은 아이돌에만 붙여요)
+  // 아이돌: K-Pop 장르가 붙은 아티스트 중 솔로가 아닌 팀 (K-Pop은 아이돌에만 붙여요)
   const idol = await db.drizzle.execute(sql`
     select distinct lower(split_part(p.artist_name, ', ', 1)) as a
     from picks p
@@ -88,11 +88,12 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
       c: String(r.c),
       f: String(r.f),
       g: g.slice(0, 8),
+      // 아이돌 그룹만 「아이돌」, 아이돌 출신·멤버 솔로는 「솔로」
       ...(idols.has(
         String(r.a || '')
           .split(', ')[0]
           .toLowerCase(),
-      )
+      ) && r.s !== 'solo'
         ? { s: 'idol' }
         : r.s
           ? { s: String(r.s) }

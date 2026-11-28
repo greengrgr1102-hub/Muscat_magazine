@@ -36,7 +36,7 @@ export const ArtistInfo: CollectionConfig = {
             { label: '솔로', value: 'solo' },
             { label: '밴드·그룹', value: 'band' },
           ],
-          admin: { width: '50%', description: '인디 워들에 쓰여요. 비어 있으면 MusicBrainz로 자동으로 채워요. 아이돌은 K-Pop 장르가 붙은 아티스트로 자동 표시돼요.' },
+          admin: { width: '50%', description: '인디 워들에 쓰여요. 비어 있으면 MusicBrainz로 자동으로 채워요. K-Pop 장르가 붙은 팀은 「아이돌」로 보여요 (솔로로 골라 두면 솔로).' },
         },
         {
           name: 'gender',
