@@ -102,6 +102,19 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
     })
   }
   list.sort((x, z) => (x.k < z.k ? -1 : 1))
-  memo = { at: Date.now(), list }
-  return list
+  // 같은 앨범이 Spotify에 두 번 올라가 커버 주소가 다른 경우(정규·EP판 등): 이름+대표 아티스트가 같으면 하나만
+  const norm = (v: string) =>
+    v
+      .toLowerCase()
+      .normalize('NFKC')
+      .replace(/[^\p{L}\p{N}]/gu, '')
+  const seen = new Set<string>()
+  const uniq = list.filter((a) => {
+    const key = `${norm(a.t)}|${norm(a.a.split(', ')[0] || a.a)}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+  memo = { at: Date.now(), list: uniq }
+  return uniq
 }
