@@ -181,22 +181,17 @@ export default async function PicksPage({
           f={f}
           anchor="#log"
         />
-        {!q ? (
-          <p className="small plist-order">
-            {orderLink('random', '랜덤')}
-            {orderLink('new', '담은 순')}
-            {orderLink('rel', '발매 최신순')}
-            {orderLink('old', '오래된 순')}
-            {order === 'random' ? (
-              <Link
-                href={`/picks?${new URLSearchParams(keep)}#log`}
-                className="plist-order__shuffle"
-              >
-                다시 섞기 ↻
-              </Link>
-            ) : null}
-          </p>
-        ) : null}
+        <p className="small plist-order">
+          {q ? null : orderLink('random', '랜덤')}
+          {orderLink('new', '담은 순')}
+          {orderLink('rel', '발매 최신순')}
+          {orderLink('old', '오래된 순')}
+          {order === 'random' ? (
+            <Link href={`/picks?${new URLSearchParams(keep)}#log`} className="plist-order__shuffle">
+              다시 섞기 ↻
+            </Link>
+          ) : null}
+        </p>
         {q || tag || filtered ? (
           <p className="small muted plist-filter">
             {list.totalDocs.toLocaleString()}곡 ·{' '}
