@@ -23,7 +23,7 @@ export default async function GenrePage({ params, searchParams }: { params: Para
   const { slug } = await params
   const sp = await searchParams
   const page = Math.max(1, Number(sp.page) || 1)
-  const sort = sp.sort === 'new' ? 'new' : sp.sort === 'old' ? 'old' : 'most'
+  const sort = sp.sort === 'new' ? 'new' : sp.sort === 'old' ? 'old' : 'likes'
   const genre = await getGenre(decodeURIComponent(slug))
   if (!genre) notFound()
 
@@ -38,7 +38,7 @@ export default async function GenrePage({ params, searchParams }: { params: Para
   const href = (o: { sort?: string; page?: number }) => {
     const p = new URLSearchParams()
     const v = { sort, page: 1, ...o }
-    if (v.sort !== 'most') p.set('sort', v.sort)
+    if (v.sort !== 'likes') p.set('sort', v.sort)
     if (v.page > 1) p.set('page', String(v.page))
     const q = p.toString()
     return `/genres/${genre.slug}${q ? `?${q}` : ''}`
@@ -80,7 +80,7 @@ export default async function GenrePage({ params, searchParams }: { params: Para
       <section className="wrap section">
         <SectionHeader title="Albums" right={<span className="muted">{albums.totalDocs}</span>} />
         <p className="small plist-order">
-          {sort === 'most' ? <span aria-current="true">많이 담은 순</span> : <Link href={href({ sort: 'most' })} scroll={false}>많이 담은 순</Link>}
+          {sort === 'likes' ? <span aria-current="true">좋아요 많은 순</span> : <Link href={href({ sort: 'likes' })} scroll={false}>좋아요 많은 순</Link>}
           {sort === 'new' ? <span aria-current="true">최신 발매순</span> : <Link href={href({ sort: 'new' })} scroll={false}>최신 발매순</Link>}
           {sort === 'old' ? <span aria-current="true">오래된 순</span> : <Link href={href({ sort: 'old' })} scroll={false}>오래된 순</Link>}
         </p>

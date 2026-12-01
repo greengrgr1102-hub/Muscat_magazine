@@ -6389,3 +6389,32 @@ a.disco__link:hover .disco__cover {
 .wd-hist em.is-won {
   color: var(--accent-ink);
 }
+
+/* ---------- 앨범 카드 위의 하트 ---------- */
+.palb-item {
+  position: relative;
+}
+.palb__heart {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--ink-subtle, #6b6b66);
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+.palb__heart:hover {
+  color: var(--accent-ink);
+}
+.palb__heart:active {
+  transform: scale(1.15);
+}
+.palb__heart--on {
+  color: var(--accent);
+}

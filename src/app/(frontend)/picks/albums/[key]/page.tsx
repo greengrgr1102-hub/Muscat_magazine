@@ -6,6 +6,7 @@ import { ListenTabs } from '@/components/ListenTabs'
 import { PickList } from '@/components/PickList'
 import { toRow } from '@/components/Picks'
 import { AddAllButton, PlayAllButton } from '@/components/AddButton'
+import { AlbumHeart } from '@/components/AlbumHeart'
 import { findAlbumPicks } from '@/lib/data'
 import { Icon } from '@/components/ui'
 
@@ -60,6 +61,8 @@ export default async function PickAlbumPage({ params }: Props) {
   const cover = (first.coverUrl || '').replace('ab67616d00004851', 'ab67616d0000b273')
   const title = titleOf(docs)
   const artistSlug = artistPageOf(docs)
+  // 이 앨범으로 묶인 커버 키들 — 하트는 어느 키로 눌렀어도 같은 앨범으로 알아봐요
+  const likeKeys = [...new Set([key, ...docs.map((d) => (d.coverUrl || '').slice(-24)).filter((k) => /^[a-z0-9]{24}$/i.test(k))])]
   // 수록곡에 많이 붙은 장르부터
   const gcount = new Map<string, { name: string; slug: string; n: number }>()
   for (const d of docs)
@@ -116,6 +119,7 @@ export default async function PickAlbumPage({ params }: Props) {
           <p className="small muted">에디터가 이 앨범에서 {docs.length}곡을 담았어요.</p>
           <div className="palb-hero__actions">
             <PlayAllButton songs={rows} label={title} />
+            <AlbumHeart keys={likeKeys} title={title} />
             <AddAllButton songs={rows} />
             <Link href={`/web/album/${key}`} className="add-btn">
               <svg

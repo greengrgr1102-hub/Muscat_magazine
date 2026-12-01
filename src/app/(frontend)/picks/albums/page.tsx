@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { ListenTabs } from '@/components/ListenTabs'
 import { PickFilters } from '@/components/PickFilters'
 import { GenrePicker } from '@/components/GenrePicker'
+import { AlbumCard } from '@/components/AlbumCard'
+import { MyLikedAlbums } from '@/components/MyLikedAlbums'
 import { cleanFilter, findPickAlbums, getGenresByUse } from '@/lib/data'
 
 export const metadata: Metadata = {
@@ -11,21 +13,23 @@ export const metadata: Metadata = {
   description: '머스캣 에디터가 들은 곡을 앨범 단위로 묶어 봤어요.',
 }
 
-const big = (u: string) => u.replace('ab67616d00004851', 'ab67616d0000b273')
-const year = (d: string | null) => (d ? String(d).slice(0, 4) : null)
-
 export default async function PickAlbumsPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | undefined>>
 }) {
   const sp = await searchParams
-  const sort = sp.sort === 'new' ? 'new' : sp.sort === 'old' ? 'old' : 'most'
+  // 좋아요 많은 순이 기본. 「mine」은 내가 하트 누른 앨범(브라우저에 저장돼 있어서 화면에서 불러와요).
+  const sort =
+    sp.sort === 'new' ? 'new' : sp.sort === 'old' ? 'old' : sp.sort === 'mine' ? 'mine' : 'likes'
   const f = cleanFilter(sp)
   const q = (sp.q || '').slice(0, 60)
   const page = Math.max(1, Number(sp.page) || 1)
   const [{ albums, totalDocs, totalPages }, genres] = await Promise.all([
-    findPickAlbums({ page, sort, q, f }),
+    // 내가 좋아요한 게 하나도 없을 때 대신 보여줄 랜덤 앨범도 같이 준비해 둬요
+    findPickAlbums(
+      sort === 'mine' ? { sort: 'random', limit: 24 } : { page, sort, q, f },
+    ),
     getGenresByUse(),
   ])
   const gKeep: Record<string, string> = f.g?.length
@@ -34,7 +38,7 @@ export default async function PickAlbumsPage({
   const href = (o: Record<string, string | number | undefined>) => {
     const p = new URLSearchParams()
     const v = { sort, q, page, ...o }
-    if (v.sort === 'new' || v.sort === 'old') p.set('sort', String(v.sort))
+    if (v.sort === 'new' || v.sort === 'old' || v.sort === 'mine') p.set('sort', String(v.sort))
     if (v.q) p.set('q', String(v.q))
     if (f.era) p.set('era', f.era)
     if (f.c) p.set('c', f.c)
@@ -55,16 +59,18 @@ export default async function PickAlbumsPage({
         </h1>
         <p className="muted page-title__desc">
           에디터가 들은 곡을 앨범으로 묶었어요.
-          <br />한 앨범에서 여러 곡을 담았을수록 앞에 와요.
+          <br />하트를 많이 받은 앨범이 앞에 와요. 아직 하트가 없으면 하루 단위로 섞어서 보여드려요.
         </p>
       </section>
       <ListenTabs />
 
       <section className="wrap section">
         <div className="plist-head">
-          <h2 className="h-lg">{q ? `‘${q}’ 검색 결과` : '앨범으로 보기'}</h2>
-          <form action="/picks/albums" className="plist-search" role="search">
-            {sort !== 'most' ? <input type="hidden" name="sort" value={sort} /> : null}
+          <h2 className="h-lg">
+            {sort === 'mine' ? '내가 좋아요한 앨범' : q ? `‘${q}’ 검색 결과` : '앨범으로 보기'}
+          </h2>
+          {sort === 'mine' ? null : <form action="/picks/albums" className="plist-search" role="search">
+            {sort !== 'likes' ? <input type="hidden" name="sort" value={sort} /> : null}
             {f.era ? <input type="hidden" name="era" value={f.era} /> : null}
             {f.c ? <input type="hidden" name="c" value={f.c} /> : null}
             {f.type ? <input type="hidden" name="type" value={f.type} /> : null}
@@ -80,11 +86,11 @@ export default async function PickAlbumsPage({
             <button type="submit" className="btn btn--outline">
               <span>찾기</span>
             </button>
-          </form>
+          </form>}
         </div>
-        <PickFilters
+        {sort === 'mine' ? null : <><PickFilters
           base="/picks/albums"
-          keep={{ ...(sort !== 'most' ? { sort } : {}), ...(q ? { q } : {}), ...gKeep }}
+          keep={{ ...(sort !== 'likes' ? { sort } : {}), ...(q ? { q } : {}), ...gKeep }}
           f={f}
         />
         <GenrePicker
@@ -93,18 +99,23 @@ export default async function PickAlbumsPage({
           mode={f.gm === 'any' ? 'any' : 'all'}
           base="/picks/albums"
           keep={{
-            ...(sort !== 'most' ? { sort } : {}),
+            ...(sort !== 'likes' ? { sort } : {}),
             ...(q ? { q } : {}),
             ...(f.era ? { era: f.era } : {}),
             ...(f.c ? { c: f.c } : {}),
             ...(f.type ? { type: f.type } : {}),
           }}
-        />
+        /></>}
         <p className="small plist-order">
-          {sort === 'most' ? (
-            <span aria-current="true">많이 담은 순</span>
+          {sort === 'likes' ? (
+            <span aria-current="true">좋아요 많은 순</span>
           ) : (
-            <Link href={href({ sort: 'most', page: 1 })}>많이 담은 순</Link>
+            <Link href={href({ sort: 'likes', page: 1 })}>좋아요 많은 순</Link>
+          )}
+          {sort === 'mine' ? (
+            <span aria-current="true">내가 좋아요한</span>
+          ) : (
+            <Link href={href({ sort: 'mine', page: 1 })}>내가 좋아요한</Link>
           )}
           {sort === 'new' ? (
             <span aria-current="true">최신 발매순</span>
@@ -118,29 +129,19 @@ export default async function PickAlbumsPage({
           )}
         </p>
 
-        {albums.length ? (
+        {sort === 'mine' ? (
+          <MyLikedAlbums fallback={albums} />
+        ) : albums.length ? (
           <ul className="palb-grid">
             {albums.map((a) => (
-              <li key={a.key}>
-                <Link href={`/picks/albums/${a.key}`} className="palb">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={big(a.cover)} alt="" loading="lazy" className="palb__cover" />
-                  <span className="palb__title">
-                    {a.album || (a.firstTrack ? `「${a.firstTrack}」 수록 앨범` : '앨범')}
-                  </span>
-                  <span className="palb__artist">{a.artist}</span>
-                  <span className="palb__meta">
-                    {[year(a.release), `${a.n}곡 담음`].filter(Boolean).join(' · ')}
-                  </span>
-                </Link>
-              </li>
+              <AlbumCard key={a.key} a={a} />
             ))}
           </ul>
         ) : (
           <p className="muted">조건에 맞는 앨범이 없어요.</p>
         )}
 
-        {totalPages > 1 ? (
+        {sort !== 'mine' && totalPages > 1 ? (
           <nav className="plist-pages" aria-label="페이지">
             {page > 1 ? (
               <Link className="btn btn--outline" href={href({ page: page - 1 })}>

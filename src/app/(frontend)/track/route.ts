@@ -13,10 +13,15 @@ export async function POST(req: Request) {
     // 관리자로 로그인한 브라우저(에디터 본인)는 세지 않고, 브라우저에 「나는 빼 줘」 표시를 남기라고 알려줘요.
     const { user } = await payload.auth({ headers: req.headers }).catch(() => ({ user: null }))
     if (user) return NextResponse.json({ me: true })
-    const body = (await req.json()) as { kind?: string; id?: number; first?: boolean; on?: boolean }
+    const body = (await req.json()) as { kind?: string; id?: number; key?: string; first?: boolean; on?: boolean }
     // 좋아요: 누르면 +1, 취소하면 -1 (숫자는 관리자 화면에만)
     if (body.kind === 'like' && Number.isInteger(body.id)) {
       await bumpBy(payload, `like:${body.id}`, body.on ? 1 : -1)
+      return new NextResponse(null, { status: 204 })
+    }
+    // 앨범 좋아요: 커버 키(24자) 기준으로 +1 / -1
+    if (body.kind === 'albumlike' && typeof body.key === 'string' && /^[a-z0-9]{24}$/i.test(body.key)) {
+      await bumpBy(payload, `albumlike:${body.key}`, body.on ? 1 : -1)
       return new NextResponse(null, { status: 204 })
     }
     const keys: string[] = []

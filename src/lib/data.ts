@@ -6,6 +6,7 @@ import config from '@payload-config'
 import type { Article } from '@/payload-types'
 import { ACCENT_FROM, ACCENT_TO, KEEP, searchKey } from './searchKey'
 import { layoutGenres, type GenreGraph } from './genreLayout'
+import { kstDay } from './stats'
 
 export const getClient = cache(async () => getPayload({ config: await config }))
 
@@ -801,6 +802,8 @@ export type PickAlbum = {
   release: string | null
   n: number
   firstTrack: string | null
+  /** 같은 앨범으로 묶인 커버 키들 (좋아요를 어느 키로 눌렀어도 같은 앨범으로 알아보게) */
+  keys: string[]
 }
 
 // ── 곡·앨범 목록 검색 ─────────────────────────────────────────
@@ -908,7 +911,7 @@ export async function findPickAlbums({
 }: {
   page?: number
   limit?: number
-  sort?: 'most' | 'new' | 'old'
+  sort?: 'most' | 'likes' | 'random' | 'new' | 'old'
   q?: string
   f?: PickFilter
   genreId?: number
@@ -933,12 +936,18 @@ export async function findPickAlbums({
       sql`id in (select parent_id from picks_rels where path = 'genres' and genres_id = ${genreId})`,
     )
   const filter = conds.length ? sql`where ${sql.join(conds, sql` and `)}` : sql``
+  // 좋아요 순·랜덤 순에서 동점은 「오늘 날짜」로 섞어요 (하루 동안은 순서가 같아서 페이지를 넘겨도 안 겹쳐요)
+  const day = kstDay()
   const order =
     sort === 'new'
       ? sql`max(release_date) desc nulls last, count(*) desc`
       : sort === 'old'
         ? sql`min(release_date) asc nulls last, count(*) desc`
-        : sql`count(*) desc, max(release_date) desc nulls last`
+        : sort === 'likes'
+          ? sql`coalesce(max(gl.likes), 0) desc, md5(min(ck) || ${day})`
+          : sort === 'random'
+            ? sql`md5(min(ck) || ${day})`
+            : sql`count(*) desc, max(release_date) desc nulls last`
   const offset = (Math.max(1, page) - 1) * limit
   // 같은 앨범이 커버 이미지 주소만 다르게 여러 번 올라와 있을 때가 있어서(재발매·디럭스 등),
   // 앨범 이름을 알면 「앨범 이름 + 첫 번째 아티스트」로, 모르면 커버로 묶어요.
@@ -953,14 +962,22 @@ export async function findPickAlbums({
              case when c.alb is not null then 'n:' || lower(c.alb) || '|' || lower(c.a1) else 'c:' || c.ck end as gk
       from picks p join c on right(p.cover_url, 24) = c.ck
       where p.cover_url like 'https://%/image/%'
+    ), lk as (
+      select substr("key", 11) as ck, greatest(sum("count"), 0)::int as n
+      from stats where "key" like 'albumlike:%' group by 1
+    ), gl as (
+      select gk, coalesce(sum(n), 0)::int as likes
+      from (select distinct t2.gk, t2.ck, coalesce(lk.n, 0) as n from t2 left join lk on lk.ck = t2.ck) x
+      group by gk
     )`
   const [rows, total] = await Promise.all([
     db.drizzle.execute(sql`${base}
       select min(ck) as key, (array_agg(cover_url order by ck))[1] as cover, max(alb) as album,
              mode() within group (order by artist_name) as artist, max(release_date) as release,
-             count(*)::int as n, (array_agg(track order by id))[1] as first_track
-      from t2 ${filter}
-      group by gk
+             count(*)::int as n, (array_agg(track order by id))[1] as first_track,
+             array_agg(distinct ck) as cks
+      from t2 left join gl on gl.gk = t2.gk ${filter}
+      group by t2.gk
       order by ${order}
       limit ${limit} offset ${offset}`),
     db.drizzle.execute(sql`${base} select count(distinct gk)::int as c from t2 ${filter}`),
@@ -974,8 +991,42 @@ export async function findPickAlbums({
     release: r.release ? String(r.release) : null,
     n: Number(r.n),
     firstTrack: (r.first_track as string) || null,
+    keys: Array.isArray(r.cks) ? (r.cks as string[]) : [String(r.key)],
   }))
   return { albums, totalDocs, totalPages: Math.max(1, Math.ceil(totalDocs / limit)), page }
+}
+
+/** 좋아요한 앨범 키들로 앨범 카드 정보 가져오기 (키 순서 = 좋아요 누른 순서 그대로) */
+export async function findAlbumsByKeys(keys: string[]): Promise<PickAlbum[]> {
+  const ok = [...new Set(keys.filter((k) => /^[a-z0-9]{24}$/i.test(k)))].slice(0, 300)
+  if (!ok.length) return []
+  const payload = await getClient()
+  const db = payload.db as unknown as {
+    drizzle: { execute: (x: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
+  }
+  const r = await db.drizzle.execute(sql`${albumCte}
+    select min(ck) as key, (array_agg(p.cover_url order by ck))[1] as cover, max(p.album) as album,
+           mode() within group (order by p.artist_name) as artist, max(p.release_date) as release,
+           count(*)::int as n, (array_agg(p.track order by p.id))[1] as first_track,
+           array_agg(distinct ck) as cks
+    from t2 join picks p on p.id = t2.id
+    where gk in (select gk from t2 where ck in (${sql.join(ok.map((k) => sql`${k}`), sql`, `)}))
+    group by gk`)
+  const albums: PickAlbum[] = r.rows.map((x) => ({
+    key: String(x.key),
+    cover: String(x.cover),
+    album: (x.album as string) || null,
+    artist: (x.artist as string) || null,
+    release: x.release ? String(x.release) : null,
+    n: Number(x.n),
+    firstTrack: (x.first_track as string) || null,
+    keys: Array.isArray(x.cks) ? (x.cks as string[]) : [String(x.key)],
+  }))
+  const rank = (a: PickAlbum) => {
+    const i = ok.findIndex((k) => a.keys.includes(k))
+    return i < 0 ? 9999 : i
+  }
+  return albums.sort((a, b) => rank(a) - rank(b))
 }
 
 /** 한 앨범에 속한 Editor's Picks 곡 */
