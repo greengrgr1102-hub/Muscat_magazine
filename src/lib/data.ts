@@ -278,9 +278,9 @@ export async function search(q: string) {
   const artistHit = new Map<string, { name: string; n: number; exact: boolean; via?: string }>()
   const songs: (SearchSong & { s: number })[] = []
   const albums = new Map<string, SearchAlbum & { s: number }>()
-  // 영어 검색은 단어 시작에서만 (IVE가 Live·Five에 걸리지 않게). 3글자 이하는 단어 전체.
+  // 영어 검색은 단어 시작에서만 (IVE가 Live·Five에 걸리지 않게). 2글자 이하는 단어 전체. 3글자부터는 앞부분만 맞아도 찾음 (bet → betcover).
   const ascii = /^[\x20-\x7e]+$/.test(term)
-  const short = term.replace(/[^a-z0-9]/gi, '').length <= 3
+  const short = term.replace(/[^a-z0-9]/gi, '').length <= 2
   const esc = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const wordRe = new RegExp(`(^|[^\\p{L}\\p{N}])${esc}${short ? '([^\\p{L}\\p{N}]|$)' : ''}`, 'iu')
   for (const r of rows.rows) {
@@ -851,7 +851,7 @@ export async function pickTextCond(
   if (/^[\x20-\x7e]+$/.test(term)) {
     const t = reEsc(term)
     const re =
-      term.replace(/[^a-z0-9]/gi, '').length <= 3
+      term.replace(/[^a-z0-9]/gi, '').length <= 2
         ? `(^|[^[:alnum:]])${t}([^[:alnum:]]|$)`
         : `(^|[^[:alnum:]])${t}`
     text = sql`(${c('track')} ~* ${re} or ${c('artist')} ~* ${re} or ${c('album')} ~* ${re})`
