@@ -641,7 +641,7 @@ export const genreWeightsByName = cache(async () => {
 
 export async function similarPicks(pick: import('@/payload-types').Pick, limit = 12) {
   const payload = await getClient()
-  type Row = { id: number; artistName?: string; genres?: unknown; tags?: unknown }
+  type Row = { id: number; artistName?: string; album?: string; genres?: unknown; tags?: unknown }
   const firstArtist = (n?: string | null) => (n || '').split(',')[0].trim().toLowerCase()
   const me = firstArtist(pick.artistName)
   const tagIds = ids(pick.tags)
@@ -673,7 +673,7 @@ export async function similarPicks(pick: import('@/payload-types').Pick, limit =
           where: { and: [{ id: { not_equals: pick.id } }, { or }] },
           pagination: false,
           depth: 0,
-          select: { artistName: true, genres: true, tags: true },
+          select: { artistName: true, album: true, genres: true, tags: true },
         })
       ).docs as Row[])
     : []
@@ -699,11 +699,17 @@ export async function similarPicks(pick: import('@/payload-types').Pick, limit =
     .filter((x) => x.s > 0)
     .sort((a, b) => b.s - a.s)
   // 한 아티스트가 목록을 다 차지하지 않게 아티스트당 2곡까지만.
+  // 같은 앨범의 곡도 하나만 (같은 앨범이 줄줄이 나오면 아쉬워요). 지금 보는 앨범도 빼요.
+  const albumKey = (p: Row) =>
+    `${firstArtist(p.artistName)}|${(p.album || '').trim().toLowerCase()}`
+  const seenAlbum = new Set<string>(pick.album ? [albumKey(pick as unknown as Row)] : [])
   const perArtist = new Map<string, number>()
   const chosen: number[] = []
   for (const { p } of ranked) {
     const a = firstArtist(p.artistName)
     if ((perArtist.get(a) || 0) >= (a === me ? 1 : 2)) continue
+    if (p.album && seenAlbum.has(albumKey(p))) continue
+    if (p.album) seenAlbum.add(albumKey(p))
     perArtist.set(a, (perArtist.get(a) || 0) + 1)
     chosen.push(p.id)
     if (chosen.length >= limit) break
@@ -716,14 +722,25 @@ export async function similarPicks(pick: import('@/payload-types').Pick, limit =
         collection: 'picks',
         pagination: false,
         depth: 0,
-        select: { artistName: true },
+        select: { artistName: true, album: true },
       })
-    ).docs
-    const rest = all.filter((d) => d.id !== pick.id && !chosen.includes(d.id as number))
+    ).docs as Row[]
+    const rest = all.filter(
+      (d) =>
+        d.id !== pick.id &&
+        !chosen.includes(d.id as number) &&
+        !(d.album && seenAlbum.has(albumKey(d))),
+    )
     const need = limit - chosen.length
     for (let i = 0; i < need && rest.length; i++) {
       const k = Math.floor(Math.random() * rest.length)
-      chosen.push(rest.splice(k, 1)[0].id as number)
+      const g = rest.splice(k, 1)[0]
+      chosen.push(g.id as number)
+      if (g.album) {
+        seenAlbum.add(albumKey(g))
+        for (let j = rest.length - 1; j >= 0; j--)
+          if (albumKey(rest[j]) === albumKey(g)) rest.splice(j, 1)
+      }
     }
     filled = ranked.length === 0
   }
@@ -1010,7 +1027,10 @@ export async function findAlbumsByKeys(keys: string[]): Promise<PickAlbum[]> {
            count(*)::int as n, (array_agg(p.track order by p.id))[1] as first_track,
            array_agg(distinct ck) as cks
     from t2 join picks p on p.id = t2.id
-    where gk in (select gk from t2 where ck in (${sql.join(ok.map((k) => sql`${k}`), sql`, `)}))
+    where gk in (select gk from t2 where ck in (${sql.join(
+      ok.map((k) => sql`${k}`),
+      sql`, `,
+    )}))
     group by gk`)
   const albums: PickAlbum[] = r.rows.map((x) => ({
     key: String(x.key),
