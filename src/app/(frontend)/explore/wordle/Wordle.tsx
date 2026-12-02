@@ -280,6 +280,8 @@ export function Wordle() {
     const scored: { a: Album; score: number }[] = []
     for (const a of albums) {
       if (used.has(a.k)) continue
+      // 「국내만」이면 검색에도 국내 앨범만 나와요
+      if (opt?.scope === 'kr' && a.c !== 'KR') continue
       const t = norm(a.t)
       const ar = norm(a.a)
       const score = t.startsWith(s)
@@ -295,7 +297,7 @@ export function Wordle() {
     }
     scored.sort((x, y) => x.score - y.score || x.a.t.localeCompare(y.a.t))
     return scored.slice(0, 8).map((x) => x.a)
-  }, [q, albums, guesses])
+  }, [q, albums, guesses, opt?.scope])
 
   const changeOpt = (next: Opt) => {
     setOpt(next)
