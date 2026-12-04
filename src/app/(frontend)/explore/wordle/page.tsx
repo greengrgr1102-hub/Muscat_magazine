@@ -5,7 +5,7 @@ import { Wordle } from './Wordle'
 export const metadata: Metadata = {
   title: '인디 워들',
   description:
-    '하루에 한 장. 앨범 이름을 넣으면 정답 앨범과 발매 연도·나라·형태·장르를 비교해 줘요. 10번 안에 맞혀 보세요.',
+    '하루에 한 문제. 아티스트(또는 앨범) 이름을 넣으면 정답과 구성·성별·나라·연도·장르를 비교해 줘요. 10번 안에 맞혀 보세요.',
   alternates: { canonical: '/explore/wordle' },
 }
 
@@ -18,7 +18,9 @@ export default function WordlePage() {
           <span className="display-lg">인디 워들</span>
         </h1>
         <p className="muted page-title__desc">
-          하루에 한 장. 앨범 이름을 넣으면 정답과 항목별로 비교해 줘요.
+          하루에 한 문제. 아티스트 워들과 앨범 워들 중에 골라 보세요.
+          <br />
+          이름을 넣으면 정답과 항목별로 비교해 줘요.
           <br />
           10번 안에 맞혀 보세요.
         </p>

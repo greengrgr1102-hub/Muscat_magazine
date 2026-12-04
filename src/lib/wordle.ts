@@ -79,7 +79,7 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
     const g = gmap.get(k) || []
     const y = Number(r.y)
     if (!r.c || !r.f || !g.length || !y) continue
-    list.push({
+    const item: WordleAlbum = {
       k,
       t: String(r.t),
       a: String(r.a || ''),
@@ -99,7 +99,10 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
           ? { s: String(r.s) }
           : {}),
       ...(r.x ? { x: String(r.x) } : {}),
-    })
+    }
+    // 구성·성별을 모르는 아티스트는 게임에 내보내지 않아요
+    if (!item.s || !item.x) continue
+    list.push(item)
   }
   list.sort((x, z) => (x.k < z.k ? -1 : 1))
   // 같은 앨범이 Spotify에 두 번 올라가 커버 주소가 다른 경우(정규·EP판 등): 이름+대표 아티스트가 같으면 하나만

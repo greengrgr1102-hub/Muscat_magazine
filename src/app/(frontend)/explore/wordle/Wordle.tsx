@@ -18,10 +18,13 @@ type Album = {
   g: string[]
   s?: string
   x?: string
+  /** 아티스트 모드: 대표(가장 최근) 앨범 키 */
+  ak?: string
 }
 type Cell = 'hit' | 'near' | 'miss' | 'unk'
 type Scope = 'kr' | 'all'
-type Opt = { scope: Scope; from: number; to: number }
+type Mode = 'album' | 'artist'
+type Opt = { scope: Scope; from: number; to: number; mode: Mode }
 
 const TRIES = 10
 const FIRST_DAY = Date.UTC(2026, 10, 28) // #1 = 2026-11-28 (한국 시간)
@@ -50,7 +53,13 @@ const COUNTRY: Record<string, string> = {
 const NONE: string[] = []
 const SQUARE: Record<Cell, string> = { hit: '🟩', near: '🟨', miss: '⬜', unk: '⬜' }
 const KIND: Record<string, string> = { solo: '솔로', band: '밴드', idol: '아이돌' }
-const SEX: Record<string, string> = { male: '남', female: '녀', mixed: '혼성', nonbinary: '논바이너리', private: '비공개' }
+const SEX: Record<string, string> = {
+  male: '남',
+  female: '녀',
+  mixed: '혼성',
+  nonbinary: '논바이너리',
+  private: '비공개',
+}
 
 const todayKST = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
 const dayNo = (date: string) => Math.floor((Date.parse(date) - FIRST_DAY) / 86400_000) + 1
@@ -90,6 +99,40 @@ function compare(g: Album, ans: Album) {
   }
 }
 
+// 아티스트 모드: 앨범 목록을 대표 아티스트별로 묶어요 (데뷔=가장 이른 앨범 연도, 장르=많이 붙은 순)
+function artistsOf(albums: Album[]): Album[] {
+  const m = new Map<string, Album[]>()
+  for (const a of albums) {
+    const key = mainArtist(a.a)
+    m.set(key, [...(m.get(key) || []), a])
+  }
+  const out: Album[] = []
+  for (const [key, list] of m) {
+    const latest = list.reduce((p, c) => (c.y > p.y ? c : p))
+    const cnt = new Map<string, number>()
+    for (const a of list) for (const g of a.g) cnt.set(g, (cnt.get(g) || 0) + 1)
+    const g = [...cnt.entries()]
+      .sort((x, z) => z[1] - x[1] || x[0].localeCompare(z[0]))
+      .slice(0, 5)
+      .map((x) => x[0])
+    const name = latest.a.split(', ')[0] || latest.a
+    out.push({
+      k: `ar:${key}`,
+      t: name,
+      a: name,
+      cv: latest.cv,
+      y: Math.min(...list.map((a) => a.y)),
+      c: latest.c,
+      f: '',
+      g,
+      s: latest.s,
+      x: latest.x,
+      ak: latest.k,
+    })
+  }
+  return out.sort((x, z) => (x.k < z.k ? -1 : 1))
+}
+
 // 정답 고르기: 날짜·범위(·다시 하기 번호)로 정해져요. 구성·성별을 아는 앨범이 충분하면 그중에서.
 // 앨범이 새로 늘어도 정답이 웬만하면 안 바뀌게, 앨범마다 따로 점수를 매겨 가장 낮은 것을 골라요.
 function pickAnswer(pool: Album[], key: string): Album | null {
@@ -122,11 +165,12 @@ function loadHist(): Hist[] {
 function loadOpt(maxYear: number): Opt {
   try {
     const o = JSON.parse(localStorage.getItem(OPT_KEY) || 'null') as Opt | null
-    if (o && (o.scope === 'kr' || o.scope === 'all') && o.from <= o.to) return o
+    if (o && (o.scope === 'kr' || o.scope === 'all') && o.from <= o.to)
+      return { ...o, mode: o.mode === 'artist' ? 'artist' : 'album' }
   } catch {
     /* 무시 */
   }
-  return { scope: 'kr', from: 2010, to: maxYear }
+  return { scope: 'kr', from: 2010, to: maxYear, mode: 'album' }
 }
 
 export function Wordle() {
@@ -184,17 +228,24 @@ export function Wordle() {
     if (albums && !opt) setOpt(loadOpt(years.max))
   }, [albums, opt, years.max])
 
-  const byKey = useMemo(() => new Map((albums || []).map((a) => [a.k, a])), [albums])
+  const isArtist = opt?.mode === 'artist'
+  const items = useMemo(
+    () => (isArtist ? artistsOf(albums || []) : albums || []),
+    [albums, isArtist],
+  )
+  const byKey = useMemo(() => new Map(items.map((a) => [a.k, a])), [items])
   const pool = useMemo(
     () =>
       !albums || !opt
         ? []
-        : albums.filter(
+        : items.filter(
             (a) => (opt.scope === 'all' || a.c === 'KR') && a.y >= opt.from && a.y <= opt.to,
           ),
-    [albums, opt],
+    [albums, items, opt],
   )
-  const baseKey = opt ? `mm_wordle_v1:${date}:${opt.scope}:${opt.from}-${opt.to}` : ''
+  const baseKey = opt
+    ? `${isArtist ? 'mm_wordle_a1' : 'mm_wordle_v1'}:${date}:${opt.scope}:${opt.from}-${opt.to}`
+    : ''
   const saveKey = baseKey ? `${baseKey}${pid ? `:p${pid}` : ''}` : ''
   const round = pid ? 1 : 0
   const answer = useMemo(() => pickAnswer(pool, saveKey), [pool, saveKey])
@@ -278,7 +329,7 @@ export function Wordle() {
     if (!s || !albums) return []
     const used = new Set(guesses)
     const scored: { a: Album; score: number }[] = []
-    for (const a of albums) {
+    for (const a of items) {
       if (used.has(a.k)) continue
       // 「국내만」이면 검색에도 국내 앨범만 나와요
       if (opt?.scope === 'kr' && a.c !== 'KR') continue
@@ -297,7 +348,7 @@ export function Wordle() {
     }
     scored.sort((x, y) => x.score - y.score || x.a.t.localeCompare(y.a.t))
     return scored.slice(0, 8).map((x) => x.a)
-  }, [q, albums, guesses, opt?.scope])
+  }, [q, albums, items, guesses, opt?.scope])
 
   const changeOpt = (next: Opt) => {
     setOpt(next)
@@ -332,6 +383,7 @@ export function Wordle() {
     )
   if (!albums || !opt || !date) return <p className="wrap muted section">문제를 준비하는 중…</p>
 
+  const cols = isArtist ? { gridTemplateColumns: '2fr 0.8fr 0.7fr 0.6fr 1fr 2.2fr' } : undefined
   const lo = Math.min(years.min, opt.from)
   const hiYear = Math.max(years.max, opt.to)
   const yearOptions = Array.from({ length: hiYear - lo + 1 }, (_, i) => hiYear - i)
@@ -350,12 +402,22 @@ export function Wordle() {
       <div className="wd-opts">
         <div className="wd-opt">
           <span className="wd-opt__l">모드</span>
-          <button type="button" className="chip" disabled title="준비 중이에요">
-            아티스트
-          </button>
-          <button type="button" className="chip chip--active" aria-pressed>
-            앨범
-          </button>
+          {(
+            [
+              ['artist', '아티스트 워들'],
+              ['album', '앨범 워들'],
+            ] as const
+          ).map(([v, l]) => (
+            <button
+              key={v}
+              type="button"
+              className={`chip${opt.mode === v ? ' chip--active' : ''}`}
+              aria-pressed={opt.mode === v}
+              onClick={() => changeOpt({ ...opt, mode: v })}
+            >
+              {l}
+            </button>
+          ))}
         </div>
         <div className="wd-opt">
           <span className="wd-opt__l">범위</span>
@@ -377,7 +439,7 @@ export function Wordle() {
           ))}
         </div>
         <div className="wd-opt">
-          <span className="wd-opt__l">발매 연도</span>
+          <span className="wd-opt__l">{isArtist ? '데뷔 연도' : '발매 연도'}</span>
           <span className="wd-years">
             <select
               aria-label="발매 연도 시작"
@@ -420,7 +482,9 @@ export function Wordle() {
       </div>
 
       {pool.length < 5 ? (
-        <p className="muted wd-empty">이 범위에는 문제를 낼 앨범이 부족해요. 범위를 넓혀 보세요.</p>
+        <p className="muted wd-empty">
+          이 범위에는 문제를 낼 {isArtist ? '아티스트가' : '앨범이'} 부족해요. 범위를 넓혀 보세요.
+        </p>
       ) : (
         <>
           {!done ? (
@@ -450,8 +514,12 @@ export function Wordle() {
                     setHi((h) => Math.max(h - 1, 0))
                   } else if (e.key === 'Escape') setOpen(false)
                 }}
-                placeholder="앨범이나 아티스트 이름 (한글·영어 모두 돼요)"
-                aria-label="앨범 이름"
+                placeholder={
+                  isArtist
+                    ? '아티스트 이름 (한글·영어 모두 돼요)'
+                    : '앨범이나 아티스트 이름 (한글·영어 모두 돼요)'
+                }
+                aria-label={isArtist ? '아티스트 이름' : '앨범 이름'}
                 role="combobox"
                 aria-expanded={open && suggestions.length > 0}
                 aria-controls="wd-sugg"
@@ -475,9 +543,7 @@ export function Wordle() {
                         <img src={thumb(a.cv)} alt="" width={36} height={36} loading="lazy" />
                         <span>
                           <b>{a.t}</b>
-                          <small>
-                            {a.a} · {a.y}
-                          </small>
+                          <small>{isArtist ? `${a.y} 데뷔` : `${a.a} · ${a.y}`}</small>
                         </span>
                       </button>
                     </li>
@@ -492,7 +558,9 @@ export function Wordle() {
               <span className="wd-opt__l">힌트 {hints} / 3</span>
               {hints >= 1 ? <span className="wd-hint">장르 · {answer.g[0]}</span> : null}
               {hints >= 2 ? (
-                <span className="wd-hint">발매 · {Math.floor(answer.y / 10) * 10}년대</span>
+                <span className="wd-hint">
+                  {isArtist ? '데뷔' : '발매'} · {Math.floor(answer.y / 10) * 10}년대
+                </span>
               ) : null}
               {hints >= 3 ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -514,14 +582,18 @@ export function Wordle() {
               no={dayNo(date)}
               round={round}
               hints={hints}
+              isArtist={isArtist}
               onAgain={nextRound}
             />
           ) : null}
 
           <div className="wd-board-wrap">
             <div className="wd-board" role="table" aria-label="넣은 답">
-              <div className="wd-row wd-row--head" role="row">
-                {['앨범', '아티스트', '구성', '성별', '나라', '발매', '형태', '장르'].map((h) => (
+              <div className="wd-row wd-row--head" role="row" style={cols}>
+                {(isArtist
+                  ? ['아티스트', '구성', '성별', '나라', '데뷔', '장르']
+                  : ['앨범', '아티스트', '구성', '성별', '나라', '발매', '형태', '장르']
+                ).map((h) => (
                   <span key={h} role="columnheader">
                     {h}
                   </span>
@@ -530,18 +602,20 @@ export function Wordle() {
               {rows.map((g) => {
                 const r = compare(g, answer!)
                 return (
-                  <div key={g.k} className="wd-row" role="row">
+                  <div key={g.k} className="wd-row" role="row" style={cols}>
                     <div className="wd-cell wd-cell--album" role="cell">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={thumb(g.cv)} alt="" width={40} height={40} />
                       <span>
                         <b>{g.t}</b>
-                        <small>{g.a}</small>
+                        {isArtist ? null : <small>{g.a}</small>}
                       </span>
                     </div>
-                    <div className={`wd-cell is-${r.artist}`} role="cell">
-                      {r.artist === 'hit' ? '같은 아티스트' : '다른 아티스트'}
-                    </div>
+                    {isArtist ? null : (
+                      <div className={`wd-cell is-${r.artist}`} role="cell">
+                        {r.artist === 'hit' ? '같은 아티스트' : '다른 아티스트'}
+                      </div>
+                    )}
                     <div className={`wd-cell is-${r.kind}`} role="cell">
                       {g.s ? KIND[g.s] || g.s : '모름'}
                     </div>
@@ -564,9 +638,11 @@ export function Wordle() {
                         </small>
                       ) : null}
                     </div>
-                    <div className={`wd-cell is-${r.type}`} role="cell">
-                      {TYPE[g.f] || g.f}
-                    </div>
+                    {isArtist ? null : (
+                      <div className={`wd-cell is-${r.type}`} role="cell">
+                        {TYPE[g.f] || g.f}
+                      </div>
+                    )}
                     <div className={`wd-cell wd-cell--genre is-${r.genre}`} role="cell">
                       <b>
                         {r.genre === 'hit'
@@ -585,8 +661,8 @@ export function Wordle() {
                 )
               })}
               {Array.from({ length: done ? 0 : Math.max(0, TRIES - rows.length) }, (_, i) => (
-                <div key={`e${i}`} className="wd-row wd-row--empty" aria-hidden>
-                  {Array.from({ length: 8 }, (_, j) => (
+                <div key={`e${i}`} className="wd-row wd-row--empty" aria-hidden style={cols}>
+                  {Array.from({ length: isArtist ? 6 : 8 }, (_, j) => (
                     <span key={j} className="wd-cell" />
                   ))}
                 </div>
@@ -623,7 +699,7 @@ export function Wordle() {
                   if (!a) return null
                   return (
                     <li key={h.id}>
-                      <Link href={`/picks/albums/${a.k}`}>
+                      <Link href={`/picks/albums/${a.ak || a.k}`}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img src={thumb(a.cv)} alt="" width={40} height={40} loading="lazy" />
                         <span>
@@ -658,6 +734,7 @@ function Result({
   round,
   onAgain,
   hints,
+  isArtist,
 }: {
   answer: Album
   won: boolean
@@ -666,6 +743,7 @@ function Result({
   round: number
   onAgain: () => void
   hints: number
+  isArtist: boolean
 }) {
   const [busy, setBusy] = useState(false)
   const toast = (text: string) =>
@@ -674,9 +752,11 @@ function Result({
     if (busy) return
     setBusy(true)
     try {
-      const r = await fetch(`/explore/wordle/songs?k=${answer.k}`).then((res) => res.json())
+      const r = await fetch(`/explore/wordle/songs?k=${answer.ak || answer.k}`).then((res) =>
+        res.json(),
+      )
       const songs = (r.songs || []) as Song[]
-      if (songs.length) myPlaylist.play(songs, 0, `인디 워들 #${no}`)
+      if (songs.length) myPlaylist.play(songs, 0, `${isArtist ? '아티스트' : '인디'} 워들 #${no}`)
       else toast('들을 수 있는 곡을 못 찾았어요')
     } catch {
       toast('곡을 불러오지 못했어요')
@@ -688,13 +768,17 @@ function Result({
     const grid = rows
       .map((g) => {
         const r = compare(g, answer)
-        return [r.artist, r.kind, r.sex, r.country, r.year, r.type, r.genre]
+        return (
+          isArtist
+            ? [r.kind, r.sex, r.country, r.year, r.genre]
+            : [r.artist, r.kind, r.sex, r.country, r.year, r.type, r.genre]
+        )
           .map((c) => SQUARE[c])
           .join('')
       })
       .join('\n')
     const title = round ? `머스캣 인디 워들 (다시 하기)` : `머스캣 인디 워들 #${no}`
-    const text = `${title} (앨범) ${won ? rows.length : 'X'}/${TRIES}${hints ? ` · 힌트 ${hints}개` : ''}\n${grid}\n${window.location.origin}/explore/wordle`
+    const text = `${title} (${isArtist ? '아티스트' : '앨범'}) ${won ? rows.length : 'X'}/${TRIES}${hints ? ` · 힌트 ${hints}개` : ''}\n${grid}\n${window.location.origin}/explore/wordle`
     try {
       if (navigator.share) await navigator.share({ text })
       else {
@@ -716,11 +800,11 @@ function Result({
             : '아쉬워요. 오늘의 정답은'}
         </p>
         <p className="wd-result__t">{answer.t}</p>
-        <p className="wd-result__a">{answer.a}</p>
+        {isArtist ? null : <p className="wd-result__a">{answer.a}</p>}
         <p className="small muted">
           {[
-            answer.y,
-            TYPE[answer.f] || answer.f,
+            isArtist ? `${answer.y} 데뷔` : answer.y,
+            isArtist ? null : TYPE[answer.f] || answer.f,
             COUNTRY[answer.c] || answer.c,
             answer.s ? KIND[answer.s] : null,
             answer.x ? SEX[answer.x] : null,
@@ -731,10 +815,10 @@ function Result({
         </p>
         <div className="wd-result__btns">
           <button type="button" className="btn btn--filled" onClick={play} disabled={busy}>
-            <span>▶ 이 앨범 들어보기</span>
+            <span>{isArtist ? '▶ 대표 앨범 들어보기' : '▶ 이 앨범 들어보기'}</span>
           </button>
-          <Link href={`/picks/albums/${answer.k}`} className="btn btn--outline">
-            <span>앨범 페이지</span>
+          <Link href={`/picks/albums/${answer.ak || answer.k}`} className="btn btn--outline">
+            <span>{isArtist ? '대표 앨범 페이지' : '앨범 페이지'}</span>
           </Link>
           <button type="button" className="btn btn--outline" onClick={share}>
             <span>결과 공유</span>
