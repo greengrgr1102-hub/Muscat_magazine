@@ -23,6 +23,20 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // 업로드한 사진(/api/media/file/…)은 자주 바뀌지 않아서 CDN이 하루 동안 대신 내보내게 해요 (서버 시간 절약)
+  async headers() {
+    return [
+      {
+        source: '/api/media/file/:path*',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800',
+          },
+        ],
+      },
+    ]
+  },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {
       '.cjs': ['.cts', '.cjs'],
