@@ -119,6 +119,11 @@ export async function shareCard({ label, title, sub, photo }: { label: string; t
         )}
       </div>
     ),
-    { ...OG_SIZE, fonts: fontList },
+    {
+      ...OG_SIZE,
+      fonts: fontList,
+      // 같은 카드를 공유 미리보기·검색 봇이 계속 다시 요청해서, 하루 동안은 CDN이 대신 내보내게 해요 (DB·서버 부담 감소)
+      headers: { 'Cache-Control': 'public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800' },
+    },
   )
 }

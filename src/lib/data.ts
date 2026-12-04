@@ -1,5 +1,6 @@
 import { sql } from '@payloadcms/db-postgres'
 import 'server-only'
+import { unstable_cache } from 'next/cache'
 import { cache } from 'react'
 import { getPayload, type Where } from 'payload'
 import config from '@payload-config'
@@ -9,6 +10,52 @@ import { layoutGenres, type GenreGraph } from './genreLayout'
 import { kstDay } from './stats'
 
 export const getClient = cache(async () => getPayload({ config: await config }))
+
+// 서버가 여러 대로 나뉘어 돌아도 같이 쓰는 기억(10분). 자주 읽는 큰 목록(장르·아티스트 정보 등)을
+// 요청마다 DB에서 다시 받으면 데이터 전송량이 금방 차서, 한 번 받은 걸 나눠 씁니다.
+// 관리자에서 고친 내용은 최대 10분 뒤에 화면에 반영돼요.
+const SHARED_TTL = 600
+const sharedGenres = unstable_cache(
+  async () => {
+    const payload = await getClient()
+    return (await payload.find({ collection: 'genres', limit: 1000, depth: 0, pagination: false })).docs
+  },
+  ['shared-genres'],
+  { revalidate: SHARED_TTL },
+)
+const sharedArtistInfo = unstable_cache(
+  async () => {
+    const payload = await getClient()
+    return (await payload.find({ collection: 'artist-info', limit: 5000, depth: 0, pagination: false })).docs
+  },
+  ['shared-artist-info'],
+  { revalidate: SHARED_TTL },
+)
+const sharedArtists = unstable_cache(
+  async (depth: 0 | 1) => {
+    const payload = await getClient()
+    return (await payload.find({ collection: 'artists', limit: 1000, depth, pagination: false })).docs
+  },
+  ['shared-artists'],
+  { revalidate: SHARED_TTL },
+)
+const sharedRandomBase = unstable_cache(
+  async (whereJson: string) => {
+    const payload = await getClient()
+    const where = JSON.parse(whereJson) as Where | null
+    const r = await payload.find({
+      collection: 'picks',
+      where: where ?? undefined,
+      pagination: false,
+      depth: 0,
+      sort: 'id',
+      select: { artistName: true, album: true },
+    })
+    return r.docs.map((d) => [d.id, d.artistName ?? '', d.album ?? ''] as [number | string, string, string])
+  },
+  ['shared-random-base'],
+  { revalidate: SHARED_TTL },
+)
 
 export * from './format'
 import { asArtists } from './format'
@@ -64,15 +111,16 @@ export async function getGenre(slug: string) {
   return res.docs[0] ?? null
 }
 
+const sharedGenreList = unstable_cache(
+  async () => {
+    const payload = await getClient()
+    return (await payload.find({ collection: 'genres', limit: 100, sort: 'order', pagination: false })).docs
+  },
+  ['shared-genre-list'],
+  { revalidate: SHARED_TTL },
+)
 export async function getGenres() {
-  const payload = await getClient()
-  const res = await payload.find({
-    collection: 'genres',
-    limit: 100,
-    sort: 'order',
-    pagination: false,
-  })
-  return res.docs
+  return sharedGenreList()
 }
 
 /** 곡·글에 많이 붙은 장르부터 (한 번도 안 쓰인 장르는 빼요) */
@@ -124,10 +172,15 @@ export async function getArticleGenres() {
   return ids.size ? all.filter((g) => ids.has(g.id)) : all
 }
 
-export const getSettings = cache(async () => {
-  const payload = await getClient()
-  return payload.findGlobal({ slug: 'site-settings' })
-})
+const sharedSettings = unstable_cache(
+  async () => {
+    const payload = await getClient()
+    return payload.findGlobal({ slug: 'site-settings' })
+  },
+  ['shared-site-settings'],
+  { revalidate: SHARED_TTL },
+)
+export const getSettings = cache(async () => sharedSettings())
 
 export async function getAbout() {
   const payload = await getClient()
@@ -165,10 +218,8 @@ async function searchGenres(key: string, term: string) {
   const minPart = /^[\x20-\x7e]+$/.test(term) ? 4 : 2
   const loose: { id: number; name: string; slug: string; n: number; score: number }[] = []
   const payload = await getClient()
-  const [all, used] = await Promise.all([
-    payload.find({ collection: 'genres', limit: 1000, depth: 0, pagination: false }),
-    getGenresByUse(),
-  ])
+  const [allDocs, used] = await Promise.all([sharedGenres(), getGenresByUse()])
+  const all = { docs: allDocs }
   const n = new Map(used.map((g) => [g.id, g.n]))
   const hits: { id: number; name: string; slug: string; n: number; score: number }[] = []
   for (const g of all.docs) {
@@ -234,8 +285,8 @@ export async function search(q: string) {
 
   const [genres, artistDocs, infoDocs, rows] = await Promise.all([
     searchGenres(key, term),
-    payload.find({ collection: 'artists', limit: 1000, depth: 1, pagination: false }),
-    payload.find({ collection: 'artist-info', limit: 5000, depth: 0, pagination: false }),
+    sharedArtists(1).then((docs) => ({ docs })),
+    sharedArtistInfo().then((docs) => ({ docs })),
     db.drizzle.execute(sql`
       select id, track, artist_name, album, cover_url,
              ${sqlKey('track')} as kt, ${sqlKey('artist_name')} as ka, ${sqlKey('album')} as kb
@@ -490,18 +541,9 @@ function randomBase(where?: Where): Promise<RandomBase> {
   const key = JSON.stringify(where ?? null)
   const hit = randomCache.get(key)
   if (hit && Date.now() - hit.at < RANDOM_TTL) return hit.docs
-  const docs = getClient()
-    .then((payload) =>
-      payload.find({
-        collection: 'picks',
-        where,
-        pagination: false,
-        depth: 0,
-        sort: 'id',
-        select: { artistName: true, album: true },
-      }),
-    )
-    .then((r) => r.docs as RandomBase)
+  const docs = sharedRandomBase(key).then(
+    (rows) => rows.map(([id, artistName, album]) => ({ id, artistName, album })) as RandomBase,
+  )
   docs.catch(() => randomCache.delete(key))
   if (randomCache.size > 50) randomCache.clear()
   randomCache.set(key, { at: Date.now(), docs })
@@ -839,8 +881,8 @@ export const aliasTargets = cache(async (term: string, partial = false): Promise
   if (!key) return []
   const payload = await getClient()
   const [info, pages] = await Promise.all([
-    payload.find({ collection: 'artist-info', limit: 5000, depth: 0, pagination: false }),
-    payload.find({ collection: 'artists', limit: 1000, depth: 0, pagination: false }),
+    sharedArtistInfo().then((docs) => ({ docs })),
+    sharedArtists(0).then((docs) => ({ docs })),
   ])
   const out = new Set<string>()
   // partial: '올리비아'처럼 앞부분만 쳐도 (올리비아 딘·올리비아 로드리고)
