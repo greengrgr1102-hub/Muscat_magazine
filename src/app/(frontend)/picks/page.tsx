@@ -1,7 +1,6 @@
 import { ListenTabs } from '@/components/ListenTabs'
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { after } from 'next/server'
 import type { Where } from 'payload'
 import { PickGrid, toRow } from '@/components/Picks'
 import { PickList } from '@/components/PickList'
@@ -19,7 +18,6 @@ import {
   pickFilterWhere,
   pickIdsForQuery,
 } from '@/lib/data'
-import { syncPlaylist } from '@/lib/spotify'
 import type { Pick } from '@/payload-types'
 
 export const metadata: Metadata = {
@@ -47,10 +45,6 @@ export default async function PicksPage({
   }>
 }) {
   const sp = await searchParams
-  // 페이지를 연 뒤에, 한 시간 넘게 지났으면 Spotify 플레이리스트에서 새 곡을 확인해요.
-  after(async () => {
-    await syncPlaylist(await getClient(), { minIntervalMin: 60 }).catch(() => null)
-  })
   const page = Math.max(1, Number(sp.page) || 1)
   const q = (sp.q || '').trim().slice(0, 60)
   const tag = sp.tag ? await getTag(sp.tag) : null

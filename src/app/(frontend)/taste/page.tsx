@@ -17,3 +17,5 @@ export default function TastePage() {
     </>
   )
 }
+
+export const revalidate = 3600

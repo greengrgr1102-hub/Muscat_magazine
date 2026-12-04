@@ -30,3 +30,5 @@ export default async function PlaylistsPage() {
     </>
   )
 }
+
+export const revalidate = 3600

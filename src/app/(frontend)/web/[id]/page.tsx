@@ -33,3 +33,5 @@ export default async function WebPage({ params }: { params: Promise<{ id: string
     </section>
   )
 }
+
+export const revalidate = 3600

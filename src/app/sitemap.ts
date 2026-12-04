@@ -3,7 +3,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { siteUrl } from '@/lib/spotify'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 3600
 
 // 검색엔진에 알려 줄 공개 페이지 목록. 발행된 글만 들어가요.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

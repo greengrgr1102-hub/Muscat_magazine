@@ -41,3 +41,5 @@ export default async function PlaylistPage({ params }: { params: Promise<{ slug:
     </>
   )
 }
+
+export const revalidate = 3600

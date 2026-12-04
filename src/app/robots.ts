@@ -33,6 +33,15 @@ export default function robots(): MetadataRoute.Robots {
           '/search?',
         ],
       },
+      // 학습용 AI 수집기는 막아요 (서버 부담·데이터 전송량)
+      {
+        userAgent: [
+          'GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web',
+          'PerplexityBot', 'Bytespider', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent',
+          'FacebookBot', 'cohere-ai', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'DataForSeoBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot',
+        ],
+        disallow: '/',
+      },
     ],
     sitemap: `${siteUrl()}/sitemap.xml`,
     host: siteUrl(),

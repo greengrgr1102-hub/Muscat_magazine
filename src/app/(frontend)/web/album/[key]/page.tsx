@@ -32,3 +32,5 @@ export default async function AlbumWebPage({ params }: Props) {
     </section>
   )
 }
+
+export const revalidate = 3600

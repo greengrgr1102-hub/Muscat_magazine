@@ -145,3 +145,5 @@ function releaseLabel(d: string) {
   const [y, m] = d.split('-')
   return m ? `${y}년 ${Number(m)}월` : `${y}년`
 }
+
+export const revalidate = 3600

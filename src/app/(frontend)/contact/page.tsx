@@ -53,3 +53,5 @@ export default async function ContactPage() {
     </>
   )
 }
+
+export const revalidate = 3600

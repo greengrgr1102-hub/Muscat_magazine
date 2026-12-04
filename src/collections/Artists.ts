@@ -1,3 +1,4 @@
+import { bust } from '@/lib/revalidate'
 import type { CollectionConfig } from 'payload'
 import { listenLinksField, slugField } from './fields'
 
@@ -10,6 +11,10 @@ export const Artists: CollectionConfig = {
     defaultColumns: ['name', 'genres', 'updatedAt'],
   },
   access: { read: () => true },
+  hooks: {
+    afterChange: [bust('artists')],
+    afterDelete: [bust('artists')],
+  },
   fields: [
     {
       type: 'row',

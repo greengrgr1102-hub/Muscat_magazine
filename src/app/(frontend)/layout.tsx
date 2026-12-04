@@ -11,8 +11,6 @@ import { PlaylistBar } from '@/components/PlaylistBar'
 import { RoomSync } from '@/components/RoomSync'
 import { getSettings } from '@/lib/data'
 
-export const dynamic = 'force-dynamic'
-
 const SITE_DESC =
   '에디터의 귀로 고른 음악을 소개하는 인디 음악 매거진. 앨범 리뷰, 큐레이션, 인터뷰, 발매 소식.'
 

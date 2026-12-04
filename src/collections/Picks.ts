@@ -1,3 +1,4 @@
+import { bust } from '@/lib/revalidate'
 import type { CollectionConfig } from 'payload'
 import { sql } from '@payloadcms/db-postgres'
 import { cleanAlbumName } from '../lib/albumName'
@@ -32,6 +33,7 @@ export const Picks: CollectionConfig = {
   defaultSort: '-pickedAt',
   access: { read: () => true },
   hooks: {
+    afterDelete: [bust('picks')],
     beforeChange: [
       async ({ data, originalDoc, operation }) => {
         const sp = parseSpotify(data.spotifyUrl)
@@ -56,6 +58,7 @@ export const Picks: CollectionConfig = {
       },
     ],
     afterChange: [
+      bust('picks'),
       // 관리자가 나라·앨범 형태를 고치면 같은 아티스트(나라) / 같은 앨범 커버(형태)의 다른 곡에도 같이 넣어요.
       async ({ doc, previousDoc, operation, req }) => {
         if (operation !== 'update' || !req.user) return doc

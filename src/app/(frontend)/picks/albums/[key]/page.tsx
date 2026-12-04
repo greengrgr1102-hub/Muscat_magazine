@@ -150,3 +150,5 @@ export default async function PickAlbumPage({ params }: Props) {
     </>
   )
 }
+
+export const revalidate = 3600

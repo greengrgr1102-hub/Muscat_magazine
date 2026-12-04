@@ -11,17 +11,17 @@ import { kstDay } from './stats'
 
 export const getClient = cache(async () => getPayload({ config: await config }))
 
-// 서버가 여러 대로 나뉘어 돌아도 같이 쓰는 기억(10분). 자주 읽는 큰 목록(장르·아티스트 정보 등)을
+// 서버가 여러 대로 나뉘어 돌아도 같이 쓰는 기억(1시간). 자주 읽는 큰 목록(장르·아티스트 정보 등)을
 // 요청마다 DB에서 다시 받으면 데이터 전송량이 금방 차서, 한 번 받은 걸 나눠 씁니다.
-// 관리자에서 고친 내용은 최대 10분 뒤에 화면에 반영돼요.
-const SHARED_TTL = 600
+// 관리자에서 고치면 바로 비워지고(태그), 아니어도 최대 1시간 뒤에는 반영돼요.
+const SHARED_TTL = 3600
 const sharedGenres = unstable_cache(
   async () => {
     const payload = await getClient()
     return (await payload.find({ collection: 'genres', limit: 1000, depth: 0, pagination: false })).docs
   },
   ['shared-genres'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['genres'] },
 )
 const sharedArtistInfo = unstable_cache(
   async () => {
@@ -29,7 +29,7 @@ const sharedArtistInfo = unstable_cache(
     return (await payload.find({ collection: 'artist-info', limit: 5000, depth: 0, pagination: false })).docs
   },
   ['shared-artist-info'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['artist-info'] },
 )
 const sharedArtists = unstable_cache(
   async (depth: 0 | 1) => {
@@ -37,7 +37,7 @@ const sharedArtists = unstable_cache(
     return (await payload.find({ collection: 'artists', limit: 1000, depth, pagination: false })).docs
   },
   ['shared-artists'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['artists'] },
 )
 // 「비슷한 곡」 후보: 같은 장르·태그가 붙은 곡들 (곡 페이지를 열 때마다 수천 곡을 받지 않게 같이 써요)
 const sharedSimilarPool = unstable_cache(
@@ -60,7 +60,7 @@ const sharedSimilarPool = unstable_cache(
     ).docs
   },
   ['shared-similar-pool'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['picks'] },
 )
 const sharedRandomBase = unstable_cache(
   async (whereJson: string) => {
@@ -77,7 +77,7 @@ const sharedRandomBase = unstable_cache(
     return r.docs.map((d) => [d.id, d.artistName ?? '', d.album ?? ''] as [number | string, string, string])
   },
   ['shared-random-base'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['picks'] },
 )
 
 export * from './format'
@@ -140,7 +140,7 @@ const sharedGenreList = unstable_cache(
     return (await payload.find({ collection: 'genres', limit: 100, sort: 'order', pagination: false })).docs
   },
   ['shared-genre-list'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['genres'] },
 )
 export async function getGenres() {
   return sharedGenreList()
@@ -201,7 +201,7 @@ const sharedSettings = unstable_cache(
     return payload.findGlobal({ slug: 'site-settings' })
   },
   ['shared-site-settings'],
-  { revalidate: SHARED_TTL },
+  { revalidate: SHARED_TTL, tags: ['site-settings'] },
 )
 export const getSettings = cache(async () => sharedSettings())
 

@@ -348,3 +348,5 @@ export default async function PrivacyPage() {
     </>
   )
 }
+
+export const revalidate = 3600

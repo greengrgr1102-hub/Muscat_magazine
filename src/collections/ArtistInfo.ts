@@ -1,3 +1,4 @@
+import { bust } from '@/lib/revalidate'
 import type { CollectionConfig } from 'payload'
 
 /**
@@ -14,6 +15,10 @@ export const ArtistInfo: CollectionConfig = {
     description: '곡 기록의 아티스트 이름 그대로 적고, 멤버·다른 이름을 쉼표로 적으면 검색에 걸려요.',
   },
   access: { read: () => true },
+  hooks: {
+    afterChange: [bust('artist-info')],
+    afterDelete: [bust('artist-info')],
+  },
   fields: [
     {
       name: 'name',

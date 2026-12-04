@@ -1,3 +1,4 @@
+import { bust } from '@/lib/revalidate'
 import type { GlobalConfig } from 'payload'
 
 export const SiteSettings: GlobalConfig = {
@@ -5,6 +6,7 @@ export const SiteSettings: GlobalConfig = {
   label: '사이트 설정',
   admin: { group: '설정' },
   access: { read: () => true },
+  hooks: { afterChange: [bust('site-settings')] },
   fields: [
     {
       type: 'tabs',

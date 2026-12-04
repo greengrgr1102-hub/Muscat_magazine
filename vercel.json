@@ -6,11 +6,7 @@
   "crons": [
     {
       "path": "/spotify/sync",
-      "schedule": "0 21 * * *"
-    },
-    {
-      "path": "/spotify/sync",
-      "schedule": "30 18 * * *"
+      "schedule": "0 * * * *"
     },
     {
       "path": "/youtube/fill",

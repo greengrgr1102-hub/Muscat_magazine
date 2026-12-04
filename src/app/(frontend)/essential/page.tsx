@@ -54,3 +54,5 @@ export default async function EssentialPage() {
     </>
   )
 }
+
+export const revalidate = 3600

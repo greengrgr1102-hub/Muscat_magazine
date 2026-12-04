@@ -360,3 +360,5 @@ function Gallery({ items }: { items: Article['gallery'] }) {
     </div>
   )
 }
+
+export const revalidate = 3600

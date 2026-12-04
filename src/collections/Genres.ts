@@ -1,3 +1,4 @@
+import { bust } from '@/lib/revalidate'
 import type { CollectionConfig } from 'payload'
 import { slugField } from './fields'
 
@@ -11,6 +12,10 @@ export const Genres: CollectionConfig = {
   },
   defaultSort: 'order',
   access: { read: () => true },
+  hooks: {
+    afterChange: [bust('genres')],
+    afterDelete: [bust('genres')],
+  },
   fields: [
     { name: 'name', label: '장르 이름', type: 'text', required: true, admin: { description: '예: Shoegaze' } },
     slugField('name'),
