@@ -34,6 +34,7 @@ import * as migration_20261123_090000_festival_flat from './20261123_090000_fest
 import * as migration_20261128_020000_member_artist from './20261128_020000_member_artist'
 import * as migration_20261128_030000_artist_profile from './20261128_030000_artist_profile'
 import * as migration_20261205_020000_gender_private from './20261205_020000_gender_private'
+import * as migration_20261205_030000_gender_nonbinary from './20261205_030000_gender_nonbinary'
 
 export const migrations = [
   {
@@ -215,5 +216,10 @@ export const migrations = [
     up: migration_20261205_020000_gender_private.up,
     down: migration_20261205_020000_gender_private.down,
     name: '20261205_020000_gender_private',
+  },
+  {
+    up: migration_20261205_030000_gender_nonbinary.up,
+    down: migration_20261205_030000_gender_nonbinary.down,
+    name: '20261205_030000_gender_nonbinary',
   },
 ]

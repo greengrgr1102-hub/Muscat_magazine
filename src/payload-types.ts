@@ -685,7 +685,7 @@ export interface ArtistInfo {
   /**
    * 그룹은 멤버 성별로 (남성만·여성만·혼성). 고쳐 두면 자동 채우기가 덮어쓰지 않아요.
    */
-  gender?: ('male' | 'female' | 'mixed' | 'private') | null;
+  gender?: ('male' | 'female' | 'mixed' | 'nonbinary' | 'private') | null;
   checkedAt?: string | null;
   profileCheckedAt?: string | null;
   updatedAt: string;
