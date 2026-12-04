@@ -2,7 +2,7 @@ import { sql } from '@payloadcms/db-postgres'
 import 'server-only'
 import { getClient } from './data'
 
-// 인디 워들(앨범 모드)에 쓰는 앨범 목록.
+// 아티스트 워들(앨범 모드)에 쓰는 앨범 목록.
 // 커버(앨범) 하나당 한 줄: 발매 연도·나라·형태·장르가 모두 있는 앨범만 문제·답으로 써요.
 export type WordleAlbum = {
   /** 앨범 키 (커버 주소 끝 24자) — 앨범 페이지 주소와 같아요 */

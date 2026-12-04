@@ -469,7 +469,7 @@ export async function fillFilters(payload: Payload, budgetMs = 45_000) {
   const infoP = infoTurn
     ? countriesP
         .then(() => fillArtistInfo(payload, deadline))
-        // 남는 시간에 인디 워들용 구성(솔로/밴드)·성별도
+        // 남는 시간에 아티스트 워들용 구성(솔로/밴드)·성별도
         .then(async (r) => (await fillArtistProfile(payload, deadline).catch(() => null), r))
     : Promise.resolve(noInfo)
   const [{ en, types }, countries, info] = await Promise.all([spotifySide(), countriesP, infoP])

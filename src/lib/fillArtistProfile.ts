@@ -2,7 +2,7 @@ import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { searchKey } from './searchKey'
 
-// 아티스트 검색 정보에 구성(솔로/밴드)·성별을 MusicBrainz로 채워요 (인디 워들 비교용).
+// 아티스트 검색 정보에 구성(솔로/밴드)·성별을 MusicBrainz로 채워요 (아티스트 워들 비교용).
 // 사람이 고쳐 둔 값은 덮어쓰지 않고, 빈 칸만 채워요. MusicBrainz는 1초에 한 번만 물어볼 수 있어요.
 
 type DB = { drizzle: { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> } }

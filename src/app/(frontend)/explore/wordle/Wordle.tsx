@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { myPlaylist, type Song } from '@/lib/myPlaylist'
 
-// 인디 워들 — 앨범 모드.
+// 아티스트 워들 — 앨범 모드.
 // 하루에 한 장, 같은 날·같은 범위면 누구나 같은 정답이에요. 앨범을 넣으면 정답과 항목별로 비교해 줘요.
 // 기록은 이 브라우저에만 남아요 (로그인 필요 없음).
 
@@ -404,8 +404,8 @@ export function Wordle() {
           <span className="wd-opt__l">모드</span>
           {(
             [
-              ['artist', '아티스트 워들'],
-              ['album', '앨범 워들'],
+              ['artist', '아티스트'],
+              ['album', '앨범'],
             ] as const
           ).map(([v, l]) => (
             <button
@@ -756,7 +756,7 @@ function Result({
         res.json(),
       )
       const songs = (r.songs || []) as Song[]
-      if (songs.length) myPlaylist.play(songs, 0, `${isArtist ? '아티스트' : '인디'} 워들 #${no}`)
+      if (songs.length) myPlaylist.play(songs, 0, `아티스트 워들 #${no}`)
       else toast('들을 수 있는 곡을 못 찾았어요')
     } catch {
       toast('곡을 불러오지 못했어요')
@@ -777,7 +777,7 @@ function Result({
           .join('')
       })
       .join('\n')
-    const title = round ? `머스캣 인디 워들 (다시 하기)` : `머스캣 인디 워들 #${no}`
+    const title = round ? `머스캣 아티스트 워들 (다시 하기)` : `머스캣 아티스트 워들 #${no}`
     const text = `${title} (${isArtist ? '아티스트' : '앨범'}) ${won ? rows.length : 'X'}/${TRIES}${hints ? ` · 힌트 ${hints}개` : ''}\n${grid}\n${window.location.origin}/explore/wordle`
     try {
       if (navigator.share) await navigator.share({ text })

@@ -6007,7 +6007,7 @@ a.disco__link:hover .disco__cover {
   }
 }
 
-/* ── 인디 워들 (Explore › 인디 워들) ── */
+/* ── 아티스트 워들 (Explore › 아티스트 워들) ── */
 .wd-no {
   margin-bottom: 20px;
 }
@@ -6332,7 +6332,7 @@ a.disco__link:hover .disco__cover {
   text-transform: none;
 }
 
-/* 인디 워들 힌트 */
+/* 아티스트 워들 힌트 */
 .wd-hints {
   display: flex;
   flex-wrap: wrap;
@@ -6355,7 +6355,7 @@ a.disco__link:hover .disco__cover {
   filter: blur(7px) saturate(1.2);
 }
 
-/* 인디 워들 지난 기록 */
+/* 아티스트 워들 지난 기록 */
 .wd-hist {
   margin-top: 48px;
 }

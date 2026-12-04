@@ -9,7 +9,7 @@ function spotifyEmbed(url?: string | null) {
   return m ? `https://open.spotify.com/embed/${m[1]}/${m[2]}?utm_source=generator` : null
 }
 
-// 인디 워들: 정답 앨범을 바로 들을 수 있게 그 앨범의 곡들 (?k=앨범 키)
+// 아티스트 워들: 정답 앨범을 바로 들을 수 있게 그 앨범의 곡들 (?k=앨범 키)
 export async function GET(req: Request) {
   const k = new URL(req.url).searchParams.get('k') || ''
   const docs = (await findAlbumPicks(k)) as Pick[] | null
