@@ -3,7 +3,7 @@ import { getClient } from '@/lib/data'
 import { fillFilters } from '@/lib/fillFilters'
 import { fillAlbumNames, renameToKorean, syncPlaylist } from '@/lib/spotify'
 
-// 하루 두 번 Vercel 예약 실행이 부르는 주소. 10분 안에 이미 동기화했으면 건너뛰어요.
+// 일주일에 한 번(일요일) Vercel 예약 실행이 부르는 주소. 10분 안에 이미 동기화했으면 건너뛰어요.
 // ?only=albums 로 부르면 앨범 이름 채우기만, ?only=filters 로 부르면 앨범 형태·나라 채우기만 해요.
 export async function GET(req: NextRequest) {
   const started = Date.now()
