@@ -467,6 +467,7 @@ export function SpiderWeb({ startId, kind = 'song' }: { startId: string; kind?: 
                       {s.track || '곡'}
                       {isGenre ? <span className="muted"> — {s.artistName}</span> : null}
                     </button>
+                    <AddButton song={s} compact />
                   </li>
                 ))}
               </ol>

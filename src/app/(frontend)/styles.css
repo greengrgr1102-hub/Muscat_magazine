@@ -3701,6 +3701,22 @@ body.has-mbar--sp .pl-toast--bar {
   cursor: pointer;
   text-align: left;
 }
+.web__tracks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.web__tracks li > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+/* 곡마다 하트 — 목록 줄 높이에 맞춰 작게 */
+.web__tracks .heart-btn.add-btn--compact {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
 .web__tracks button:disabled {
   color: var(--ink-muted);
   cursor: default;

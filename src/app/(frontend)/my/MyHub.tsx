@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
+import { MyLikedAlbums } from '@/components/MyLikedAlbums'
 import { myPlaylist, useMyPlaylist } from '@/lib/myPlaylist'
 import { usePlayed, useRecent } from '@/lib/played'
 import { loadTaste, type Taste } from '@/lib/taste'
@@ -86,6 +87,13 @@ export function MyHub({
       ) : null}
 
       <MyPlaylist asSection />
+
+      {mounted ? (
+        <section className="wrap my-sec">
+          <p className="label">좋아요한 앨범</p>
+          <MyLikedAlbums mineOnly />
+        </section>
+      ) : null}
 
       {mounted && recent.length ? (
         <section className="wrap my-sec">

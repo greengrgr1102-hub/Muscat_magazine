@@ -9,6 +9,7 @@ const KEYS = {
   played: 'mm_played_v1',
   recent: 'mm_recent_v1',
   taste: 'mm_taste_v1',
+  albums: 'mm_album_likes_v1',
 } as const
 const OWNER = 'mm_room_owner'
 const HASH = 'mm_room_hash'
@@ -20,6 +21,7 @@ type Room = {
   played?: number[] | null
   recent?: (Song & { at: number })[] | null
   taste?: unknown
+  albums?: string[] | null
 }
 
 const ls = {
@@ -53,6 +55,7 @@ function readLocal(): Room {
     played: parse(ls.get(KEYS.played), null),
     recent: parse(ls.get(KEYS.recent), null),
     taste: parse(ls.get(KEYS.taste), null),
+    albums: parse(ls.get(KEYS.albums), null),
   }
 }
 function writeLocal(r: Room) {
@@ -60,6 +63,7 @@ function writeLocal(r: Room) {
   ls.set(KEYS.played, r.played ? JSON.stringify(r.played) : null)
   ls.set(KEYS.recent, r.recent ? JSON.stringify(r.recent) : null)
   ls.set(KEYS.taste, r.taste ? JSON.stringify(r.taste) : null)
+  ls.set(KEYS.albums, r.albums ? JSON.stringify(r.albums) : null)
 }
 const hashOf = (r: Room) => {
   const s = JSON.stringify(r)
@@ -78,6 +82,7 @@ function merge(a: Room, b: Room): Room {
       songs.push(s)
     }
   }
+  const albums = [...new Set([...(a.albums || []), ...(b.albums || [])])].slice(0, 300)
   const played = [...new Set([...(a.played || []), ...(b.played || [])])].slice(-5000)
   const rmap = new Map<number, Song & { at: number }>()
   for (const s of [...(a.recent || []), ...(b.recent || [])]) {
@@ -91,6 +96,7 @@ function merge(a: Room, b: Room): Room {
     played: played.length ? played : null,
     recent: recent.length ? recent : null,
     taste: a.taste || b.taste || null,
+    albums: albums.length ? albums : null,
   }
 }
 
