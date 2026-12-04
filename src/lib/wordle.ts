@@ -25,6 +25,8 @@ export type WordleAlbum = {
   s?: string
   /** 성별: male · female · mixed (모르면 없음) */
   x?: string
+  /** 다른 이름 (아티스트 정보의 「다른 이름」) — 한글로도 검색되게 */
+  al?: string
 }
 
 type Row = Record<string, unknown>
@@ -51,7 +53,8 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
            mode() within group (order by ac.c) as c,
            mode() within group (order by p.release_type) as f,
            max(i.kind::text) as s,
-           max(i.gender::text) as x
+           max(i.gender::text) as x,
+           max(i.aliases) as al
     from picks p
     left join ac on ac.a = lower(split_part(p.artist_name, ', ', 1))
     left join artist_info i on lower(i.name) = lower(split_part(p.artist_name, ', ', 1))
@@ -99,6 +102,7 @@ export async function wordleAlbums(): Promise<WordleAlbum[]> {
           ? { s: String(r.s) }
           : {}),
       ...(r.x ? { x: String(r.x) } : {}),
+      ...(r.al ? { al: String(r.al) } : {}),
     }
     // 구성·성별을 모르는 아티스트는 게임에 내보내지 않아요
     if (!item.s || !item.x) continue

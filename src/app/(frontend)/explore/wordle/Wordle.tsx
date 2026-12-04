@@ -20,6 +20,7 @@ type Album = {
   x?: string
   /** 아티스트 모드: 대표(가장 최근) 앨범 키 */
   ak?: string
+  al?: string
 }
 type Cell = 'hit' | 'near' | 'miss' | 'unk'
 type Scope = 'kr' | 'all'
@@ -128,6 +129,7 @@ function artistsOf(albums: Album[]): Album[] {
       s: latest.s,
       x: latest.x,
       ak: latest.k,
+      al: latest.al,
     })
   }
   return out.sort((x, z) => (x.k < z.k ? -1 : 1))
@@ -335,6 +337,7 @@ export function Wordle() {
       if (opt?.scope === 'kr' && a.c !== 'KR') continue
       const t = norm(a.t)
       const ar = norm(a.a)
+      const al = a.al ? norm(a.al) : ''
       const score = t.startsWith(s)
         ? 0
         : ar.startsWith(s)
@@ -343,7 +346,9 @@ export function Wordle() {
             ? 2
             : ar.includes(s)
               ? 3
-              : -1
+              : al.includes(s)
+                ? 4
+                : -1
       if (score >= 0) scored.push({ a, score })
     }
     scored.sort((x, y) => x.score - y.score || x.a.t.localeCompare(y.a.t))
