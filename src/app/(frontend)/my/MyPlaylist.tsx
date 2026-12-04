@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { copyText } from '@/lib/copy'
 import { ExportPlaylist } from '@/components/ExportPlaylist'
 import { myPlaylist, shareUrl, useMyPlaylist } from '@/lib/myPlaylist'
+import { toast } from '@/lib/toast'
 
 const small = (u?: string | null) => (u ? u.replace('ab67616d0000b273', 'ab67616d00004851') : null)
 
@@ -103,6 +104,16 @@ export function MyPlaylist({ asSection = false }: { asSection?: boolean }) {
               <button className="text-btn" onClick={() => setEditing(true)}>
                 이름 바꾸기
               </button>
+              <button
+                className="text-btn"
+                onClick={() => {
+                  const prev = songs
+                  myPlaylist.clear()
+                  toast({ text: `좋아요한 곡 ${prev.length}곡을 비웠어요`, undo: () => myPlaylist.addMany(prev) })
+                }}
+              >
+                비우기
+              </button>
             </div>
 
             <ol className="my-list">
@@ -154,14 +165,6 @@ export function MyPlaylist({ asSection = false }: { asSection?: boolean }) {
             <p className="small muted my-foot">
               Spotify 계정에 바로 저장하는 건 Spotify 정책상 안 돼요. 「곡 목록 복사」로 옮기거나,
               곡 제목을 눌러 Spotify에서 열 수 있어요.{' '}
-              <button
-                className="text-btn"
-                onClick={() => {
-                  if (window.confirm('좋아요한 곡을 모두 비울까요?')) myPlaylist.clear()
-                }}
-              >
-                모두 비우기
-              </button>
             </p>
           </>
         ) : mounted ? (

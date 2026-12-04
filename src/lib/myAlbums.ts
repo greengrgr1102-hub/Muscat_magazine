@@ -40,6 +40,16 @@ export const myAlbums = {
     load()
     return ks.some((k) => keys.includes(k))
   },
+  /** 모두 지우기 */
+  clear() {
+    load()
+    save([])
+  },
+  /** 지운 것 되돌리기 */
+  restore(prev: string[]) {
+    load()
+    save(prev)
+  },
   /** 켜고 끄기. counted = 서버에 숫자를 올리고 내릴 때 쓸 키 */
   toggle(ks: string[]): { on: boolean; counted: string } {
     load()
