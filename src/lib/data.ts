@@ -39,6 +39,29 @@ const sharedArtists = unstable_cache(
   ['shared-artists'],
   { revalidate: SHARED_TTL },
 )
+// 「비슷한 곡」 후보: 같은 장르·태그가 붙은 곡들 (곡 페이지를 열 때마다 수천 곡을 받지 않게 같이 써요)
+const sharedSimilarPool = unstable_cache(
+  async (genreKey: string, tagKey: string) => {
+    const payload = await getClient()
+    const g = genreKey ? genreKey.split(',').map(Number) : []
+    const t = tagKey ? tagKey.split(',').map(Number) : []
+    const or: Where[] = []
+    if (t.length) or.push({ tags: { in: t } })
+    if (g.length) or.push({ genres: { in: g } })
+    if (!or.length) return []
+    return (
+      await payload.find({
+        collection: 'picks',
+        where: { or },
+        pagination: false,
+        depth: 0,
+        select: { artistName: true, album: true, genres: true, tags: true },
+      })
+    ).docs
+  },
+  ['shared-similar-pool'],
+  { revalidate: SHARED_TTL },
+)
 const sharedRandomBase = unstable_cache(
   async (whereJson: string) => {
     const payload = await getClient()
@@ -705,20 +728,12 @@ export async function similarPicks(pick: import('@/payload-types').Pick, limit =
       .slice(0, 3)
       .map(([g]) => g)
   }
-  const or: Where[] = []
-  if (tagIds.length) or.push({ tags: { in: tagIds } })
-  if (genreIds.length) or.push({ genres: { in: genreIds } })
-  const pool = or.length
-    ? ((
-        await payload.find({
-          collection: 'picks',
-          where: { and: [{ id: { not_equals: pick.id } }, { or }] },
-          pagination: false,
-          depth: 0,
-          select: { artistName: true, album: true, genres: true, tags: true },
-        })
-      ).docs as Row[])
-    : []
+  const pool = (
+    (await sharedSimilarPool(
+      [...genreIds].sort((a, b) => Number(a) - Number(b)).join(','),
+      [...tagIds].sort((a, b) => Number(a) - Number(b)).join(','),
+    )) as Row[]
+  ).filter((d) => d.id !== pick.id)
   // 같은 점수끼리는 섞어서, 열 때마다 조금씩 다른 곡이 나오게 해요.
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
@@ -759,14 +774,11 @@ export async function similarPicks(pick: import('@/payload-types').Pick, limit =
   let filled = false
   if (chosen.length < limit) {
     // 그래도 모자라면 아무 곡이나 랜덤으로 채워요.
-    const all = (
-      await payload.find({
-        collection: 'picks',
-        pagination: false,
-        depth: 0,
-        select: { artistName: true, album: true },
-      })
-    ).docs as Row[]
+    const all = (await sharedRandomBase('null')).map(([id, artistName, album]) => ({
+      id,
+      artistName,
+      album,
+    })) as unknown as Row[]
     const rest = all.filter(
       (d) =>
         d.id !== pick.id &&
