@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { Fest } from '@/lib/festivals'
 import { myPlaylist, type Song } from '@/lib/myPlaylist'
@@ -34,6 +35,13 @@ function headliners(f: Fest, n = 3) {
   return out
 }
 
+// 검색에 쓸 이름: [JP] 같은 표시와 괄호 안 설명은 빼요
+const searchName = (t: string) =>
+  t
+    .replace(/\s*\[[^\]]*\]\s*/g, ' ')
+    .replace(/\s*[（(][^）)]*[）)]\s*/g, ' ')
+    .trim() || t
+
 async function fetchSongs(names: string[]): Promise<Song[]> {
   const q = new URLSearchParams()
   names.forEach((n) => q.append('a', n))
@@ -45,6 +53,8 @@ async function fetchSongs(names: string[]): Promise<Song[]> {
 export function FestivalList({ fests }: { fests: Fest[] }) {
   const [openId, setOpenId] = useState<number | null>(null)
   const [busy, setBusy] = useState<string>('')
+  // 에디터가 아직 안 들은 팀을 누르면 찾아볼 수 있는 링크를 보여줘요
+  const [pick, setPick] = useState<string | null>(null)
   const dialog = useRef<HTMLDialogElement>(null)
   const list = fests
   const cur = fests.find((f) => f.id === openId) || null
@@ -55,6 +65,7 @@ export function FestivalList({ fests }: { fests: Fest[] }) {
     if (!d) return
     if (cur && !d.open) d.showModal()
     if (!cur && d.open) d.close()
+    setPick(null)
   }, [cur])
 
   const play = async (key: string, names: string[], label: string) => {
@@ -195,7 +206,14 @@ export function FestivalList({ fests }: { fests: Fest[] }) {
                                   {a.text}
                                 </button>
                               ) : (
-                                <span>{a.text}</span>
+                                <button
+                                  type="button"
+                                  className="fest-act__off"
+                                  aria-expanded={pick === a.text}
+                                  onClick={() => setPick(pick === a.text ? null : a.text)}
+                                >
+                                  {a.text}
+                                </button>
                               )}
                             </span>
                           ))}
@@ -206,6 +224,34 @@ export function FestivalList({ fests }: { fests: Fest[] }) {
                 )
               })}
             </div>
+            {pick ? (
+              <div className="fest-pick" role="dialog" aria-label={`${pick} 찾아보기`}>
+                <p className="fest-pick__name">{pick}</p>
+                <p className="small muted">아직 에디터가 듣지 않은 팀이에요. 찾아볼 수 있어요.</p>
+                <div className="fest-pick__btns">
+                  <Link href={`/search?q=${encodeURIComponent(searchName(pick))}`}>
+                    머스캣에서 찾기
+                  </Link>
+                  <a
+                    href={`https://open.spotify.com/search/${encodeURIComponent(searchName(pick))}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Spotify
+                  </a>
+                  <a
+                    href={`https://www.youtube.com/results?search_query=${encodeURIComponent(searchName(pick))}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    YouTube
+                  </a>
+                  <button type="button" onClick={() => setPick(null)}>
+                    닫기
+                  </button>
+                </div>
+              </div>
+            ) : null}
             <footer className="fest-card__foot small muted">
               <span>{cur.total}팀</span>
               {cur.partial ? <span>· 공개된 기사 기준 일부</span> : null}

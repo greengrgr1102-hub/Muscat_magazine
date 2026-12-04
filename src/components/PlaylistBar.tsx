@@ -61,6 +61,13 @@ export function PlaylistBar() {
     const el = queueList.current?.querySelector<HTMLElement>('li.is-now')
     el?.scrollIntoView({ block: 'nearest' })
   }, [queueOpen])
+  // Esc로 목록 닫기
+  useEffect(() => {
+    if (!queueOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setQueueOpen(false)
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [queueOpen])
   // 영상 창 너비 — 오른쪽 위 모서리를 끌어서 조절 (YouTube 규정상 높이 200px = 너비 356px이 최소)
   const [videoW, setVideoW] = useState(356)
   useEffect(() => {
@@ -617,71 +624,87 @@ export function PlaylistBar() {
       ) : null}
 
       {now && queueOpen ? (
-        <div className="mbar-queue" role="dialog" aria-label="다음 곡">
-          <div className="mbar-queue__head">
-            <strong>다음 곡</strong>
-            <span>
-              {player!.label} · {player!.index + 1} / {player!.queue.length}곡
-            </span>
-          </div>
-          <ol ref={queueList}>
-            {player!.queue.map((s, i) => (
-              <li
-                key={`${s.id}-${i}`}
-                className={i === player!.index ? 'is-now' : i < player!.index ? 'is-past' : ''}
+        <>
+          {/* 모바일: 목록 밖을 누르면 닫혀요 */}
+          <div
+            className="mbar-queue__back"
+            onClick={() => setQueueOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="mbar-queue" role="dialog" aria-label="다음 곡">
+            <div className="mbar-queue__head">
+              <strong>다음 곡</strong>
+              <span>
+                {player!.label} · {player!.index + 1} / {player!.queue.length}곡
+              </span>
+              <button
+                type="button"
+                className="mbar-queue__close"
+                aria-label="목록 닫기"
+                onClick={() => setQueueOpen(false)}
               >
-                <button
-                  type="button"
-                  className="mbar-queue__item"
-                  onClick={() => myPlaylist.jump(i)}
+                <Icon d={I.close} size={18} fill={false} />
+              </button>
+            </div>
+            <ol ref={queueList}>
+              {player!.queue.map((s, i) => (
+                <li
+                  key={`${s.id}-${i}`}
+                  className={i === player!.index ? 'is-now' : i < player!.index ? 'is-past' : ''}
                 >
-                  {s.coverUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={small(s.coverUrl) || ''}
-                      alt=""
-                      width={36}
-                      height={36}
-                      loading="lazy"
-                    />
-                  ) : (
-                    <span className="mbar-queue__ph" />
-                  )}
-                  <span className="mbar-queue__text">
-                    <span className="mbar-queue__track">{s.track || 'Untitled'}</span>
-                    <span className="mbar-queue__artist">{s.artistName}</span>
-                  </span>
-                  {i === player!.index ? <span className="mbar-queue__now">재생 중</span> : null}
-                </button>
-                <button
-                  type="button"
-                  className="mbar-queue__x"
-                  aria-label={
-                    i === player!.index
-                      ? `${s.track} 빼고 다음 곡 듣기`
-                      : `${s.track} 목록에서 빼기`
-                  }
-                  title={i === player!.index ? '빼고 다음 곡으로' : '목록에서 빼기'}
-                  onClick={async () => {
-                    // 마지막 곡(지금 곡)을 빼면 랜덤으로 다음 곡을 먼저 불러온 뒤 빼요
-                    if (i === player!.index && i === player!.queue.length - 1) {
-                      await next()
-                      const p = myPlaylist.get().player
-                      if (p && p.index !== i) return myPlaylist.dequeue(i)
+                  <button
+                    type="button"
+                    className="mbar-queue__item"
+                    onClick={() => myPlaylist.jump(i)}
+                  >
+                    {s.coverUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={small(s.coverUrl) || ''}
+                        alt=""
+                        width={36}
+                        height={36}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <span className="mbar-queue__ph" />
+                    )}
+                    <span className="mbar-queue__text">
+                      <span className="mbar-queue__track">{s.track || 'Untitled'}</span>
+                      <span className="mbar-queue__artist">{s.artistName}</span>
+                    </span>
+                    {i === player!.index ? <span className="mbar-queue__now">재생 중</span> : null}
+                  </button>
+                  <button
+                    type="button"
+                    className="mbar-queue__x"
+                    aria-label={
+                      i === player!.index
+                        ? `${s.track} 빼고 다음 곡 듣기`
+                        : `${s.track} 목록에서 빼기`
                     }
-                    myPlaylist.dequeue(i)
-                  }}
-                >
-                  <Icon d={I.close} size={14} fill={false} />
-                </button>
-              </li>
-            ))}
-          </ol>
-          <p className="mbar-queue__foot">
-            곡이 끝나면 다음 곡으로, 목록이 끝나면 Editor&apos;s Picks에서 랜덤으로 이어서 틀어요 ·
-            스페이스 재생/정지 · ←→ 이전/다음
-          </p>
-        </div>
+                    title={i === player!.index ? '빼고 다음 곡으로' : '목록에서 빼기'}
+                    onClick={async () => {
+                      // 마지막 곡(지금 곡)을 빼면 랜덤으로 다음 곡을 먼저 불러온 뒤 빼요
+                      if (i === player!.index && i === player!.queue.length - 1) {
+                        await next()
+                        const p = myPlaylist.get().player
+                        if (p && p.index !== i) return myPlaylist.dequeue(i)
+                      }
+                      myPlaylist.dequeue(i)
+                    }}
+                  >
+                    <Icon d={I.close} size={14} fill={false} />
+                  </button>
+                </li>
+              ))}
+            </ol>
+            <p className="mbar-queue__foot">
+              곡이 끝나면 다음 곡으로, 목록이 끝나면 Editor&apos;s Picks에서 랜덤으로 이어서 틀어요
+              · 스페이스 재생/정지 · ←→ 이전/다음
+            </p>
+          </div>
+        </>
       ) : null}
     </>
   )

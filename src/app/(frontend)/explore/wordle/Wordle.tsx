@@ -617,24 +617,29 @@ export function Wordle() {
                       </span>
                     </div>
                     {isArtist ? null : (
-                      <div className={`wd-cell is-${r.artist}`} role="cell">
+                      <div className={`wd-cell is-${r.artist}`} role="cell" data-l="아티스트">
                         {r.artist === 'hit' ? '같은 아티스트' : '다른 아티스트'}
                       </div>
                     )}
-                    <div className={`wd-cell is-${r.kind}`} role="cell">
+                    <div className={`wd-cell is-${r.kind}`} role="cell" data-l="구성">
                       {g.s ? KIND[g.s] || g.s : '모름'}
                     </div>
-                    <div className={`wd-cell is-${r.sex}`} role="cell">
+                    <div className={`wd-cell is-${r.sex}`} role="cell" data-l="성별">
                       {g.x ? SEX[g.x] || g.x : '모름'}
                     </div>
                     <div
                       className={`wd-cell is-${r.country}`}
                       role="cell"
+                      data-l="나라"
                       title={COUNTRY[g.c] || g.c}
                     >
                       {g.c}
                     </div>
-                    <div className={`wd-cell is-${r.year}`} role="cell">
+                    <div
+                      className={`wd-cell is-${r.year}`}
+                      role="cell"
+                      data-l={isArtist ? '데뷔' : '발매'}
+                    >
                       <b>{g.y}</b>
                       {r.dy ? (
                         <small>
@@ -644,11 +649,15 @@ export function Wordle() {
                       ) : null}
                     </div>
                     {isArtist ? null : (
-                      <div className={`wd-cell is-${r.type}`} role="cell">
+                      <div className={`wd-cell is-${r.type}`} role="cell" data-l="형태">
                         {TYPE[g.f] || g.f}
                       </div>
                     )}
-                    <div className={`wd-cell wd-cell--genre is-${r.genre}`} role="cell">
+                    <div
+                      className={`wd-cell wd-cell--genre is-${r.genre}`}
+                      role="cell"
+                      data-l="장르"
+                    >
                       <b>
                         {r.genre === 'hit'
                           ? `${answer!.g.length}개 모두`

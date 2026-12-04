@@ -2899,6 +2899,29 @@ body.is-moving {
   font-size: 12px;
   color: var(--ink-muted);
 }
+.mbar-queue__head {
+  gap: 10px;
+}
+.mbar-queue__head span {
+  margin-left: auto;
+}
+.mbar-queue__close {
+  flex: none;
+  align-self: center;
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+.mbar-queue__back {
+  display: none;
+}
 .mbar-queue ol {
   list-style: none;
   margin: 0;
@@ -3092,6 +3115,13 @@ body.is-moving {
     right: 8px;
     bottom: 80px;
     width: auto;
+  }
+  .mbar-queue__back {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(0, 0, 0, 0.35);
   }
 }
 /* 알림 */
@@ -5061,6 +5091,56 @@ mark.hl {
 .fest-act__on:disabled {
   opacity: 0.5;
 }
+.fest-act__off {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.fest-act__off:hover,
+.fest-act__off[aria-expanded='true'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fest-tier--1 .fest-act__off,
+.fest-tier--2 .fest-act__off {
+  color: var(--ink);
+}
+.fest-pick {
+  position: sticky;
+  bottom: 0;
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--bg);
+  box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.12);
+}
+.fest-pick__name {
+  margin: 0 0 2px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.fest-pick__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.fest-pick__btns a,
+.fest-pick__btns button {
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  cursor: pointer;
+}
 .fest-card__foot {
   margin-top: 16px;
   display: flex;
@@ -6324,6 +6404,48 @@ a.disco__link:hover .disco__cover {
   }
   .wd-input input::placeholder {
     font-size: 13px;
+  }
+  /* 모바일: 표를 옆으로 넘기지 않고, 추측 하나를 카드로 보여줘요 */
+  .wd-opts {
+    gap: 10px 16px;
+  }
+  .wd-board-wrap {
+    overflow-x: visible;
+    margin: 0;
+    padding: 0;
+  }
+  .wd-board {
+    min-width: 0;
+  }
+  .wd-row--head,
+  .wd-row--empty {
+    display: none;
+  }
+  .wd-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+  }
+  .wd-cell {
+    min-height: 0;
+    padding: 8px 10px;
+    font-size: 13px;
+  }
+  .wd-cell[data-l]::before {
+    content: attr(data-l);
+    font-size: 10px;
+    font-weight: 500;
+    opacity: 0.7;
+  }
+  .wd-cell--album,
+  .wd-cell--genre {
+    grid-column: 1 / -1;
+  }
+  .wd-cell--album {
+    border: 0;
+    padding: 0 0 4px;
   }
 }
 
