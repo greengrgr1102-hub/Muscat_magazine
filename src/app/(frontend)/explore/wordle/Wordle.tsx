@@ -50,7 +50,7 @@ const COUNTRY: Record<string, string> = {
 const NONE: string[] = []
 const SQUARE: Record<Cell, string> = { hit: '🟩', near: '🟨', miss: '⬜', unk: '⬜' }
 const KIND: Record<string, string> = { solo: '솔로', band: '밴드', idol: '아이돌' }
-const SEX: Record<string, string> = { male: '남', female: '녀', mixed: '혼성' }
+const SEX: Record<string, string> = { male: '남', female: '녀', mixed: '혼성', private: '비공개' }
 
 const todayKST = () => new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
 const dayNo = (date: string) => Math.floor((Date.parse(date) - FIRST_DAY) / 86400_000) + 1
@@ -76,7 +76,7 @@ function compare(g: Album, ans: Album) {
   return {
     artist: (mainArtist(g.a) === mainArtist(ans.a) ? 'hit' : 'miss') as Cell,
     kind: same(g.s, ans.s),
-    sex: same(g.x, ans.x),
+    sex: g.x === 'private' || ans.x === 'private' ? ('unk' as Cell) : same(g.x, ans.x),
     country: (g.c === ans.c ? 'hit' : 'miss') as Cell,
     year: (dy === 0 ? 'hit' : Math.abs(dy) <= 2 ? 'near' : 'miss') as Cell,
     dy,
@@ -93,7 +93,7 @@ function compare(g: Album, ans: Album) {
 // 정답 고르기: 날짜·범위(·다시 하기 번호)로 정해져요. 구성·성별을 아는 앨범이 충분하면 그중에서.
 // 앨범이 새로 늘어도 정답이 웬만하면 안 바뀌게, 앨범마다 따로 점수를 매겨 가장 낮은 것을 골라요.
 function pickAnswer(pool: Album[], key: string): Album | null {
-  const known = pool.filter((a) => a.s && a.x)
+  const known = pool.filter((a) => a.s && a.x && a.x !== 'private')
   const src = known.length >= 30 ? known : pool
   let best: Album | null = null
   let bestH = Infinity

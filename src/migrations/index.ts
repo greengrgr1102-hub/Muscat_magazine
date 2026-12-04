@@ -33,6 +33,7 @@ import * as migration_20261122_150000_members from './20261122_150000_members'
 import * as migration_20261123_090000_festival_flat from './20261123_090000_festival_flat'
 import * as migration_20261128_020000_member_artist from './20261128_020000_member_artist'
 import * as migration_20261128_030000_artist_profile from './20261128_030000_artist_profile'
+import * as migration_20261205_020000_gender_private from './20261205_020000_gender_private'
 
 export const migrations = [
   {
@@ -209,5 +210,10 @@ export const migrations = [
     up: migration_20261128_030000_artist_profile.up,
     down: migration_20261128_030000_artist_profile.down,
     name: '20261128_030000_artist_profile',
+  },
+  {
+    up: migration_20261205_020000_gender_private.up,
+    down: migration_20261205_020000_gender_private.down,
+    name: '20261205_020000_gender_private',
   },
 ]

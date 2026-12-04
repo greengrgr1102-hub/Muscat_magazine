@@ -51,6 +51,7 @@ export const ArtistInfo: CollectionConfig = {
             { label: '남', value: 'male' },
             { label: '녀', value: 'female' },
             { label: '혼성', value: 'mixed' },
+            { label: '비공개', value: 'private' },
           ],
           admin: { width: '50%', description: '그룹은 멤버 성별로 (남성만·여성만·혼성). 고쳐 두면 자동 채우기가 덮어쓰지 않아요.' },
         },
