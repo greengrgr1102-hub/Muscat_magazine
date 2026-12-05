@@ -69,6 +69,15 @@ function matchAct(text: string, idx: Map<string, string>): string | undefined {
   const tries = [base]
   const paren = base.match(/^(.*?)\s*[（(]([^）)]+)[）)]\s*$/)
   if (paren) tries.push(paren[1], paren[2])
+  // 포스터처럼 "Far East Asian Tigers 극동아시아타이거즈", "SONG SOHEE 송소희"가 한 줄에 붙은 경우:
+  // 앞의 영문 부분과 뒤의 한글 부분을 따로 찾아봐요
+  {
+    const toks = base.replace(/\s*[（(][^）)]*[）)]\s*$/, '').split(/\s+/)
+    const at = toks.findIndex((w) => /[가-힣]/.test(w))
+    if (at > 0) {
+      tries.push(toks.slice(0, at).join(' '), toks.slice(at).join(' '))
+    }
+  }
   for (const t of [...tries]) {
     for (const part of t.split(/\s+(?:&|x|X|×|feat\.?|ft\.?|with)\s+/)) tries.push(part)
   }
