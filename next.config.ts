@@ -23,6 +23,17 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // 옛 주소(vercel.app)로 들어오면 새 주소로 보내요 (검색·광고에서 주소가 둘로 나뉘지 않게)
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'muscat-magazine.vercel.app' }],
+        destination: 'https://www.muscat-mag.co/:path*',
+        permanent: true,
+      },
+    ]
+  },
   // 업로드한 사진(/api/media/file/…)은 자주 바뀌지 않아서 CDN이 하루 동안 대신 내보내게 해요 (서버 시간 절약)
   async headers() {
     return [
