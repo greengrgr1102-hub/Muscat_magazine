@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { sendTrack } from '@/components/Track'
 import { myPlaylist, type Song } from '@/lib/myPlaylist'
 
 // 아티스트 워들 — 앨범 모드.
@@ -290,6 +291,7 @@ export function Wordle() {
     if (!loaded || !done || !answer || !saveKey) return
     const h = loadHist()
     if (h.some((x) => x.id === saveKey)) return
+    sendTrack({ kind: 'game', mode: isArtist ? 'artist' : 'album', ev: won ? 'win' : 'lose' })
     const next = [
       {
         id: saveKey,
@@ -308,7 +310,7 @@ export function Wordle() {
       /* 무시 */
     }
     setHist(next)
-  }, [loaded, done, answer, saveKey, date, pid, won, guesses.length])
+  }, [loaded, done, answer, saveKey, date, pid, won, guesses.length, isArtist])
 
   // 힌트 3개: ① 장르 하나 ② 발매 연대 ③ 흐린 커버 — 하나씩 열어요
   const [hints, setHints] = useState(0)
@@ -367,6 +369,27 @@ export function Wordle() {
   const guess = (a?: Album) => {
     if (!a || done || guesses.includes(a.k)) return
     const next = [...guesses, a.k]
+    // 이 판의 첫 추측이면 시작 1회 (익명 횟수만 서버로)
+    if (guesses.length === 0) {
+      try {
+        const sk = `${saveKey}:s`
+        if (!localStorage.getItem(sk)) {
+          localStorage.setItem(sk, '1')
+          const today = new Date(Date.now() + 9 * 3600_000).toISOString().slice(0, 10)
+          const first = localStorage.getItem('mm_game_day') !== today
+          if (first) localStorage.setItem('mm_game_day', today)
+          sendTrack({
+            kind: 'game',
+            mode: isArtist ? 'artist' : 'album',
+            ev: 'start',
+            first,
+            daily: !pid,
+          })
+        }
+      } catch {
+        /* 통계는 실패해도 괜찮아요 */
+      }
+    }
     setGs({ key: saveKey, list: next })
     setQ('')
     setOpen(false)
