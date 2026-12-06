@@ -15,6 +15,54 @@ const RELAXED_AT = Date.parse('2026-11-21T08:00:00Z')
 const quotaDay = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date())
 
+// ── YouTube를 연결할 곡의 조건 (2026-12-07 정함) ──
+// 1) 인터뷰 글에 연결된 아티스트  2) 지정한 아티스트  3) 한국인(나라 KR 또는 한글 이름)
+// 그 밖의 곡은 YouTube를 찾지 않고 Spotify로 들려줘요. 이미 저장된 영상은 그대로 써요.
+// 지정 아티스트를 늘리려면 아래 목록에 이름(영문·한글)을 더하세요.
+const VIP_ARTISTS = [
+  'daniel caesar', '다니엘 시저', '다니엘시저',
+  'frank ocean', '프랭크 오션', '프랭크오션',
+  'tyler, the creator', 'tyler the creator', '타일러 더 크리에이터', '타일러',
+  'taylor swift', '테일러 스위프트', '테일러스위프트',
+  'ariana grande', '아리아나 그란데', '아리아나',
+]
+const vipKey = (s: string) => s.toLowerCase().replace(/[\s,.'’]/g, '')
+const VIP = new Set(VIP_ARTISTS.map(vipKey))
+const HANGUL = /[\uac00-\ud7a3]/
+
+/** 인터뷰 글에 연결된 아티스트 이름들 (이름·별칭) */
+export async function interviewArtistNames(payload: Payload): Promise<Set<string>> {
+  const out = new Set<string>()
+  const arts = await payload.find({
+    collection: 'articles',
+    where: { type: { equals: 'interview' } },
+    depth: 1,
+    limit: 500,
+    pagination: false,
+    overrideAccess: true,
+  })
+  for (const a of arts.docs as { artists?: unknown[] }[]) {
+    for (const x of a.artists || []) {
+      if (x && typeof x === 'object') {
+        const o = x as { name?: string; nameAlt?: string | null }
+        for (const n of [o.name || '', ...(o.nameAlt || '').split(/[,，]/)])
+          if (n.trim()) out.add(vipKey(n))
+      }
+    }
+  }
+  return out
+}
+
+export function youtubeEligible(
+  pick: { artistName?: string | null; country?: string | null },
+  interviewed: Set<string>,
+) {
+  const names = (pick.artistName || '').split(', ').map((n) => n.trim()).filter(Boolean)
+  if ((pick.country || '').toUpperCase() === 'KR') return true
+  if (!pick.country && names.some((n) => HANGUL.test(n))) return true
+  return names.some((n) => VIP.has(vipKey(n)) || interviewed.has(vipKey(n)))
+}
+
 export function youtubeConfigured() {
   return Boolean(process.env.YOUTUBE_API_KEY?.trim())
 }
@@ -133,7 +181,7 @@ async function useQuota(payload: Payload) {
 export async function resolveYoutube(
   payload: Payload,
   pickId: number,
-  opts: { debug?: boolean } = {},
+  opts: { debug?: boolean; eligible?: boolean } = {},
 ): Promise<{
   id: string | null
   reason?: string
@@ -157,6 +205,10 @@ export async function resolveYoutube(
   }
   const key = process.env.YOUTUBE_API_KEY?.trim()
   if (!key) return { id: null, reason: 'no-key' }
+  if (!opts.eligible && !opts.debug) {
+    const ok = youtubeEligible(pick, await interviewArtistNames(payload))
+    if (!ok) return { id: null, reason: 'not-eligible' }
+  }
   if (!(await useQuota(payload))) return { id: null, reason: 'quota' }
 
   const artist = pick.artistName || ''
@@ -309,7 +361,7 @@ export async function fillYoutube(payload: Payload, budgetMs = 50_000) {
   const { sql } = await import('@payloadcms/db-postgres')
   const rows = (
     await db.drizzle.execute(
-      sql`select id, artist_name, picked_at, youtube_miss_at from picks where youtube_id is null`,
+      sql`select id, artist_name, country, picked_at, youtube_miss_at from picks where youtube_id is null`,
     )
   ).rows
   const artists = (await db.drizzle.execute(sql`select name, name_alt from artists`)).rows.flatMap(
@@ -317,7 +369,9 @@ export async function fillYoutube(payload: Payload, budgetMs = 50_000) {
   )
   const known = new Set(artists.map((n) => n.trim().toLowerCase()).filter((n) => n.length >= 2))
   const now = Date.now()
+  const interviewed = await interviewArtistNames(payload)
   const open = rows.filter((r) => {
+    if (!youtubeEligible({ artistName: String(r.artist_name || ''), country: r.country ? String(r.country) : null }, interviewed)) return false
     const m = r.youtube_miss_at ? new Date(String(r.youtube_miss_at)).getTime() : 0
     return !(m && m >= RELAXED_AT && now - m < MISS_DAYS * 86400_000)
   })
@@ -339,7 +393,7 @@ export async function fillYoutube(payload: Payload, budgetMs = 50_000) {
   while (queue.length && !stop && Date.now() - started < budgetMs) {
     const batch = queue.splice(0, 3)
     const res = await Promise.all(
-      batch.map((id) => resolveYoutube(payload, id).catch(() => ({ id: null, reason: 'error' }))),
+      batch.map((id) => resolveYoutube(payload, id, { eligible: true }).catch(() => ({ id: null, reason: 'error' }))),
     )
     for (const r of res) {
       if (
