@@ -53,6 +53,19 @@ export async function interviewArtistNames(payload: Payload): Promise<Set<string
   return out
 }
 
+/** 찾는 순서: 1 인터뷰한 사람 → 2 지정한 사람 → 3 한국인. 해당 없으면 0 */
+export function youtubeRank(
+  pick: { artistName?: string | null; country?: string | null },
+  interviewed: Set<string>,
+) {
+  const names = (pick.artistName || '').split(', ').map((n) => n.trim()).filter(Boolean)
+  if (names.some((n) => interviewed.has(vipKey(n)))) return 1
+  if (names.some((n) => VIP.has(vipKey(n)))) return 2
+  if ((pick.country || '').toUpperCase() === 'KR') return 3
+  if (!pick.country && names.some((n) => HANGUL.test(n))) return 3
+  return 0
+}
+
 export function youtubeEligible(
   pick: { artistName?: string | null; country?: string | null },
   interviewed: Set<string>,
@@ -375,16 +388,18 @@ export async function fillYoutube(payload: Payload, budgetMs = 50_000) {
     const m = r.youtube_miss_at ? new Date(String(r.youtube_miss_at)).getTime() : 0
     return !(m && m >= RELAXED_AT && now - m < MISS_DAYS * 86400_000)
   })
-  const isKnown = (r: Record<string, unknown>) =>
-    String(r.artist_name || '')
-      .split(', ')
-      .some((n) => known.has(n.trim().toLowerCase()))
+  const rankOf = (r: Record<string, unknown>) =>
+    youtubeRank(
+      { artistName: String(r.artist_name || ''), country: r.country ? String(r.country) : null },
+      interviewed,
+    )
   const byRecent = (a: Record<string, unknown>, b: Record<string, unknown>) =>
     String(b.picked_at || '').localeCompare(String(a.picked_at || ''))
-  const queue = [
-    ...open.filter(isKnown).sort(byRecent),
-    ...open.filter((r) => !isKnown(r)).sort(byRecent),
-  ].map((r) => Number(r.id))
+  // 1 인터뷰한 사람 → 2 지정한 사람 → 3 한국인 순서로, 각각 최근에 넣은 곡부터
+  const queue = open
+    .filter((r) => rankOf(r) > 0)
+    .sort((a, b) => rankOf(a) - rankOf(b) || byRecent(a, b))
+    .map((r) => Number(r.id))
   let tried = 0
   let found = 0
   let missed = 0
