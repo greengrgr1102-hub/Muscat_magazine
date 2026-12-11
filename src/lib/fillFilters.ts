@@ -473,10 +473,14 @@ export async function fillFilters(payload: Payload, budgetMs = 45_000) {
         .then(async (r) => (await fillArtistProfile(payload, deadline).catch(() => null), r))
     : Promise.resolve(noInfo)
   const [{ en, types }, countries, info] = await Promise.all([spotifySide(), countriesP, infoP])
-  const roman = Date.now() < deadline - 5000 ? await romanizeNames(payload, deadline) : { changed: 0, scanned: 0 }
+  // 2026-12-08부터 일본어·중국어 곡 제목(과 직접 고친 「羊文学 (양문학)」 같은 이름)은 원어로 둬요 — 로마자로 바꾸지 않아요.
+  // 다시 켜려면 ROMANIZE를 true로.
+  const ROMANIZE = false
+  const roman =
+    ROMANIZE && Date.now() < deadline - 5000 ? await romanizeNames(payload, deadline) : { changed: 0, scanned: 0 }
   const parts = [
     ...(albumsCleaned ? [`앨범 이름 ${albumsCleaned}개 정리`] : []),
-    `영어 이름이 없는 ${roman.changed}곡은 로마자 발음으로`,
+    ...(ROMANIZE ? [`영어 이름이 없는 ${roman.changed}곡은 로마자 발음으로`] : []),
     `외국어 이름 ${en.changed}곡을 한국어·영어로 바꿈${en.left > 0 ? ` (남은 곡 ${en.left}곡)` : ''}`,
     `앨범 형태 ${types.done}개 채움${types.left > 0 ? ` (남은 앨범 ${types.left}개${types.busy ? ', Spotify가 잠깐 쉬어 가재서 멈춤' : ''})` : ''}`,
     `나라: ${countries.quick}곡은 이름·아티스트 정보로, 아티스트 ${countries.found}명은 MusicBrainz로 채움${countries.left ? ` (남은 아티스트 ${countries.left}명)` : ''}`,
