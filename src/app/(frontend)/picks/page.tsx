@@ -17,6 +17,7 @@ import {
   getTag,
   pickFilterWhere,
   pickIdsForQuery,
+  getArtistSlugMap,
 } from '@/lib/data'
 import type { Pick } from '@/payload-types'
 
@@ -50,7 +51,7 @@ export default async function PicksPage({
   const tag = sp.tag ? await getTag(sp.tag) : null
 
   const f = cleanFilter(sp)
-  const filtered = Boolean(f.era || f.c || f.type)
+  const filtered = Boolean(f.era?.length || f.c?.length || f.type?.length)
   // 정렬: 랜덤(기본) · 담은 순(new) · 발매 최신순(rel) · 발매 오래된 순(old)
   const order =
     sp.sort === 'new' || sp.sort === 'rel' || sp.sort === 'old' ? sp.sort : q ? 'new' : 'random'
@@ -77,11 +78,16 @@ export default async function PicksPage({
   const featuredFull = featured?.docs.length
     ? await findPicks({ where: { id: { in: featured.docs.map((d) => d.id) } }, limit: 6 })
     : null
-  const rows = list.docs.map((d) => toRow(d as Pick))
+  const slugOf = await getArtistSlugMap()
+  const rows = list.docs.map((d) => {
+    const a = (d as { artist?: unknown }).artist
+    const slug = typeof a === 'object' && a ? null : slugOf.get(a as number) ?? null
+    return { ...toRow(d as Pick), artistSlug: slug ?? toRow(d as Pick).artistSlug }
+  })
   const fkeep: Record<string, string> = {
-    ...(f.era ? { era: f.era } : {}),
-    ...(f.c ? { c: f.c } : {}),
-    ...(f.type ? { type: f.type } : {}),
+    ...(f.era?.length ? { era: f.era.join(',') } : {}),
+    ...(f.c?.length ? { c: f.c.join(',') } : {}),
+    ...(f.type?.length ? { type: f.type.join(',') } : {}),
   }
   const keep: Record<string, string> = {
     ...(tag?.slug ? { tag: tag.slug } : {}),

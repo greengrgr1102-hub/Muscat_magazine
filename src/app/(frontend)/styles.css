@@ -2266,6 +2266,10 @@ figure {
   font-size: 14px;
   color: var(--ink-muted);
 }
+.plist__artist--link:hover {
+  color: var(--accent-ink);
+  text-decoration: underline;
+}
 .plist__comment {
   flex-basis: 100%;
   font-size: 13px;

@@ -40,9 +40,9 @@ export default async function PickAlbumsPage({
     const v = { sort, q, page, ...o }
     if (v.sort === 'new' || v.sort === 'old' || v.sort === 'mine') p.set('sort', String(v.sort))
     if (v.q) p.set('q', String(v.q))
-    if (f.era) p.set('era', f.era)
-    if (f.c) p.set('c', f.c)
-    if (f.type) p.set('type', f.type)
+    if (f.era?.length) p.set('era', f.era.join(','))
+    if (f.c?.length) p.set('c', f.c.join(','))
+    if (f.type?.length) p.set('type', f.type.join(','))
     if (f.g?.length) p.set('g', f.g.join(','))
     if (f.gm) p.set('gm', f.gm)
     if (Number(v.page) > 1) p.set('page', String(v.page))
@@ -71,9 +71,9 @@ export default async function PickAlbumsPage({
           </h2>
           {sort === 'mine' ? null : <form action="/picks/albums" className="plist-search" role="search">
             {sort !== 'likes' ? <input type="hidden" name="sort" value={sort} /> : null}
-            {f.era ? <input type="hidden" name="era" value={f.era} /> : null}
-            {f.c ? <input type="hidden" name="c" value={f.c} /> : null}
-            {f.type ? <input type="hidden" name="type" value={f.type} /> : null}
+            {f.era?.length ? <input type="hidden" name="era" value={f.era.join(',')} /> : null}
+            {f.c?.length ? <input type="hidden" name="c" value={f.c.join(',')} /> : null}
+            {f.type?.length ? <input type="hidden" name="type" value={f.type.join(',')} /> : null}
             {f.g?.length ? <input type="hidden" name="g" value={f.g.join(',')} /> : null}
             {f.gm ? <input type="hidden" name="gm" value={f.gm} /> : null}
             <input
@@ -101,9 +101,9 @@ export default async function PickAlbumsPage({
           keep={{
             ...(sort !== 'likes' ? { sort } : {}),
             ...(q ? { q } : {}),
-            ...(f.era ? { era: f.era } : {}),
-            ...(f.c ? { c: f.c } : {}),
-            ...(f.type ? { type: f.type } : {}),
+            ...(f.era?.length ? { era: f.era.join(',') } : {}),
+            ...(f.c?.length ? { c: f.c.join(',') } : {}),
+            ...(f.type?.length ? { type: f.type.join(',') } : {}),
           }}
         /></>}
         <p className="small plist-order">

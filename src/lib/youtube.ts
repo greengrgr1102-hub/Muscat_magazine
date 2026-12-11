@@ -16,7 +16,7 @@ const quotaDay = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles' }).format(new Date())
 
 // ── YouTube를 연결할 곡의 조건 (2026-12-07 정함) ──
-// 1) 인터뷰 글에 연결된 아티스트  2) 지정한 아티스트  3) 한국인(나라 KR 또는 한글 이름)
+// 1) 인터뷰 글에 연결된 아티스트  2) 지정한 아티스트(그때그때 목록에 추가)  3) 한국인(나라 KR 또는 한글 이름)  4) 일본인(나라 JP 또는 가나 이름)
 // 그 밖의 곡은 YouTube를 찾지 않고 Spotify로 들려줘요. 이미 저장된 영상은 그대로 써요.
 // 지정 아티스트를 늘리려면 아래 목록에 이름(영문·한글)을 더하세요.
 const VIP_ARTISTS = [
@@ -25,10 +25,19 @@ const VIP_ARTISTS = [
   'tyler, the creator', 'tyler the creator', '타일러 더 크리에이터', '타일러',
   'taylor swift', '테일러 스위프트', '테일러스위프트',
   'ariana grande', '아리아나 그란데', '아리아나',
+  'aimyon', 'あいみょん', '아이묭',
+  'fujii kaze', '藤井 風', '藤井風', '후지이 카제', '후지이카제',
+  'king gnu', '킹누', '킹 누',
+  'lee kang seung', '이강승',
+  'yerin baek', 'baek yerin', '백예린',
+  'jannabi', '잔나비',
+  'hyukoh', '혁오',
+  'lana del rey', '라나 델레이', '라나델레이',
 ]
 const vipKey = (s: string) => s.toLowerCase().replace(/[\s,.'’]/g, '')
 const VIP = new Set(VIP_ARTISTS.map(vipKey))
 const HANGUL = /[\uac00-\ud7a3]/
+const KANA = /[\u3040-\u30ff]/
 
 /** 인터뷰 글에 연결된 아티스트 이름들 (이름·별칭) */
 export async function interviewArtistNames(payload: Payload): Promise<Set<string>> {
@@ -53,7 +62,7 @@ export async function interviewArtistNames(payload: Payload): Promise<Set<string
   return out
 }
 
-/** 찾는 순서: 1 인터뷰한 사람 → 2 지정한 사람 → 3 한국인. 해당 없으면 0 */
+/** 찾는 순서: 1 인터뷰한 사람 → 2 지정한 사람 → 3 한국인 → 4 일본인. 해당 없으면 0 */
 export function youtubeRank(
   pick: { artistName?: string | null; country?: string | null },
   interviewed: Set<string>,
@@ -63,6 +72,8 @@ export function youtubeRank(
   if (names.some((n) => VIP.has(vipKey(n)))) return 2
   if ((pick.country || '').toUpperCase() === 'KR') return 3
   if (!pick.country && names.some((n) => HANGUL.test(n))) return 3
+  if ((pick.country || '').toUpperCase() === 'JP') return 4
+  if (!pick.country && names.some((n) => KANA.test(n))) return 4
   return 0
 }
 
@@ -70,10 +81,7 @@ export function youtubeEligible(
   pick: { artistName?: string | null; country?: string | null },
   interviewed: Set<string>,
 ) {
-  const names = (pick.artistName || '').split(', ').map((n) => n.trim()).filter(Boolean)
-  if ((pick.country || '').toUpperCase() === 'KR') return true
-  if (!pick.country && names.some((n) => HANGUL.test(n))) return true
-  return names.some((n) => VIP.has(vipKey(n)) || interviewed.has(vipKey(n)))
+  return youtubeRank(pick, interviewed) > 0
 }
 
 export function youtubeConfigured() {
@@ -395,7 +403,7 @@ export async function fillYoutube(payload: Payload, budgetMs = 50_000) {
     )
   const byRecent = (a: Record<string, unknown>, b: Record<string, unknown>) =>
     String(b.picked_at || '').localeCompare(String(a.picked_at || ''))
-  // 1 인터뷰한 사람 → 2 지정한 사람 → 3 한국인 순서로, 각각 최근에 넣은 곡부터
+  // 1 인터뷰한 사람 → 2 지정한 사람 → 3 한국인 → 4 일본인 순서로, 각각 최근에 넣은 곡부터
   const queue = open
     .filter((r) => rankOf(r) > 0)
     .sort((a, b) => rankOf(a) - rankOf(b) || byRecent(a, b))

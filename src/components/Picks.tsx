@@ -80,6 +80,7 @@ export function toRow(p: Pick): import('./PickList').PickRow {
     id: p.id,
     track: p.track,
     artistName: p.artistName,
+    artistSlug: typeof p.artist === 'object' && p.artist ? p.artist.slug : null,
     coverUrl: p.coverUrl,
     pickedAt: p.pickedAt,
     releaseDate: p.releaseDate,

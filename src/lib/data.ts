@@ -113,6 +113,12 @@ export async function getArticle(slug: string) {
   return res.docs[0] ?? null
 }
 
+// 아티스트 아이디 → 슬러그 (곡 목록에서 아티스트 이름을 링크로 만들 때 써요)
+export async function getArtistSlugMap() {
+  const docs = await sharedArtists(0)
+  return new Map<number | string, string>(docs.map((a) => [a.id, a.slug as string]))
+}
+
 export async function getArtist(slug: string) {
   const payload = await getClient()
   const res = await payload.find({
@@ -514,6 +520,7 @@ export async function findPickRows({
     select: {
       track: true,
       artistName: true,
+      artist: true,
       coverUrl: true,
       pickedAt: true,
       releaseDate: true,
@@ -1309,9 +1316,10 @@ export async function similarAlbums(
 /* ───────── 곡·앨범 필터 (시기 · 나라 · 앨범 형태) ───────── */
 
 export type PickFilter = {
-  era?: string
-  c?: string
-  type?: string
+  /** 시기: 여러 개 고를 수 있어요 (recent·2020s·2010s·2000s·old 또는 연도 2019 …) */
+  era?: string[]
+  c?: string[]
+  type?: string[]
   /** 장르 슬러그 (최대 5개) — 앨범 보기에서만 */
   g?: string[]
   /** 장르를 여러 개 골랐을 때: 기본은 모두 포함, 'any'면 하나라도 */
@@ -1337,26 +1345,18 @@ export const TYPE_OPTIONS = [
   { v: 'single', label: '싱글' },
 ] as const
 const BIG = ['KR', 'JP', 'US', 'GB']
-const DECADES: Record<string, number> = { '2020s': 2020, '2010s': 2010, '2000s': 2000 }
 const isYear = (v?: string) => Boolean(v && /^(19|20)\d\d$/.test(v))
-/** 시기 값이 속한 10년 묶음 (2020s·2010s·2000s) — 연도를 골랐으면 그 연도가 속한 묶음 */
-export function eraDecade(era?: string): { key: string; from: number } | null {
-  if (!era) return null
-  if (DECADES[era] !== undefined) return { key: era, from: DECADES[era] }
-  if (isYear(era)) {
-    const from = Math.floor(Number(era) / 10) * 10
-    const key = Object.keys(DECADES).find((k) => DECADES[k] === from)
-    return key ? { key, from } : { key: 'old', from }
-  }
-  return null
-}
 
-/** 주소에서 받은 값 중 아는 값만 남겨요 */
+/** 주소에서 받은 값 중 아는 값만 남겨요 (쉼표로 여러 개) */
 export function cleanFilter(sp: Record<string, string | undefined>): PickFilter {
   const f: PickFilter = {}
-  if (ERA_OPTIONS.some((o) => o.v === sp.era) || isYear(sp.era)) f.era = sp.era
-  if (COUNTRY_OPTIONS.some((o) => o.v === sp.c)) f.c = sp.c
-  if (TYPE_OPTIONS.some((o) => o.v === sp.type)) f.type = sp.type
+  const list = (v?: string) => [...new Set((v || '').split(',').map((x) => x.trim()).filter(Boolean))]
+  const era = list(sp.era).filter((v) => ERA_OPTIONS.some((o) => o.v === v) || isYear(v)).slice(0, 40)
+  const c = list(sp.c).filter((v) => COUNTRY_OPTIONS.some((o) => o.v === v))
+  const type = list(sp.type).filter((v) => TYPE_OPTIONS.some((o) => o.v === v))
+  if (era.length) f.era = era
+  if (c.length) f.c = c
+  if (type.length) f.type = type
   const g = (sp.g || '')
     .split(',')
     .map((x) => x.trim().toLowerCase())
@@ -1366,8 +1366,7 @@ export function cleanFilter(sp: Record<string, string | undefined>): PickFilter 
   return f
 }
 
-function eraRange(era?: string): [string | null, string | null] | null {
-  if (!era) return null
+function eraRange(era: string): [string | null, string | null] | null {
   if (era === 'recent') {
     const d = new Date(Date.now() - 365 * 86400_000)
     return [d.toISOString().slice(0, 10), null]
@@ -1379,30 +1378,55 @@ function eraRange(era?: string): [string | null, string | null] | null {
   if (isYear(era)) return [era, String(Number(era) + 1)]
   return null
 }
+const eraRanges = (eras?: string[]) =>
+  (eras || []).map(eraRange).filter((r): r is [string | null, string | null] => Boolean(r))
 
-/** 곡 목록용 조건 (발매일은 "2019", "2019-07", "2019-07-12" 모두 글자 순서로 비교돼요) */
+/** 곡 목록용 조건 — 같은 줄(시기·나라·형태) 안에서는 "또는", 줄끼리는 "그리고" (발매일은 "2019", "2019-07", "2019-07-12" 모두 글자 순서로 비교돼요) */
 export function pickFilterWhere(f: PickFilter): Where[] {
   const out: Where[] = []
-  const r = eraRange(f.era)
-  if (r) {
-    if (r[0]) out.push({ releaseDate: { greater_than_equal: r[0] } })
-    if (r[1]) out.push({ releaseDate: { less_than: r[1] } })
+  const rs = eraRanges(f.era)
+  if (rs.length)
+    out.push({
+      or: rs.map(([lo, hi]) => ({
+        and: [
+          ...(lo ? [{ releaseDate: { greater_than_equal: lo } }] : []),
+          ...(hi ? [{ releaseDate: { less_than: hi } }] : []),
+        ],
+      })),
+    })
+  if (f.c?.length) {
+    const codes = f.c.filter((x) => x !== 'etc')
+    const or: Where[] = []
+    if (codes.length) or.push({ country: { in: codes } })
+    if (f.c.includes('etc'))
+      or.push({ and: [{ country: { exists: true } }, { country: { not_in: BIG } }] })
+    out.push({ or })
   }
-  if (f.c === 'etc')
-    out.push({ and: [{ country: { exists: true } }, { country: { not_in: BIG } }] })
-  else if (f.c) out.push({ country: { equals: f.c } })
-  if (f.type) out.push({ releaseType: { equals: f.type } })
+  if (f.type?.length) out.push({ releaseType: { in: f.type } })
   return out
 }
 
 function pickFilterSql(f: PickFilter) {
   const conds = []
-  const r = eraRange(f.era)
-  if (r?.[0]) conds.push(sql`release_date >= ${r[0]}`)
-  if (r?.[1]) conds.push(sql`release_date < ${r[1]}`)
-  if (f.c === 'etc') conds.push(sql`country is not null and country not in ('KR','JP','US','GB')`)
-  else if (f.c) conds.push(sql`country = ${f.c}`)
-  if (f.type) conds.push(sql`release_type = ${f.type}::enum_picks_release_type`)
+  const rs = eraRanges(f.era)
+  if (rs.length) {
+    const parts = rs.map(([lo, hi]) => {
+      const c = []
+      if (lo) c.push(sql`release_date >= ${lo}`)
+      if (hi) c.push(sql`release_date < ${hi}`)
+      return sql`(${sql.join(c, sql` and `)})`
+    })
+    conds.push(sql`(${sql.join(parts, sql` or `)})`)
+  }
+  if (f.c?.length) {
+    const codes = f.c.filter((x) => x !== 'etc')
+    const parts = []
+    if (codes.length) parts.push(sql`country in (${sql.join(codes.map((x) => sql`${x}`), sql`, `)})`)
+    if (f.c.includes('etc')) parts.push(sql`(country is not null and country not in ('KR','JP','US','GB'))`)
+    conds.push(sql`(${sql.join(parts, sql` or `)})`)
+  }
+  if (f.type?.length)
+    conds.push(sql`release_type::text in (${sql.join(f.type.map((x) => sql`${x}`), sql`, `)})`)
   return conds
 }
 
