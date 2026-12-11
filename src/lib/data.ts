@@ -127,10 +127,31 @@ export async function getArtistSlugMap() {
   }
   return m
 }
-/** 곡 목록 행에 아티스트 페이지 주소가 비어 있으면 이름으로 채워요 */
+/** 곡 아티스트 이름을 한 명씩 나눠 각자 아티스트 페이지 주소를 붙여요 ("Tyler, The Creator"처럼 쉼표가 든 이름은 통째로) */
+export function artistLinksOf(m: Map<number | string, string>, artistName?: string | null) {
+  const whole = String(artistName || '').trim()
+  if (!whole) return []
+  const k = (s: string) => 'n:' + s.toLowerCase().replace(/\s+/g, '')
+  if (m.has(k(whole))) return [{ name: whole, slug: m.get(k(whole)) ?? null }]
+  return whole
+    .split(',')
+    .map((n) => n.trim())
+    .filter(Boolean)
+    .map((name) => ({ name, slug: m.get(k(name)) ?? null }))
+}
+/** 곡 목록 행에 아티스트별 링크를 채워요 */
 export async function linkArtists<T extends { artistName: string; artistSlug?: string | null }>(rows: T[]) {
   const m = await getArtistSlugMap()
-  return rows.map((r) => (r.artistSlug ? r : { ...r, artistSlug: slugByName(m, r.artistName) }))
+  return rows.map((r) => withArtistLinks(m, r))
+}
+export function withArtistLinks<T extends { artistName: string; artistSlug?: string | null }>(
+  m: Map<number | string, string>,
+  r: T,
+) {
+  const links = artistLinksOf(m, r.artistName)
+  // 아티스트가 한 명이고 이름으로 못 찾았으면 곡에 직접 연결된 아티스트 페이지를 붙여요
+  if (r.artistSlug && links.length === 1 && !links[0].slug) links[0].slug = r.artistSlug
+  return { ...r, artistLinks: links }
 }
 /** 곡의 첫 번째 아티스트 이름으로 slug 찾기 */
 export function slugByName(m: Map<number | string, string>, artistName?: string | null) {

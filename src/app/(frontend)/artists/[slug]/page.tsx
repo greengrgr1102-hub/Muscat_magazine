@@ -197,7 +197,7 @@ export default async function ArtistPage({
         </section>
       ) : null}
 
-      <Discography picks={picks.docs} />
+      <Discography picks={picks.docs.filter((p) => !isFeature(p, artist))} />
 
       {picks.docs.length ? (
         <section className="wrap section">
@@ -218,7 +218,27 @@ export default async function ArtistPage({
 
 const DISCO_TYPE: Record<string, string> = { album: '정규', ep: 'EP', single: '싱글' }
 
-// 이 아티스트 픽의 앨범을 발매 연도별로 쌓아 보여 줘요 (최근 연도가 위)
+// 피처링으로만 참여한 곡인지: 곡 아티스트 목록에서 첫 번째(메인)가 아니거나, 곡 제목의 (feat. …)에 이름이 있으면 피처링
+const nameKey = (s: string) => s.toLowerCase().replace(/\s+/g, '')
+function isFeature(p: Pick, artist: Artist) {
+  const names = new Set(
+    [artist.name || '', ...String(artist.nameAlt || '').split(/[,，]/)]
+      .map((n) => nameKey(n.trim()))
+      .filter(Boolean),
+  )
+  const whole = nameKey(p.artistName || '')
+  if (names.has(whole)) return false
+  const list = String(p.artistName || '')
+    .split(',')
+    .map((n) => nameKey(n.trim()))
+  if (names.has(list[0])) return false
+  if (list.slice(1).some((n) => names.has(n))) return true
+  const feat = /\((?:feat|ft|featuring|with)\.?\s+([^)]*)\)/i.exec(p.track || '')?.[1]
+  if (feat && feat.split(/[,&]| and /).some((n) => names.has(nameKey(n.trim())))) return true
+  return false
+}
+
+// 이 아티스트 픽의 앨범을 발매 연도별로 쌓아 보여 줘요 (오래된 연도가 위 — 데뷔부터 순서대로)
 function Discography({ picks }: { picks: Pick[] }) {
   type Album = {
     title: string
@@ -246,7 +266,7 @@ function Discography({ picks }: { picks: Pick[] }) {
     const y = /^\d{4}/.test(a.date || '') ? (a.date as string).slice(0, 4) : ''
     byYear.set(y, [...(byYear.get(y) || []), a])
   }
-  const years = [...byYear.entries()].sort(([a], [b]) => (!a ? 1 : !b ? -1 : b.localeCompare(a)))
+  const years = [...byYear.entries()].sort(([a], [b]) => (!a ? 1 : !b ? -1 : a.localeCompare(b)))
   return (
     <section className="wrap section">
       <SectionHeader title="Discography" right={<span className="muted">{albums.size}</span>} />
@@ -256,7 +276,7 @@ function Discography({ picks }: { picks: Pick[] }) {
             <p className="disco__y">{y || '연도 모름'}</p>
             <ul className="disco__albums">
               {list
-                .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+                .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
                 .map((a) => (
                   <li key={a.title} className="disco__item">
                     <DiscoLink albumKey={a.key}>

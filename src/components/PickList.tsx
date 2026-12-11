@@ -11,6 +11,8 @@ export type PickRow = {
   artistName: string
   /** 아티스트 페이지가 있으면 그 슬러그 — 이름을 눌러 이동해요 */
   artistSlug?: string | null
+  /** 아티스트를 한 명씩: 이름 + 아티스트 페이지(있으면) — 이름마다 따로 눌러 이동 */
+  artistLinks?: { name: string; slug: string | null }[]
   coverUrl?: string | null
   pickedAt?: string | null
   releaseDate?: string | null
@@ -93,13 +95,23 @@ export function PickList({
                         {r.track || 'Untitled'}
                         {played.has(r.id) && !isNow ? <span className="plist__heard" title="들은 곡" aria-label="들은 곡" /> : null}
                       </Link>
-                      {r.artistSlug ? (
-                        <Link href={`/artists/${r.artistSlug}`} className="plist__artist plist__artist--link">
-                          {r.artistName}
-                        </Link>
-                      ) : (
-                        <span className="plist__artist">{r.artistName}</span>
-                      )}
+                      <span className="plist__artist">
+                        {(r.artistLinks?.length
+                          ? r.artistLinks
+                          : [{ name: r.artistName, slug: r.artistSlug ?? null }]
+                        ).map((a, i) => (
+                          <span key={i}>
+                            {i ? ', ' : null}
+                            {a.slug ? (
+                              <Link href={`/artists/${a.slug}`} className="plist__artist-link">
+                                {a.name}
+                              </Link>
+                            ) : (
+                              a.name
+                            )}
+                          </span>
+                        ))}
+                      </span>
                       {r.comment ? <span className="plist__comment">{r.comment}</span> : null}
                     </div>
                     <span className="plist__date" title={r.releaseDate ? '발매' : undefined}>

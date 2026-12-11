@@ -2266,9 +2266,8 @@ figure {
   font-size: 14px;
   color: var(--ink-muted);
 }
-.plist__artist--link:hover {
+.plist__artist-link:hover {
   color: var(--accent-ink);
-  text-decoration: underline;
 }
 .plist__comment {
   flex-basis: 100%;
@@ -6060,11 +6059,32 @@ a.disco__link:hover .disco__cover {
   margin-top: 16px;
 }
 
-/* 시기 > 연도 (10년 묶음을 고르면 나와요) */
-.pfilters__row--years .chip {
-  padding: 4px 12px;
+/* 시기 > 연도: 10년 묶음 칩 옆에 작은 숫자로 펼쳐져요 */
+.pfilters__decade {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+}
+.pfilters__years {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
+}
+.pfilters__year {
+  padding: 4px 5px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+  border-radius: 4px;
+}
+.pfilters__year:hover {
+  color: var(--ink);
+}
+.pfilters__year.is-on {
+  color: var(--accent-ink);
+  font-weight: 700;
 }
 
 /* 멤버 이름 → 그 멤버의 아티스트 페이지 */

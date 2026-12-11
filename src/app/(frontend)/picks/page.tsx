@@ -17,7 +17,7 @@ import {
   getTag,
   pickFilterWhere,
   pickIdsForQuery,
-  getArtistSlugMap, slugByName,
+  getArtistSlugMap, slugByName, withArtistLinks,
 } from '@/lib/data'
 import type { Pick } from '@/payload-types'
 
@@ -85,7 +85,7 @@ export default async function PicksPage({
     const slug =
       (typeof a === 'object' && a ? row.artistSlug : slugOf.get(a as number)) ??
       slugByName(slugOf, (d as { artistName?: string }).artistName)
-    return { ...row, artistSlug: slug ?? null }
+    return withArtistLinks(slugOf, { ...row, artistSlug: slug ?? null })
   })
   const fkeep: Record<string, string> = {
     ...(f.era?.length ? { era: f.era.join(',') } : {}),
