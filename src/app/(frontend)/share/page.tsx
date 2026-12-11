@@ -4,7 +4,7 @@ import { toRow } from '@/components/Picks'
 import { PickList } from '@/components/PickList'
 import { AddAllButton, PlayAllButton } from '@/components/AddButton'
 import { ExportPlaylist } from '@/components/ExportPlaylist'
-import { getClient } from '@/lib/data'
+import { getClient, linkArtists } from '@/lib/data'
 import type { Pick } from '@/payload-types'
 
 export const metadata: Metadata = { title: '공유된 플리', robots: { index: false } }
@@ -24,6 +24,7 @@ export default async function SharePage({ searchParams }: { searchParams: Promis
     : []
   const byId = new Map(found.map((p) => [p.id, p as Pick]))
   const rows = ids.map((id) => byId.get(id)).filter((p): p is Pick => Boolean(p)).map(toRow)
+  const linked = await linkArtists(rows)
 
   return (
     <>
@@ -43,7 +44,7 @@ export default async function SharePage({ searchParams }: { searchParams: Promis
               <AddAllButton songs={rows} label="좋아요한 곡에 통째로 담기" />
               <ExportPlaylist songs={rows} name={name} />
             </div>
-            <PickList rows={rows} groupByMonth={false} label="공유받은 플리" />
+            <PickList rows={linked} groupByMonth={false} label="공유받은 플리" />
           </>
         ) : (
           <p className="muted">

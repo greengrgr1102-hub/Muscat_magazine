@@ -5,7 +5,7 @@ import { PickList } from '@/components/PickList'
 import { toRow } from '@/components/Picks'
 import { PlaylistCover, playlistSongs } from '@/components/Playlists'
 import { ArrowLink } from '@/components/ui'
-import { getPlaylist } from '@/lib/data'
+import { getPlaylist, linkArtists } from '@/lib/data'
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const pl = await getPlaylist(decodeURIComponent((await params).slug))
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PlaylistPage({ params }: { params: Promise<{ slug: string }> }) {
   const pl = await getPlaylist(decodeURIComponent((await params).slug))
   if (!pl) notFound()
-  const rows = playlistSongs(pl).map(toRow)
+  const rows = await linkArtists(playlistSongs(pl).map(toRow))
   return (
     <>
       <section className="wrap pl-head">

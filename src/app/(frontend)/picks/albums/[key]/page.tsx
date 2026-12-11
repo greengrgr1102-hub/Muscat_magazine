@@ -7,7 +7,7 @@ import { PickList } from '@/components/PickList'
 import { toRow } from '@/components/Picks'
 import { AddAllButton, PlayAllButton } from '@/components/AddButton'
 import { AlbumHeart } from '@/components/AlbumHeart'
-import { findAlbumPicks } from '@/lib/data'
+import { findAlbumPicks, linkArtists } from '@/lib/data'
 import { Icon } from '@/components/ui'
 
 type Props = { params: Promise<{ key: string }> }
@@ -55,7 +55,7 @@ export default async function PickAlbumPage({ params }: Props) {
   const { key } = await params
   const docs = (await findAlbumPicks(key)) as Pick[] | null
   if (!docs) notFound()
-  const rows = docs.map((d) => toRow(d))
+  const rows = await linkArtists(docs.map((d) => toRow(d)))
   const first = docs[0]
   const release = docs.find((d) => d.releaseDate)?.releaseDate
   const cover = (first.coverUrl || '').replace('ab67616d00004851', 'ab67616d0000b273')

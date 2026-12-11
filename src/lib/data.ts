@@ -114,9 +114,28 @@ export async function getArticle(slug: string) {
 }
 
 // 아티스트 아이디 → 슬러그 (곡 목록에서 아티스트 이름을 링크로 만들 때 써요)
+/** 아티스트 페이지 주소 찾기: 아티스트 id 또는 이름·다른 이름(소문자, 공백 무시) → slug */
 export async function getArtistSlugMap() {
   const docs = await sharedArtists(0)
-  return new Map<number | string, string>(docs.map((a) => [a.id, a.slug as string]))
+  const m = new Map<number | string, string>()
+  const key = (s: string) => 'n:' + s.toLowerCase().replace(/\s+/g, '')
+  for (const a of docs as { id: number; slug?: string; name?: string; nameAlt?: string | null }[]) {
+    if (!a.slug) continue
+    m.set(a.id, a.slug)
+    for (const n of [a.name || '', ...(a.nameAlt || '').split(/[,，]/)])
+      if (n.trim() && !m.has(key(n))) m.set(key(n), a.slug)
+  }
+  return m
+}
+/** 곡 목록 행에 아티스트 페이지 주소가 비어 있으면 이름으로 채워요 */
+export async function linkArtists<T extends { artistName: string; artistSlug?: string | null }>(rows: T[]) {
+  const m = await getArtistSlugMap()
+  return rows.map((r) => (r.artistSlug ? r : { ...r, artistSlug: slugByName(m, r.artistName) }))
+}
+/** 곡의 첫 번째 아티스트 이름으로 slug 찾기 */
+export function slugByName(m: Map<number | string, string>, artistName?: string | null) {
+  const first = String(artistName || '').split(',')[0].trim()
+  return first ? m.get('n:' + first.toLowerCase().replace(/\s+/g, '')) ?? null : null
 }
 
 export async function getArtist(slug: string) {
@@ -629,6 +648,7 @@ export async function findPickRowsRandom({
           select: {
             track: true,
             artistName: true,
+            artist: true,
             coverUrl: true,
             pickedAt: true,
             releaseDate: true,
