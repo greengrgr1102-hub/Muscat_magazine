@@ -42,17 +42,11 @@ export async function Header() {
           ))}
         </nav>
         <div className="header__right">
-          <Link href="/search" className="header__link">
+          {/* 빽빽해서 검색은 아이콘만, Instagram은 풋터·모바일 메뉴로 (2026-12-12) */}
+          <Link href="/search" className="header__link" aria-label="검색">
             <Icon name="search" />
-            <span>Search</span>
           </Link>
           <MyLink />
-          {settings.instagramUrl ? (
-            <a className="header__link header__link--ink" href={settings.instagramUrl} target="_blank" rel="noreferrer">
-              <span>Instagram</span>
-              <Icon name="upright" />
-            </a>
-          ) : null}
         </div>
         <div className="header__mobile">
           <Link href="/search" className="icon-btn" aria-label="검색">
