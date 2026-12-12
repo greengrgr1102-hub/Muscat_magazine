@@ -3,14 +3,14 @@ import Link from 'next/link'
 import { Button, Icon, Img, Lines, SectionHeader } from '@/components/ui'
 import { getAbout } from '@/lib/data'
 
-export const metadata: Metadata = { title: 'About' }
+export const metadata: Metadata = { title: 'Muscat' }
 
 export default async function AboutPage() {
   const about = await getAbout()
   return (
     <>
       <section className="wrap about-intro">
-        <p className="label">About</p>
+        <p className="label">Muscat</p>
         <h1 className="h-xl">
           <Lines text={about.statement} mark="머스캣 매거진" />
         </h1>

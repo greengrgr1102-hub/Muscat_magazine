@@ -114,6 +114,13 @@ export async function getArticle(slug: string) {
 }
 
 // 아티스트 아이디 → 슬러그 (곡 목록에서 아티스트 이름을 링크로 만들 때 써요)
+/** Artists 목록(색인)용: 이름 · 주소 · 활동 지역만 */
+export async function listArtistsForIndex() {
+  const docs = (await sharedArtists(0)) as { id: number; name?: string; slug?: string | null; basedIn?: string | null }[]
+  return docs
+    .filter((a) => a.slug && a.name)
+    .map((a) => ({ id: a.id, name: a.name as string, slug: a.slug as string, basedIn: a.basedIn ?? null }))
+}
 /** 아티스트 페이지 주소 찾기: 아티스트 id 또는 이름·다른 이름(소문자, 공백 무시) → slug */
 export async function getArtistSlugMap() {
   const docs = await sharedArtists(0)

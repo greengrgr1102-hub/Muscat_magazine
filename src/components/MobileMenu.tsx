@@ -6,10 +6,11 @@ import { createPortal } from 'react-dom'
 import { Icon } from './ui'
 
 const ITEMS = [
+  { href: '/about', label: 'Muscat' },
   { href: '/articles', label: 'Articles' },
   { href: '/picks', label: "Editor's Picks" },
+  { href: '/artists', label: 'Artists' },
   { href: '/explore', label: 'Explore' },
-  { href: '/about', label: 'About' },
   { href: '/contact', label: 'Contact' },
 ]
 // 큰 메뉴 아래 작은 링크로

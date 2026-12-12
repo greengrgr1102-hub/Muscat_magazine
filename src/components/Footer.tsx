@@ -22,9 +22,10 @@ export async function Footer() {
         <div className="footer__cols">
           <div className="footer__col">
             <p className="label">Sitemap</p>
+            <Link href="/about">Muscat</Link>
             <Link href="/articles">Articles</Link>
             <Link href="/picks">Editor&apos;s Picks</Link>
-            <Link href="/about">About</Link>
+            <Link href="/artists">Artists</Link>
             <Link href="/contact">Contact</Link>
             <Link href="/updates">Updates</Link>
           </div>

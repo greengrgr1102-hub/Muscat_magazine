@@ -6580,3 +6580,65 @@ a.disco__link:hover .disco__cover {
 .palb__heart--on {
   color: var(--accent);
 }
+
+/* Artists 목록: 가나다 · ABC 색인 */
+.aindex__jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 8px 0 40px;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.aindex__jump a:hover {
+  color: var(--accent-ink);
+}
+.aindex {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 96px;
+}
+.aindex__group {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  gap: var(--gutter);
+  padding: 28px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 96px;
+}
+.aindex__letter {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.aindex__names {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 4 200px;
+  column-gap: var(--gutter);
+}
+.aindex__names li {
+  break-inside: avoid;
+  padding: 4px 0;
+  font-size: 17px;
+}
+.aindex__names a:hover {
+  color: var(--accent-ink);
+}
+@media (max-width: 768px) {
+  .aindex__group {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 20px 0;
+  }
+  .aindex__letter {
+    font-size: 22px;
+  }
+  .aindex__names {
+    columns: 2 140px;
+  }
+  .aindex__names li {
+    font-size: 15px;
+  }
+}
