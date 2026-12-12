@@ -563,6 +563,33 @@ button {
 .header__mobile {
   display: none;
 }
+.nav-link,
+.header__link {
+  white-space: nowrap;
+}
+/* 메뉴가 6개라 중간 폭에서는 간격을 줄이고, 더 좁으면 모바일 메뉴(☰)로 */
+@media (max-width: 1360px) {
+  .header__nav {
+    gap: 28px;
+  }
+  .header__right {
+    gap: 20px;
+  }
+}
+@media (max-width: 1140px) {
+  .header__inner {
+    grid-template-columns: 1fr auto;
+  }
+  .header__nav,
+  .header__right {
+    display: none;
+  }
+  .header__mobile {
+    display: flex;
+    gap: 8px;
+    margin-right: -6px;
+  }
+}
 @media (max-width: 768px) {
   .header__inner {
     grid-template-columns: 1fr auto;
