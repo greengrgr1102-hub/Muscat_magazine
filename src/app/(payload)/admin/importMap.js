@@ -22,7 +22,9 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { MemberRowLabel as MemberRowLabel_31438a42a5e84f41ff3c21f9720fb919 } from '../../../components/admin/MemberRowLabel'
+import { RevenueNavLink as RevenueNavLink_fec9298aaf04b140b20d944053230507 } from '../../../components/admin/RevenueNavLink'
 import { StatsDashboard as StatsDashboard_02957e108870d4d62b84242af16991cf } from '../../../components/admin/StatsDashboard'
+import { RevenueView as RevenueView_8c4c112aa5e8e09d1ae0e7271a0cd963 } from '../../../components/admin/RevenueView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e } from '@payloadcms/storage-vercel-blob/client'
 
@@ -52,7 +54,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/MemberRowLabel#MemberRowLabel": MemberRowLabel_31438a42a5e84f41ff3c21f9720fb919,
+  "/components/admin/RevenueNavLink#RevenueNavLink": RevenueNavLink_fec9298aaf04b140b20d944053230507,
   "/components/admin/StatsDashboard#StatsDashboard": StatsDashboard_02957e108870d4d62b84242af16991cf,
+  "/components/admin/RevenueView#RevenueView": RevenueView_8c4c112aa5e8e09d1ae0e7271a0cd963,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-vercel-blob/client#VercelBlobClientUploadHandler": VercelBlobClientUploadHandler_16c82c5e25f430251a3e3ba57219ff4e
 }

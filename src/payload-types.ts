@@ -118,12 +118,14 @@ export interface Config {
     'about-page': AboutPage;
     'spotify-sync': SpotifySync;
     'youtube-usage': YoutubeUsage;
+    'adsense-connection': AdsenseConnection;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'about-page': AboutPageSelect<false> | AboutPageSelect<true>;
     'spotify-sync': SpotifySyncSelect<false> | SpotifySyncSelect<true>;
     'youtube-usage': YoutubeUsageSelect<false> | YoutubeUsageSelect<true>;
+    'adsense-connection': AdsenseConnectionSelect<false> | AdsenseConnectionSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1371,7 +1373,7 @@ export interface SiteSetting {
    */
   naverVerification?: string | null;
   /**
-   * pub-로 시작하는 번호 (예: pub-1234567890123456).
+   * pub-로 시작하는 번호 (예: pub-1234567890123456). 애드센스에서 받은 코드를 통째로 붙여 넣어도 번호만 골라 써요. 넣으면 모든 페이지에 애드센스 코드가 들어가고 /ads.txt가 켜져요. 비우면 둘 다 꺼져요.
    */
   adsenseId?: string | null;
   footerLine?: string | null;
@@ -1483,6 +1485,19 @@ export interface YoutubeUsage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "adsense-connection".
+ */
+export interface AdsenseConnection {
+  id: number;
+  refreshToken?: string | null;
+  connectedAs?: string | null;
+  account?: string | null;
+  connectedAt?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
@@ -1578,6 +1593,19 @@ export interface SpotifySyncSelect<T extends boolean = true> {
 export interface YoutubeUsageSelect<T extends boolean = true> {
   day?: T;
   count?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "adsense-connection_select".
+ */
+export interface AdsenseConnectionSelect<T extends boolean = true> {
+  refreshToken?: T;
+  connectedAs?: T;
+  account?: T;
+  connectedAt?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -26,6 +26,7 @@ import { Playlists } from './collections/Playlists'
 import { AboutPage, SiteSettings } from './globals/Settings'
 import { YouTubeUsage } from './globals/YouTubeUsage'
 import { SpotifySync } from './globals/SpotifySync'
+import { AdsenseConnection } from './globals/AdsenseConnection'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -59,6 +60,15 @@ export default buildConfig({
     },
     components: {
       beforeDashboard: ['/components/admin/StatsDashboard#StatsDashboard'],
+      afterNavLinks: ['/components/admin/RevenueNavLink#RevenueNavLink'],
+      views: {
+        // 애드센스 수익·방문 숫자만 모아 보는 탭 (/admin/revenue)
+        revenue: {
+          Component: '/components/admin/RevenueView#RevenueView',
+          path: '/revenue',
+          meta: { title: '수익·통계' },
+        },
+      },
     },
   },
   i18n: {
@@ -82,7 +92,7 @@ export default buildConfig({
     Users,
     Stats,
   ],
-  globals: [SiteSettings, AboutPage, SpotifySync, YouTubeUsage],
+  globals: [SiteSettings, AboutPage, SpotifySync, YouTubeUsage, AdsenseConnection],
   editor: lexicalEditor(),
   secret: SECRET,
   typescript: {

@@ -36,6 +36,7 @@ import * as migration_20261128_030000_artist_profile from './20261128_030000_art
 import * as migration_20261205_020000_gender_private from './20261205_020000_gender_private'
 import * as migration_20261205_030000_gender_nonbinary from './20261205_030000_gender_nonbinary'
 import * as migration_20261218_010000_adsense from './20261218_010000_adsense'
+import * as migration_20261218_020000_adsense_connection from './20261218_020000_adsense_connection'
 
 export const migrations = [
   {
@@ -227,5 +228,10 @@ export const migrations = [
     up: migration_20261218_010000_adsense.up,
     down: migration_20261218_010000_adsense.down,
     name: '20261218_010000_adsense',
+  },
+  {
+    up: migration_20261218_020000_adsense_connection.up,
+    down: migration_20261218_020000_adsense_connection.down,
+    name: '20261218_020000_adsense_connection',
   },
 ]
