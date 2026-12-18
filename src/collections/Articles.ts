@@ -9,6 +9,13 @@ export const ARTICLE_TYPES = [
   { label: 'Release (발매 소식)', value: 'release' },
 ] as const
 
+/** 글 언어. 버튼에는 code가 보여요 (KR / JP / EN) */
+export const ARTICLE_LANGS = [
+  { label: '한국어', value: 'ko' },
+  { label: '日本語', value: 'ja' },
+  { label: 'English', value: 'en' },
+] as const
+
 const is =
   (type: string): Condition =>
   (data) =>
@@ -62,6 +69,35 @@ export const Articles: CollectionConfig = {
       defaultValue: 'review',
       options: [...ARTICLE_TYPES],
       admin: { position: 'sidebar' },
+    },
+    {
+      name: 'lang',
+      label: '언어',
+      type: 'select',
+      required: true,
+      defaultValue: 'ko',
+      options: [...ARTICLE_LANGS],
+      admin: {
+        position: 'sidebar',
+        description: '한국어가 아닌 글은 아래 「원문」에 한국어 글을 고르면, 그 글 위에 KR/JP 버튼으로 붙어요',
+      },
+    },
+    {
+      name: 'translationOf',
+      label: '원문 (한국어 글)',
+      type: 'relationship',
+      relationTo: 'articles',
+      // 원문으로는 다른 글의 번역이 아닌 글만 고를 수 있어요
+      filterOptions: ({ id }) => {
+        const notTranslation = { translationOf: { exists: false } }
+        return id ? { and: [{ id: { not_equals: id } }, notTranslation] } : notTranslation
+      },
+      admin: {
+        position: 'sidebar',
+        condition: (data) => Boolean(data?.lang && data.lang !== 'ko'),
+        description:
+          '이 글은 목록·검색·아티스트 페이지에 따로 뜨지 않고, 원문 글 위 버튼으로만 열려요. 커버·아티스트·장르를 비워 두면 원문 것을 써요',
+      },
     },
     slugField('title'),
     {

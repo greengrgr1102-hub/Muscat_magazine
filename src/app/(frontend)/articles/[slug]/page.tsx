@@ -7,13 +7,19 @@ import { ViewTracker } from '@/components/Track'
 import { ArrowLink, Caption, CardGrid, Chip, Icon, Img, ListenLinks, SectionHeader, articleHref } from '@/components/ui'
 import type { Article, User } from '@/payload-types'
 import {
+  LANG_CODE,
+  LANG_HTML,
   TYPE_LABEL,
   asArtists,
   asMedia,
   formatDate,
   getArticle,
+  langVersions,
   nextArticle,
+  originalOf,
   relatedArticles,
+  withOriginalDefaults,
+  type LangVersion,
 } from '@/lib/data'
 
 type Params = Promise<{ slug: string }>
@@ -22,20 +28,32 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params
   const a = await getArticle(decodeURIComponent(slug))
   if (!a) return {}
+  const versions = await langVersions(a)
+  const href = (s: string) => `/articles/${encodeURIComponent(s)}`
   return {
     title: a.title,
     description: a.excerpt || undefined,
-    alternates: { canonical: `/articles/${encodeURIComponent(a.slug || slug)}` },
+    alternates: {
+      canonical: href(a.slug || slug),
+      // 같은 글의 다른 언어 판을 검색엔진에 알려 줘요
+      ...(versions.length
+        ? { languages: Object.fromEntries(versions.map((v) => [LANG_HTML[v.lang], href(v.slug)])) }
+        : {}),
+    },
     openGraph: { title: a.title, description: a.excerpt || undefined },
   }
 }
 
 export default async function ArticlePage({ params }: { params: Params }) {
   const { slug } = await params
-  const article = await getArticle(decodeURIComponent(slug))
-  if (!article) notFound()
+  const found = await getArticle(decodeURIComponent(slug))
+  if (!found) notFound()
+  // 번역 글: 비워 둔 커버·아티스트 등은 원문 것을 쓰고, 다음 글·관련 글도 원문 기준으로
+  const article = withOriginalDefaults(found)
+  const base = originalOf(found) ?? article
+  const lang = found.lang || 'ko'
 
-  const [related, next] = await Promise.all([relatedArticles(article), nextArticle(article)])
+  const [related, next, versions] = await Promise.all([relatedArticles(base), nextArticle(base), langVersions(found)])
   const artists = asArtists(article.artists)
   const author = typeof article.author === 'object' ? (article.author as User | null) : null
   const isPlaylist = article.type === 'playlist'
@@ -66,7 +84,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
   if (article.readingTime) meta.push(`읽는 시간 ${article.readingTime}분`)
 
   return (
-    <article>
+    <article lang={lang !== 'ko' ? LANG_HTML[lang] : undefined}>
       <ViewTracker kind="article" id={article.id} />
       <header className="article-head wrap">
         <ArrowLink href="/articles" back>
@@ -79,8 +97,20 @@ export default async function ArticlePage({ params }: { params: Params }) {
               {m}
             </span>
           ))}
+          {versions.length ? <LangSwitch versions={versions} /> : null}
         </div>
         <h1 className="h-xl article-head__title">{article.title}</h1>
+        {/* 기사 정보(분류·날짜·에디터·아티스트)는 제목 바로 밑 */}
+        {isPlaylist ? null : (
+          <dl className="meta-list meta-list--head">
+            {metaInfo.map(([k, v]) => (
+              <div key={k}>
+                <dt className="label">{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         {article.excerpt ? <p className="body-lg muted article-head__lead">{article.excerpt}</p> : null}
       </header>
 
@@ -88,23 +118,14 @@ export default async function ArticlePage({ params }: { params: Params }) {
         <PlaylistBody article={article} />
       ) : (
         <>
-          {article.type !== 'release' || asMedia(article.cover) ? (
+          {/* 인터뷰는 맨 위 큰 표지 사진 없이 바로 본문 (표지는 목록 카드·공유 이미지에만 쓰여요) */}
+          {article.type !== 'interview' && (article.type !== 'release' || asMedia(article.cover)) ? (
             <figure className="wrap">
               <Img media={article.cover} label="Cover image" ratio="16 / 9" tone="tint" sizes="100vw" priority />
               <Caption media={article.cover} />
             </figure>
           ) : null}
           <div className="article-body wrap grid12">
-            <aside className="article-side col-3">
-              <dl className="meta-list">
-                {metaInfo.map(([k, v]) => (
-                  <div key={k}>
-                    <dt className="label">{k}</dt>
-                    <dd>{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </aside>
             <div className={`article-content ${article.type === 'release' ? 'col-9' : 'col-7 col-start-5'}`}>
               <RichText data={article.intro} className="prose prose--lead" />
               {article.type === 'review' ? <ReviewBody article={article} /> : null}
@@ -160,6 +181,32 @@ export default async function ArticlePage({ params }: { params: Params }) {
         </section>
       ) : null}
     </article>
+  )
+}
+
+/** 같은 글의 언어 판으로 넘어가는 버튼 (KR | JP) */
+function LangSwitch({ versions }: { versions: LangVersion[] }) {
+  return (
+    <nav className="lang-switch" aria-label="언어 / Language">
+      {versions.map((v) =>
+        v.current ? (
+          <span key={v.lang} className="lang-switch__item is-current" aria-current="page" lang={LANG_HTML[v.lang]}>
+            {LANG_CODE[v.lang]}
+          </span>
+        ) : (
+          <Link
+            key={v.lang}
+            href={`/articles/${v.slug}`}
+            className="lang-switch__item"
+            hrefLang={LANG_HTML[v.lang]}
+            lang={LANG_HTML[v.lang]}
+            title={v.title}
+          >
+            {LANG_CODE[v.lang]}
+          </Link>
+        ),
+      )}
+    </nav>
   )
 }
 

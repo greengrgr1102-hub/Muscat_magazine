@@ -84,6 +84,9 @@ export * from './format'
 import { asArtists } from './format'
 
 const published: Where = { _status: { equals: 'published' } }
+/** 목록·검색·아티스트 페이지에는 원문 글만 (번역 글은 원문 위 언어 버튼으로만 열려요) */
+const originalsOnly: Where = { translationOf: { exists: false } }
+const listed: Where = { and: [published, originalsOnly] }
 
 export async function findArticles(opts: {
   where?: Where
@@ -94,7 +97,7 @@ export async function findArticles(opts: {
   const payload = await getClient()
   return payload.find({
     collection: 'articles',
-    where: opts.where ? { and: [published, opts.where] } : published,
+    where: opts.where ? { and: [listed, opts.where] } : listed,
     limit: opts.limit ?? 12,
     page: opts.page ?? 1,
     sort: opts.sort ?? '-publishedAt',
@@ -111,6 +114,58 @@ export async function getArticle(slug: string) {
     depth: 2,
   })
   return res.docs[0] ?? null
+}
+
+/* ---------- 언어별 글 (KR / JP / EN 버튼) ---------- */
+export type ArticleLang = NonNullable<Article['lang']>
+export const LANG_CODE: Record<ArticleLang, string> = { ko: 'KR', ja: 'JP', en: 'EN' }
+export const LANG_HTML: Record<ArticleLang, string> = { ko: 'ko', ja: 'ja', en: 'en' }
+export type LangVersion = { lang: ArticleLang; slug: string; title: string; current: boolean }
+
+/** 번역 글이면 원문 글(공개된 것만), 아니면 null */
+export function originalOf(article: Article): Article | null {
+  const o = article.translationOf
+  if (!o || typeof o !== 'object') return null
+  return o._status === 'published' ? o : null
+}
+
+/** 같은 글의 언어별 버전 목록 (원문이 맨 앞). 번역이 없으면 빈 배열 */
+export async function langVersions(article: Article): Promise<LangVersion[]> {
+  const original = originalOf(article) ?? (article.translationOf ? null : article)
+  if (!original) return []
+  const payload = await getClient()
+  const res = await payload.find({
+    collection: 'articles',
+    where: { and: [published, { translationOf: { equals: original.id } }] },
+    depth: 0,
+    limit: 10,
+    select: { slug: true, title: true, lang: true },
+  })
+  if (!res.docs.length) return []
+  const seen = new Set<string>([original.lang || 'ko'])
+  const out: LangVersion[] = [
+    { lang: original.lang || 'ko', slug: original.slug || '', title: original.title, current: original.id === article.id },
+  ]
+  for (const d of res.docs) {
+    const lang = (d.lang || 'ko') as ArticleLang
+    if (!d.slug || seen.has(lang)) continue
+    seen.add(lang)
+    out.push({ lang, slug: d.slug, title: d.title, current: d.id === article.id })
+  }
+  return out.length > 1 ? out : []
+}
+
+/** 번역 글에서 비워 둔 커버·아티스트·장르 등은 원문 것을 써요 */
+export function withOriginalDefaults(article: Article): Article {
+  const o = originalOf(article)
+  if (!o) return article
+  const empty = (v: unknown) => v == null || (Array.isArray(v) && v.length === 0)
+  // 같은 인터뷰라 발행일도 원문 날짜로 보여 줘요
+  const out = { ...article, publishedAt: o.publishedAt }
+  for (const k of ['cover', 'artists', 'genres', 'listen', 'author', 'readingTime', 'tags'] as const) {
+    if (empty(out[k])) (out as Record<string, unknown>)[k] = o[k]
+  }
+  return out
 }
 
 // 아티스트 아이디 → 슬러그 (곡 목록에서 아티스트 이름을 링크로 만들 때 써요)
@@ -232,7 +287,7 @@ export async function getArticleGenres() {
     getGenres(),
     payload.find({
       collection: 'articles',
-      where: { _status: { equals: 'published' } },
+      where: listed,
       pagination: false,
       depth: 0,
       select: { genres: true },
@@ -278,7 +333,7 @@ export async function articleCountFor(field: 'artists' | 'genres', id: number | 
   const payload = await getClient()
   const res = await payload.count({
     collection: 'articles',
-    where: { and: [published, { [field]: { in: [id] } }] },
+    where: { and: [listed, { [field]: { in: [id] } }] },
   })
   return res.totalDocs
 }
@@ -886,7 +941,7 @@ export async function findEssentialAlbums(): Promise<EssentialAlbum[]> {
   const res = await payload.find({
     collection: 'articles',
     where: {
-      and: [published, { type: { equals: 'review' } }, { 'albums.essential': { equals: true } }],
+      and: [listed, { type: { equals: 'review' } }, { 'albums.essential': { equals: true } }],
     },
     pagination: false,
     sort: '-publishedAt',

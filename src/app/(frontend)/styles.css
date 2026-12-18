@@ -1097,6 +1097,34 @@ button {
   flex-wrap: wrap;
   margin-top: 44px;
 }
+/* 같은 글의 언어 판 버튼 (KR | JP) */
+.lang-switch {
+  margin-left: auto;
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+}
+.lang-switch__item {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  color: var(--ink-muted);
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+a.lang-switch__item:hover {
+  color: var(--accent-ink);
+}
+.lang-switch__item.is-current {
+  background: var(--ink);
+  color: var(--bg);
+}
 .article-head__title {
   margin-top: 44px;
   max-width: 1116px;
@@ -1147,11 +1175,28 @@ button {
 .meta-list dd {
   font-size: 14px;
 }
+/* 제목 밑 기사 정보: 넓은 화면에서는 한 줄로, 휴대폰에서는 줄마다 */
+.meta-list--head {
+  margin-top: 40px;
+  max-width: 1116px;
+}
 @media (min-width: 769px) {
-  .article-side {
-    position: sticky;
-    top: calc(var(--header-h) + 32px);
-    align-self: start;
+  .meta-list--head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    column-gap: 32px;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .meta-list--head > div,
+  .meta-list--head > div:last-child {
+    border-top: 0;
+    border-bottom: 0;
+  }
+}
+@media (max-width: 768px) {
+  .meta-list--head {
+    margin-top: 20px;
   }
 }
 @media (max-width: 768px) {
