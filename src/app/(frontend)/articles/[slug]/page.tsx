@@ -25,7 +25,7 @@ import {
 
 type Params = Promise<{ slug: string }>
 
-const OG_LOCALE: Record<ArticleLang, string> = { ko: 'ko_KR', ja: 'ja_JP', en: 'en_US' }
+const OG_LOCALE: Record<ArticleLang, string> = { ko: 'ko_KR', ja: 'ja_JP', en: 'en_US', 'zh-tw': 'zh_TW' }
 
 /** 리치 텍스트에서 글자만 뽑아요 (검색 설명용) */
 function plainText(node: unknown): string {

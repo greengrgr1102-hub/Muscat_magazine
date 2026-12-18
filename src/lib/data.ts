@@ -118,8 +118,8 @@ export async function getArticle(slug: string) {
 
 /* ---------- 언어별 글 (KR / JP / EN 버튼) ---------- */
 export type ArticleLang = NonNullable<Article['lang']>
-export const LANG_CODE: Record<ArticleLang, string> = { ko: 'KR', ja: 'JP', en: 'EN' }
-export const LANG_HTML: Record<ArticleLang, string> = { ko: 'ko', ja: 'ja', en: 'en' }
+export const LANG_CODE: Record<ArticleLang, string> = { ko: 'KR', ja: 'JP', en: 'EN', 'zh-tw': 'TW' }
+export const LANG_HTML: Record<ArticleLang, string> = { ko: 'ko', ja: 'ja', en: 'en', 'zh-tw': 'zh-Hant' }
 export type LangVersion = { lang: ArticleLang; slug: string; title: string; current: boolean }
 
 /** 번역 글이면 원문 글(공개된 것만), 아니면 null */

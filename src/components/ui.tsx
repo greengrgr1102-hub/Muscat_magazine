@@ -67,7 +67,7 @@ export function Img({
   sizes?: string
   className?: string
   priority?: boolean
-  lang?: 'ko' | 'ja' | 'en' | null
+  lang?: 'ko' | 'ja' | 'en' | 'zh-tw' | null
 }) {
   const m = asMedia(media)
   const style = { aspectRatio: ratio }
@@ -303,7 +303,7 @@ export function Lines({ text, mark }: { text?: string | null; mark?: string }) {
 }
 
 // 사진 밑에 작게 붙는 설명
-export function Caption({ media, lang }: { media?: MediaType | number | null; lang?: 'ko' | 'ja' | 'en' | null }) {
+export function Caption({ media, lang }: { media?: MediaType | number | null; lang?: 'ko' | 'ja' | 'en' | 'zh-tw' | null }) {
   const m = asMedia(media)
   const text = mediaCaption(m, lang)
   return text ? <figcaption className="caption">{text}</figcaption> : null

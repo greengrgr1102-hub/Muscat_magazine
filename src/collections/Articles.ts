@@ -14,6 +14,7 @@ export const ARTICLE_LANGS = [
   { label: '한국어', value: 'ko' },
   { label: '日本語', value: 'ja' },
   { label: 'English', value: 'en' },
+  { label: '繁體中文', value: 'zh-tw' },
 ] as const
 
 const is =

@@ -4,7 +4,7 @@ import type { JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 import type { Media } from '@/payload-types'
 import { mediaAlt, mediaCaption } from '@/lib/mediaText'
 
-type Lang = 'ko' | 'ja' | 'en' | null | undefined
+type Lang = 'ko' | 'ja' | 'en' | 'zh-tw' | null | undefined
 
 // 본문에 넣은 사진: 사진 + 밑에 작은 설명
 const makeConverters = (lang?: Lang): JSXConvertersFunction => ({ defaultConverters }) => ({
@@ -24,7 +24,7 @@ const makeConverters = (lang?: Lang): JSXConvertersFunction => ({ defaultConvert
   },
 })
 
-const converters = { ko: makeConverters('ko'), ja: makeConverters('ja'), en: makeConverters('en') }
+const converters = { ko: makeConverters('ko'), ja: makeConverters('ja'), en: makeConverters('en'), 'zh-tw': makeConverters('zh-tw') }
 
 export function RichText({ data, className = 'prose', lang }: { data?: unknown; className?: string; lang?: Lang }) {
   const state = data as SerializedEditorState | null | undefined
