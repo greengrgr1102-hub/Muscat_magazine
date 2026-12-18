@@ -15,7 +15,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: { _status: { equals: 'published' } },
       limit: 2000,
       depth: 0,
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, lang: true, translationOf: true },
     }),
     payload.find({
       collection: 'artists',
@@ -38,6 +38,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ])
   const enc = (s?: string | null) => encodeURIComponent(s || '')
+  // 원문과 번역을 한 묶음으로: 묶음마다 언어별 주소를 모아 검색엔진에 함께 알려요
+  const groupOf = (d: (typeof articles.docs)[number]) => {
+    const t = d.translationOf as unknown
+    return String(t && typeof t === 'object' ? (t as { id: unknown }).id : t || d.id)
+  }
+  const groups = new Map<string, Record<string, string>>()
+  for (const d of articles.docs) {
+    if (!d.slug) continue
+    const g = groups.get(groupOf(d)) || {}
+    const lang = d.lang || 'ko'
+    if (!g[lang]) g[lang] = `${base}/articles/${enc(d.slug)}`
+    groups.set(groupOf(d), g)
+  }
+  const alternatesFor = (d: (typeof articles.docs)[number]) => {
+    const g = groups.get(groupOf(d))
+    if (!g || Object.keys(g).length < 2) return {}
+    return { alternates: { languages: { ...g, ...(g.ko ? { 'x-default': g.ko } : {}) } } }
+  }
   return [
     { url: `${base}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/articles`, changeFrequency: 'daily', priority: 0.9 },
@@ -53,6 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${base}/articles/${enc(d.slug)}`,
       lastModified: d.updatedAt,
       priority: 0.8,
+      ...alternatesFor(d),
     })),
     ...artists.docs.map((d) => ({
       url: `${base}/artists/${enc(d.slug)}`,

@@ -19,10 +19,30 @@ import {
   originalOf,
   relatedArticles,
   withOriginalDefaults,
+  type ArticleLang,
   type LangVersion,
 } from '@/lib/data'
 
 type Params = Promise<{ slug: string }>
+
+const OG_LOCALE: Record<ArticleLang, string> = { ko: 'ko_KR', ja: 'ja_JP', en: 'en_US' }
+
+/** 리치 텍스트에서 글자만 뽑아요 (검색 설명용) */
+function plainText(node: unknown): string {
+  if (!node || typeof node !== 'object') return ''
+  const n = node as { text?: unknown; children?: unknown[]; root?: unknown; type?: string }
+  if (n.root) return plainText(n.root)
+  if (typeof n.text === 'string') return n.text
+  if (!Array.isArray(n.children)) return ''
+  const sep = n.type === 'paragraph' || n.type === 'heading' ? ' ' : ''
+  return n.children.map(plainText).join('') + sep
+}
+
+/** 160자 안쪽으로 자르기 */
+function summarize(text: string): string {
+  const t = text.replace(/\s+/g, ' ').trim()
+  return t.length > 160 ? `${t.slice(0, 157).trimEnd()}…` : t
+}
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params
@@ -30,17 +50,30 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!a) return {}
   const versions = await langVersions(a)
   const href = (s: string) => `/articles/${encodeURIComponent(s)}`
+  // 검색 결과 밑에 보이는 설명: 요약이 없으면 머리말 앞부분을 그 글의 언어 그대로 써요
+  const description = a.excerpt || summarize(plainText(a.intro)) || undefined
+  const original = versions.find((v) => v.lang === 'ko')
   return {
     title: a.title,
-    description: a.excerpt || undefined,
+    description,
     alternates: {
       canonical: href(a.slug || slug),
-      // 같은 글의 다른 언어 판을 검색엔진에 알려 줘요
+      // 같은 글의 다른 언어 판을 검색엔진에 알려 줘요 (그 밖의 언어로 찾는 사람에겐 한국어 원문)
       ...(versions.length
-        ? { languages: Object.fromEntries(versions.map((v) => [LANG_HTML[v.lang], href(v.slug)])) }
+        ? {
+            languages: {
+              ...Object.fromEntries(versions.map((v) => [LANG_HTML[v.lang], href(v.slug)])),
+              ...(original ? { 'x-default': href(original.slug) } : {}),
+            },
+          }
         : {}),
     },
-    openGraph: { title: a.title, description: a.excerpt || undefined },
+    openGraph: {
+      title: a.title,
+      description,
+      locale: OG_LOCALE[(a.lang as ArticleLang) || 'ko'],
+      alternateLocale: versions.filter((v) => !v.current).map((v) => OG_LOCALE[v.lang]),
+    },
   }
 }
 
