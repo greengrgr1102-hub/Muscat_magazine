@@ -41,7 +41,11 @@ function plainText(node: unknown): string {
 /** 160자 안쪽으로 자르기 */
 function summarize(text: string): string {
   const t = text.replace(/\s+/g, ' ').trim()
-  return t.length > 160 ? `${t.slice(0, 157).trimEnd()}…` : t
+  if (t.length <= 160) return t
+  // 문장 끝(。. ! ?)에서 끊을 수 있으면 거기서 끊어요
+  const head = t.slice(0, 160)
+  const end = Math.max(...['。', '. ', '! ', '? ', '！', '？'].map((m) => head.lastIndexOf(m)))
+  return end >= 60 ? head.slice(0, end + 1).trimEnd() : `${t.slice(0, 157).trimEnd()}…`
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
