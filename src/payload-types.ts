@@ -179,7 +179,11 @@ export interface Article {
    * 사이트 주소에 쓰입니다. 비워 두면 자동으로 만들어집니다. 예: shoegaze, album-title
    */
   slug?: string | null;
+  /**
+   * 이 시각에 사이트에 공개돼요. 앞으로의 시각(예: 18:00)으로 정하고 「공개」를 누르면 예약 공개예요. 번역 글은 원문이 공개될 때 같이 열려요
+   */
   publishedAt: string;
+  publishState?: string | null;
   /**
    * 가장 최근에 체크한 글이 홈 상단에 크게 걸립니다
    */
@@ -963,6 +967,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   translationOf?: T;
   slug?: T;
   publishedAt?: T;
+  publishState?: T;
   featured?: T;
   author?: T;
   readingTime?: T;

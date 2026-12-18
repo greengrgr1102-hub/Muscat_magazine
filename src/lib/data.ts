@@ -81,12 +81,15 @@ const sharedRandomBase = unstable_cache(
 )
 
 export * from './format'
+import { isLive, liveWhere } from './live'
+export { isLive, liveWhere } from './live'
 import { asArtists } from './format'
 
-const published: Where = { _status: { equals: 'published' } }
+/** 공개 + 발행 시각이 지난 글만 (발행일을 미래로 두면 그 시각에 저절로 공개돼요 — 예약 공개) */
+const published = (): Where => liveWhere()
 /** 목록·검색·아티스트 페이지에는 원문 글만 (번역 글은 원문 위 언어 버튼으로만 열려요) */
 const originalsOnly: Where = { translationOf: { exists: false } }
-const listed: Where = { and: [published, originalsOnly] }
+const listed = (): Where => ({ and: [published(), originalsOnly] })
 
 export async function findArticles(opts: {
   where?: Where
@@ -97,7 +100,7 @@ export async function findArticles(opts: {
   const payload = await getClient()
   return payload.find({
     collection: 'articles',
-    where: opts.where ? { and: [listed, opts.where] } : listed,
+    where: opts.where ? { and: [listed(), opts.where] } : listed(),
     limit: opts.limit ?? 12,
     page: opts.page ?? 1,
     sort: opts.sort ?? '-publishedAt',
@@ -109,11 +112,14 @@ export async function getArticle(slug: string) {
   const payload = await getClient()
   const res = await payload.find({
     collection: 'articles',
-    where: { and: [published, { slug: { equals: slug } }] },
+    where: { and: [published(), { slug: { equals: slug } }] },
     limit: 1,
     depth: 2,
   })
-  return res.docs[0] ?? null
+  const doc = res.docs[0] ?? null
+  // 번역 글은 원문이 공개된 뒤에만 열려요 (원문 예약 시각에 같이 공개)
+  if (doc?.translationOf && !originalOf(doc)) return null
+  return doc
 }
 
 /* ---------- 언어별 글 (KR / JP / EN 버튼) ---------- */
@@ -126,7 +132,7 @@ export type LangVersion = { lang: ArticleLang; slug: string; title: string; curr
 export function originalOf(article: Article): Article | null {
   const o = article.translationOf
   if (!o || typeof o !== 'object') return null
-  return o._status === 'published' ? o : null
+  return isLive(o) ? o : null
 }
 
 /** 같은 글의 언어별 버전 목록 (원문이 맨 앞). 번역이 없으면 빈 배열 */
@@ -136,7 +142,7 @@ export async function langVersions(article: Article): Promise<LangVersion[]> {
   const payload = await getClient()
   const res = await payload.find({
     collection: 'articles',
-    where: { and: [published, { translationOf: { equals: original.id } }] },
+    where: { and: [published(), { translationOf: { equals: original.id } }] },
     depth: 0,
     limit: 10,
     select: { slug: true, title: true, lang: true },
@@ -287,7 +293,7 @@ export async function getArticleGenres() {
     getGenres(),
     payload.find({
       collection: 'articles',
-      where: listed,
+      where: listed(),
       pagination: false,
       depth: 0,
       select: { genres: true },
@@ -333,7 +339,7 @@ export async function articleCountFor(field: 'artists' | 'genres', id: number | 
   const payload = await getClient()
   const res = await payload.count({
     collection: 'articles',
-    where: { and: [listed, { [field]: { in: [id] } }] },
+    where: { and: [listed(), { [field]: { in: [id] } }] },
   })
   return res.totalDocs
 }
@@ -941,7 +947,7 @@ export async function findEssentialAlbums(): Promise<EssentialAlbum[]> {
   const res = await payload.find({
     collection: 'articles',
     where: {
-      and: [listed, { type: { equals: 'review' } }, { 'albums.essential': { equals: true } }],
+      and: [listed(), { type: { equals: 'review' } }, { 'albums.essential': { equals: true } }],
     },
     pagination: false,
     sort: '-publishedAt',
