@@ -6722,3 +6722,13 @@ a.disco__link:hover .disco__cover {
     font-size: 15px;
   }
 }
+
+/* 일본어·중국어는 띄어쓰기가 없어서, 한국어용 keep-all(띄어쓰기에서만 줄바꿈)을 쓰면
+   문장이 안 꺾이고 모바일에서 화면 밖으로 넘쳐요. 이 언어들은 글자 단위로 꺾되,
+   。、 같은 문장부호가 줄 맨 앞에 오지 않게 해요. */
+:lang(ja),
+:lang(zh) {
+  word-break: normal;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
