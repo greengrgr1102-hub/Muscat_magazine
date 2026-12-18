@@ -126,7 +126,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
             </figure>
           ) : null}
           <div className="article-body wrap grid12">
-            <div className={`article-content ${article.type === 'release' ? 'col-9' : 'col-7 col-start-5'}`}>
+            {/* 인터뷰 본문은 제목과 같은 폭으로 (왼쪽 끝 맞춤, 최대 1116px) */}
+            <div
+              className={`article-content ${
+                article.type === 'release' ? 'col-9' : article.type === 'interview' ? 'article-content--wide' : 'col-7 col-start-5'
+              }`}
+            >
               <RichText data={article.intro} className="prose prose--lead" />
               {article.type === 'review' ? <ReviewBody article={article} /> : null}
               {article.type === 'interview' ? <InterviewBody article={article} /> : null}
