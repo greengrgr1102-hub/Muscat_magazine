@@ -28,8 +28,17 @@ function markMe(on: boolean) {
   }
 }
 
+function isProd() {
+  try {
+    const h = window.location.hostname.toLowerCase()
+    return h === 'www.muscat-mag.co' || h === 'muscat-mag.co'
+  } catch {
+    return false
+  }
+}
+
 export function sendTrack(data: Record<string, unknown>) {
-  if (isMe()) return
+  if (isMe() || !isProd()) return
   try {
     const body = JSON.stringify(data)
     if (navigator.sendBeacon) navigator.sendBeacon('/track', new Blob([body], { type: 'application/json' }))
@@ -45,7 +54,7 @@ export function PageTracker() {
   useEffect(() => {
     const flag = new URLSearchParams(window.location.search).get('notrack')
     if (flag === '1' || flag === '0') markMe(flag === '1')
-    if (isMe()) return
+    if (isMe() || !isProd()) return
     let first = false
     try {
       const k = 'mm_day'

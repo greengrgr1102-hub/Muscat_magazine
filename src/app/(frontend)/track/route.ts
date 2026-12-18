@@ -4,11 +4,27 @@ import { bump, bumpBy } from '@/lib/stats'
 
 // 브라우저가 페이지를 열 때 보내는 신호를 받아 숫자만 셉니다. (쿠키·IP 저장 없음)
 const BOT =
-  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|vercel|monitor/i
+  /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|headless|lighthouse|vercel|monitor|python|curl|wget|axios|node-fetch|go-http|java\/|libwww|scrapy|phantom|selenium|puppeteer|playwright/i
 
 export async function POST(req: Request) {
   const ua = req.headers.get('user-agent') || ''
   if (!ua || BOT.test(ua)) return new NextResponse(null, { status: 204 })
+  // 운영 주소에서 온 신호만 셉니다. (미리보기 주소·다른 도메인 제외)
+  const host = (req.headers.get('host') || '').toLowerCase()
+  if (host !== 'www.muscat-mag.co' && host !== 'muscat-mag.co')
+    return new NextResponse(null, { status: 204 })
+  const origin = req.headers.get('origin')
+  if (origin) {
+    try {
+      const oh = new URL(origin).hostname.toLowerCase()
+      if (oh !== 'www.muscat-mag.co' && oh !== 'muscat-mag.co')
+        return new NextResponse(null, { status: 204 })
+    } catch {
+      return new NextResponse(null, { status: 204 })
+    }
+  }
+  // 실제 브라우저 신호만: 언어·브라우저 힌트가 없으면 자동 방문으로 봅니다.
+  if (!req.headers.get('accept-language')) return new NextResponse(null, { status: 204 })
   try {
     const payload = await getClient()
     // 관리자로 로그인한 브라우저(에디터 본인)는 세지 않고, 브라우저에 「나는 빼 줘」 표시를 남기라고 알려줘요.
