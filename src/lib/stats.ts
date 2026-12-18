@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { sql } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 
@@ -16,6 +17,27 @@ export async function bump(payload: Payload, keys: string[]) {
       INSERT INTO "stats" ("day", "key", "count") VALUES (${day}, ${key}, 1)
       ON CONFLICT ("day", "key") DO UPDATE SET "count" = COALESCE("stats"."count", 0) + 1`)
   }
+}
+
+/**
+ * 오늘 처음 보는 기기면 true. 접속 주소·브라우저를 그날 날짜·비밀값과 섞은 암호화 값(16자)만
+ * 'seen:…' 키로 남기고, 이틀 지난 건 지워요. 원래 주소는 저장하지 않아요.
+ */
+export async function markSeen(payload: Payload, ip: string, ua: string) {
+  const day = kstDay()
+  const salt = process.env.PAYLOAD_SECRET || 'muscat'
+  const h = createHash('sha256').update(`${day}|${ip}|${ua}|${salt}`).digest('hex').slice(0, 16)
+  const r = await db(payload).drizzle.execute(sql`
+    INSERT INTO "stats" ("day", "key", "count") VALUES (${day}, ${'seen:' + h}, 1)
+    ON CONFLICT ("day", "key") DO NOTHING RETURNING "key"`)
+  const isNew = r.rows.length > 0
+  if (isNew && Math.random() < 0.05) {
+    const old = kstDay(new Date(Date.now() - 2 * 86400_000))
+    await db(payload).drizzle.execute(
+      sql`DELETE FROM "stats" WHERE "key" LIKE 'seen:%' AND "day" < ${old}`,
+    )
+  }
+  return isNew
 }
 
 /** 한 키를 delta만큼 (좋아요 취소처럼 빼기도 해요) */
