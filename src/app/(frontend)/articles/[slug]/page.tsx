@@ -144,19 +144,6 @@ export default async function ArticlePage({ params }: { params: Params }) {
                   ))}
                 </div>
               ) : null}
-              {article.type === 'interview' && artists[0] ? (
-                <Link href={`/artists/${artists[0].slug}`} className="artist-link">
-                  <Img media={artists[0].face || artists[0].photo} ratio="1 / 1" className="artist-link__img" />
-                  <span className="artist-link__name">
-                    <span className="label">Artist</span>
-                    <span className="h-sm">{artists[0].name}</span>
-                  </span>
-                  <span className="arrow-link">
-                    <span className="hide-mobile">아티스트 페이지 보기</span>
-                    <Icon name="right" />
-                  </span>
-                </Link>
-              ) : null}
             </div>
           </div>
         </>

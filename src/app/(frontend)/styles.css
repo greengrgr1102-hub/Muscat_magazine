@@ -1512,27 +1512,6 @@ a.track:hover .h-sm {
   }
 }
 
-.artist-link {
-  display: grid;
-  grid-template-columns: 72px 1fr auto;
-  gap: 20px;
-  align-items: center;
-  padding: 24px 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-}
-.artist-link__name {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-@media (max-width: 768px) {
-  .artist-link {
-    grid-template-columns: 56px 1fr auto;
-    gap: 14px;
-    padding: 16px 0;
-  }
-}
 .next-article {
   display: flex;
   justify-content: space-between;
