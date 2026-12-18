@@ -36,8 +36,8 @@ export const SiteSettings: GlobalConfig = {
           ],
         },
         {
-          label: '검색 등록',
-          description: '구글·네이버에 사이트를 등록할 때 받는 확인 코드를 넣는 곳이에요.',
+          label: '검색·광고 등록',
+          description: '구글·네이버에 사이트를 등록할 때 받는 확인 코드와 구글 애드센스 번호를 넣는 곳이에요.',
           fields: [
             {
               name: 'googleVerification',
@@ -50,6 +50,15 @@ export const SiteSettings: GlobalConfig = {
               label: '네이버 서치어드바이저 확인 코드',
               type: 'text',
               admin: { description: '<meta name="naver-site-verification" content="여기 값"> 에서 content 값만 붙여 넣으세요.' },
+            },
+            {
+              name: 'adsenseId',
+              label: '구글 애드센스 게시자 ID',
+              type: 'text',
+              admin: {
+                description:
+                  'pub-로 시작하는 번호 (예: pub-1234567890123456). 애드센스에서 받은 코드를 통째로 붙여 넣어도 번호만 골라 써요. 넣으면 모든 페이지에 애드센스 코드가 들어가고 /ads.txt가 켜져요. 비우면 둘 다 꺼져요.',
+              },
             },
           ],
         },

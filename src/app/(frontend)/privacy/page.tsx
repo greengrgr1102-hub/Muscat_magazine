@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   description: '머스캣 매거진이 어떤 정보를 왜 받고, 어디에 얼마나 두고, 어떻게 지우는지.',
 }
 
-const UPDATED = '2026년 11월 23일'
+const UPDATED = '2026년 12월 18일'
 
 export default async function PrivacyPage() {
   const s = await getSettings()
@@ -35,7 +35,13 @@ export default async function PrivacyPage() {
           <ul>
             <li>로그인하지 않으면 머스캣은 이름·이메일 같은 개인정보를 받지 않아요.</li>
             <li>구글로 로그인하면 이름·이메일·프로필 사진만 받아요. 비밀번호는 받지 않아요.</li>
-            <li>광고에 쓰거나, 다른 회사에 팔거나 넘기지 않아요. AI 학습에도 쓰지 않아요.</li>
+            <li>
+              머스캣이 받은 정보를 광고에 쓰거나, 다른 회사에 팔거나 넘기지 않아요. AI 학습에도 쓰지
+              않아요.
+            </li>
+            <li>
+              사이트에는 구글 애드센스 광고가 나와요. 광고는 구글이 자기 쿠키로 내보내요(8번).
+            </li>
             <li>My Room의 「회원 탈퇴」를 누르면 계정과 기록이 그 자리에서 지워져요.</li>
           </ul>
         </div>
@@ -139,7 +145,7 @@ export default async function PrivacyPage() {
               </tr>
               <tr>
                 <td>Google LLC</td>
-                <td>구글 로그인 (본인 확인)</td>
+                <td>구글 로그인 (본인 확인), 구글 애드센스 광고 게재</td>
               </tr>
             </tbody>
           </table>
@@ -240,7 +246,8 @@ export default async function PrivacyPage() {
           </table>
         </div>
         <p>
-          광고나 추적용 쿠키는 쓰지 않아요. 쿠키는 브라우저 설정에서 막거나 지울 수 있어요. 예를
+          위는 머스캣이 직접 남기는 것이에요. 머스캣은 광고나 추적용 쿠키를 직접 쓰지 않지만, 광고를
+          내보내는 구글은 자기 쿠키를 써요(8번). 쿠키는 브라우저 설정에서 막거나 지울 수 있어요. 예를
           들어 Chrome은 설정 › 개인정보 보호 및 보안 › 서드 파티 쿠키, Safari는 설정 › 개인정보
           보호에서 바꿀 수 있어요. 쿠키를 막으면 로그인만 안 되고 나머지는 그대로 쓸 수 있어요.
         </p>
@@ -256,6 +263,29 @@ export default async function PrivacyPage() {
             서버 기록: 사이트가 제대로 동작하는지 보려고 요청 기록(접속 주소, 시각, 브라우저 종류)이
             Vercel에 잠시 남아요. 머스캣이 따로 모으지 않고, Vercel 정책에 따라 짧은 기간 뒤
             지워져요.
+          </li>
+          <li>
+            구글 애드센스 광고: 머스캣은 Google의 광고 서비스인 구글 애드센스로 광고를 실어요. Google을
+            비롯한 제3자 광고 업체는 쿠키를 써서 방문자가 이 사이트나 다른 사이트에 들렀던 기록을
+            바탕으로 광고를 보여 줘요. Google은 광고 쿠키로 방문자에게 이 사이트와 다른 사이트 방문
+            기록에 맞춘 광고를 보여 줄 수 있어요. 이 쿠키와 그 안의 정보는 머스캣에 오지 않고, 머스캣은
+            방문자의 이름·이메일 같은 개인정보를 광고 업체에 넘기지 않아요. 맞춤 광고를 원하지 않으면{' '}
+            <a href="https://adssettings.google.com" target="_blank" rel="noreferrer">
+              Google 광고 설정
+            </a>
+            에서 끌 수 있고, 다른 광고 업체의 맞춤 광고 쿠키는{' '}
+            <a href="https://www.aboutads.info/choices/" target="_blank" rel="noreferrer">
+              aboutads.info
+            </a>
+            에서 끌 수 있어요. Google이 광고 데이터를 어떻게 쓰는지는{' '}
+            <a
+              href="https://policies.google.com/technologies/partner-sites?hl=ko"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Google 파트너 사이트 정책
+            </a>
+            에서 볼 수 있어요.
           </li>
           <li>
             Spotify·YouTube 플레이어: 곡을 들으려고 플레이어를 재생하면 Spotify나 YouTube(Google)가
@@ -339,6 +369,7 @@ export default async function PrivacyPage() {
           늘어나는 것처럼 중요한 변경은 30일 전에 알려요.
         </p>
         <ul className="privacy-hist">
+          <li>2026년 12월 18일 — 구글 애드센스 광고와 광고 쿠키 안내 추가</li>
           <li>
             2026년 11월 23일 — 받는 정보·보관 기간·맡기는 곳·국외 이전·쿠키·권리를 자세히 적음
           </li>

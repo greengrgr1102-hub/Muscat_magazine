@@ -1370,6 +1370,10 @@ export interface SiteSetting {
    * <meta name="naver-site-verification" content="여기 값"> 에서 content 값만 붙여 넣으세요.
    */
   naverVerification?: string | null;
+  /**
+   * pub-로 시작하는 번호 (예: pub-1234567890123456).
+   */
+  adsenseId?: string | null;
   footerLine?: string | null;
   /**
    * 상호, 대표자, 사업자등록번호, 통신판매업 신고번호, 주소, 연락처, 호스팅 제공자. 비워 두면 풋터에 표시되지 않습니다.
@@ -1492,6 +1496,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   blogUrl?: T;
   googleVerification?: T;
   naverVerification?: T;
+  adsenseId?: T;
   footerLine?: T;
   businessInfo?: T;
   updatedAt?: T;

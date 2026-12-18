@@ -10,6 +10,7 @@ import { PageTracker } from '@/components/Track'
 import { PlaylistBar } from '@/components/PlaylistBar'
 import { RoomSync } from '@/components/RoomSync'
 import { getSettings } from '@/lib/data'
+import { adsensePub } from '@/lib/adsense'
 
 const SITE_DESC =
   '에디터의 귀로 고른 음악을 소개하는 인디 음악 매거진. 앨범 리뷰, 큐레이션, 인터뷰, 발매 소식.'
@@ -23,6 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
       .replace(/^.*verification[=:]\s*/i, '')
       .replace(/["'<>]/g, '') || undefined
   const naver = clean(settings?.naverVerification)
+  const pub = adsensePub(settings?.adsenseId)
   // 관리자 화면에 값이 없으면 처음 받은 구글 확인 코드를 기본으로 씁니다.
   const google =
     clean(settings?.googleVerification) || 'ygGKovcB3KBkPdntKycyWAO1V5uEgx6ubl18dyvSHwg'
@@ -60,6 +62,8 @@ export async function generateMetadata(): Promise<Metadata> {
       google,
       other: naver ? { 'naver-site-verification': naver } : undefined,
     },
+    // 애드센스 사이트 소유 확인용 메타 태그
+    other: pub ? { 'google-adsense-account': `ca-${pub}` } : undefined,
   }
 }
 
@@ -70,7 +74,8 @@ export const viewport: Viewport = {
   ],
 }
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const pub = adsensePub((await getSettings())?.adsenseId)
   return (
     <html lang="ko">
       <body id="top">
@@ -84,6 +89,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SiteAnalytics />
         <PageTracker />
         <RoomSync />
+        {pub ? (
+          // 애드센스 코드 — React가 <head>로 옮겨 넣어요. 광고 위치는 애드센스 화면(자동 광고)에서 정해요.
+          <script
+            async
+            src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-${pub}`}
+            crossOrigin="anonymous"
+          />
+        ) : null}
       </body>
     </html>
   )
