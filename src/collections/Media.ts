@@ -21,6 +21,18 @@ export const Media: CollectionConfig = {
       type: 'text',
       admin: { description: '사진 밑에 작게 보여요. 예: 2024년 롤링홀 공연 · 사진 홍길동' },
     },
+    {
+      type: 'collapsible',
+      label: '일본어 (선택)',
+      admin: {
+        initCollapsed: true,
+        description: '일본어 기사에서는 여기 적은 글이 나와요. 비워 두면 위의 한국어 글이 그대로 나와요.',
+      },
+      fields: [
+        { name: 'altJa', label: '대체 텍스트 (일본어)', type: 'text' },
+        { name: 'captionJa', label: '사진 설명 (일본어)', type: 'text' },
+      ],
+    },
   ],
   upload: {
     mimeTypes: ['image/*'],

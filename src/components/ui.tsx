@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import type { Article, Media as MediaType } from '@/payload-types'
 import { LISTEN_LABEL, TYPE_LABEL, asMedia, formatDate } from '@/lib/format'
+import { mediaAlt, mediaCaption } from '@/lib/mediaText'
 
 /* ---------- Icons (피그마와 같은 1.5px 선 아이콘) ---------- */
 const paths = {
@@ -57,6 +58,7 @@ export function Img({
   sizes = '(max-width: 768px) 100vw, 33vw',
   className = '',
   priority = false,
+  lang,
 }: {
   media?: MediaType | number | null
   label?: string
@@ -65,6 +67,7 @@ export function Img({
   sizes?: string
   className?: string
   priority?: boolean
+  lang?: 'ko' | 'ja' | 'en' | null
 }) {
   const m = asMedia(media)
   const style = { aspectRatio: ratio }
@@ -91,7 +94,7 @@ export function Img({
         src={m.url}
         srcSet={srcSet || undefined}
         sizes={srcSet ? sizes : undefined}
-        alt={m.alt || ''}
+        alt={mediaAlt(m, lang)}
         loading={priority ? 'eager' : 'lazy'}
         style={{ objectPosition: pos }}
       />
@@ -300,8 +303,8 @@ export function Lines({ text, mark }: { text?: string | null; mark?: string }) {
 }
 
 // 사진 밑에 작게 붙는 설명
-export function Caption({ media }: { media?: MediaType | number | null }) {
+export function Caption({ media, lang }: { media?: MediaType | number | null; lang?: 'ko' | 'ja' | 'en' | null }) {
   const m = asMedia(media)
-  const text = (m as { caption?: string | null } | null)?.caption
+  const text = mediaCaption(m, lang)
   return text ? <figcaption className="caption">{text}</figcaption> : null
 }

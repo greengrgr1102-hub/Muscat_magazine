@@ -158,8 +158,8 @@ export default async function ArticlePage({ params }: { params: Params }) {
           {/* 인터뷰는 맨 위 큰 표지 사진 없이 바로 본문 (표지는 목록 카드·공유 이미지에만 쓰여요) */}
           {article.type !== 'interview' && (article.type !== 'release' || asMedia(article.cover)) ? (
             <figure className="wrap">
-              <Img media={article.cover} label="Cover image" ratio="16 / 9" tone="tint" sizes="100vw" priority />
-              <Caption media={article.cover} />
+              <Img lang={article.lang} media={article.cover} label="Cover image" ratio="16 / 9" tone="tint" sizes="100vw" priority />
+              <Caption lang={article.lang} media={article.cover} />
             </figure>
           ) : null}
           <div className="article-body wrap grid12">
@@ -169,13 +169,13 @@ export default async function ArticlePage({ params }: { params: Params }) {
                 article.type === 'release' ? 'col-9' : article.type === 'interview' ? 'article-content--wide' : 'col-7 col-start-5'
               }`}
             >
-              <RichText data={article.intro} className="prose prose--lead" />
+              <RichText lang={article.lang} data={article.intro} className="prose prose--lead" />
               {article.type === 'review' ? <ReviewBody article={article} /> : null}
               {article.type === 'interview' ? <InterviewBody article={article} /> : null}
               {article.type === 'release' ? <ReleaseBody article={article} /> : null}
-              <RichText data={article.body} />
+              <RichText lang={article.lang} data={article.body} />
               {/* 인터뷰는 사진 모음 없이 (본문 사이 사진만) */}
-              {article.type !== 'interview' ? <Gallery items={article.gallery} /> : null}
+              {article.type !== 'interview' ? <Gallery items={article.gallery} lang={article.lang} /> : null}
               <ListenLinks links={article.listen} label="Listen" />
               {article.tags?.length ? (
                 <div className="chips">
@@ -253,9 +253,9 @@ function ReviewBody({ article }: { article: Article }) {
             {al.artistName ? ` — ${al.artistName}` : ''}
           </h2>
           {asMedia(al.cover) ? (
-            <Img media={al.cover} ratio="1 / 1" className="album-block__cover" sizes="(max-width: 768px) 100vw, 400px" />
+            <Img lang={article.lang} media={al.cover} ratio="1 / 1" className="album-block__cover" sizes="(max-width: 768px) 100vw, 400px" />
           ) : null}
-          <RichText data={al.body} />
+          <RichText lang={article.lang} data={al.body} />
           <ListenLinks links={al.listen} />
         </section>
       ))}
@@ -328,7 +328,7 @@ function InterviewBody({ article }: { article: Article }) {
               ) : (
                 <span className="qa__mark">A.</span>
               )}
-              <RichText data={q.answer} />
+              <RichText lang={article.lang} data={q.answer} />
             </div>
             {q.pullQuote ? <blockquote className="pull-quote h-lg">{q.pullQuote}</blockquote> : null}
           </div>
@@ -354,7 +354,7 @@ function ReleaseBody({ article }: { article: Article }) {
           <ul className="release-list">
             {g.items.map((r, i) => (
               <li key={r.id || i} className="release">
-                <Img media={r.cover} ratio="1 / 1" className="release__cover" label="1:1" sizes="96px" />
+                <Img lang={article.lang} media={r.cover} ratio="1 / 1" className="release__cover" label="1:1" sizes="96px" />
                 <span className="label release__date">
                   {formatDate(r.date, true)}
                   <span className="show-mobile"> · {KIND[r.kind || 'single']}</span>
@@ -390,13 +390,13 @@ function PlaylistBody({ article }: { article: Article }) {
     <div className="wrap playlist grid12">
       <div className="col-5 playlist__cover">
         <figure>
-          <Img media={article.cover} ratio="1 / 1" tone="tint" label="Playlist cover 1:1" sizes="(max-width: 768px) 100vw, 40vw" priority />
-          <Caption media={article.cover} />
+          <Img lang={article.lang} media={article.cover} ratio="1 / 1" tone="tint" label="Playlist cover 1:1" sizes="(max-width: 768px) 100vw, 40vw" priority />
+          <Caption lang={article.lang} media={article.cover} />
         </figure>
         <ListenLinks links={article.listen} label="전체 듣기" large />
       </div>
       <div className="col-6 col-start-7 playlist__content">
-        <RichText data={article.intro} className="prose prose--lead" />
+        <RichText lang={article.lang} data={article.intro} className="prose prose--lead" />
         <ol className="tracklist">
           {tracks.map((t, i) => {
             const Row = t.url ? 'a' : 'div'
@@ -416,21 +416,21 @@ function PlaylistBody({ article }: { article: Article }) {
             )
           })}
         </ol>
-        <RichText data={article.body} />
+        <RichText lang={article.lang} data={article.body} />
       </div>
     </div>
   )
 }
 
-function Gallery({ items }: { items: Article['gallery'] }) {
+function Gallery({ items, lang }: { items: Article['gallery']; lang?: Article['lang'] }) {
   const photos = (items || []).map((m) => asMedia(m)).filter((m): m is NonNullable<ReturnType<typeof asMedia>> => Boolean(m?.url))
   if (!photos.length) return null
   return (
     <div className={`gallery ${photos.length === 1 ? 'gallery--single' : ''}`}>
       {photos.map((m) => (
         <figure key={m.id} className="gallery__item">
-          <Img media={m} ratio={m.width && m.height ? `${m.width} / ${m.height}` : '4 / 3'} sizes="(max-width: 900px) 100vw, 50vw" />
-          <Caption media={m} />
+          <Img lang={lang} media={m} ratio={m.width && m.height ? `${m.width} / ${m.height}` : '4 / 3'} sizes="(max-width: 900px) 100vw, 50vw" />
+          <Caption lang={lang} media={m} />
         </figure>
       ))}
     </div>
