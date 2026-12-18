@@ -1213,10 +1213,16 @@ a.lang-switch__item:hover {
   gap: 64px;
   min-width: 0;
 }
-/* 인터뷰: 본문을 제목 폭에 맞춰 양 끝 정렬 */
+/* 인터뷰: 본문을 제목 폭 안에서 양옆만 살짝 안쪽으로 */
 .article-content--wide {
   grid-column: 1 / -1;
   max-width: 1116px;
+}
+@media (min-width: 769px) {
+  .article-content--wide {
+    padding-left: clamp(24px, 4vw, 64px);
+    padding-right: clamp(24px, 4vw, 64px);
+  }
 }
 @media (max-width: 768px) {
   .article-content {
