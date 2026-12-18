@@ -1224,6 +1224,24 @@ a.lang-switch__item:hover {
     padding-right: clamp(24px, 4vw, 64px);
   }
 }
+/* 인터뷰: 맨 위 줄·제목·기사 정보도 본문과 같은 간격으로 안쪽에 */
+@media (min-width: 769px) {
+  .article-head--inset {
+    --inset: clamp(24px, 4vw, 64px);
+  }
+  .article-head--inset .article-head__meta,
+  .article-head--inset .article-head__title,
+  .article-head--inset .meta-list--head,
+  .article-head--inset .article-head__lead {
+    margin-left: var(--inset);
+    margin-right: var(--inset);
+  }
+  .article-head--inset .article-head__meta,
+  .article-head--inset .article-head__title,
+  .article-head--inset .meta-list--head {
+    max-width: calc(1116px - 2 * var(--inset));
+  }
+}
 @media (max-width: 768px) {
   .article-content {
     gap: 40px;

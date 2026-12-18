@@ -86,7 +86,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
   return (
     <article lang={lang !== 'ko' ? LANG_HTML[lang] : undefined}>
       <ViewTracker kind="article" id={article.id} />
-      <header className="article-head wrap">
+      <header className={`article-head wrap${article.type === 'interview' ? ' article-head--inset' : ''}`}>
         <ArrowLink href="/articles" back>
           Articles
         </ArrowLink>
