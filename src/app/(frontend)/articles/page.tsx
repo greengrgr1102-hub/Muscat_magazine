@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import type { Where } from 'payload'
 import { CardGrid, Chip } from '@/components/ui'
-import { TYPE_LABEL, TYPE_ORDER, findArticles, getArticleGenres, popularArticles } from '@/lib/data'
+import { TYPE_LABEL, TYPE_ORDER, findArticles, getArticleGenres } from '@/lib/data'
 import { seriesFor } from '@/lib/series'
 
 export const metadata: Metadata = { title: 'Articles', alternates: { canonical: '/articles' } }
@@ -24,8 +24,6 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
   if (genre) and.push({ genres: { in: [genre.id] } })
   const res = await findArticles({ where: and.length ? { and } : undefined, limit: PER_PAGE * page, sort })
   const series = type ? seriesFor(type as never) : null
-  // 많이 본 글: 필터 없이 첫 화면일 때만 (최근 30일, 방문 카운터 기준)
-  const popular = !type && !genre && page === 1 ? await popularArticles(5, 30) : []
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams()
@@ -91,23 +89,6 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
             <span className="muted">{series.tagline}</span>
             <span aria-hidden="true">→</span>
           </Link>
-        </section>
-      ) : null}
-
-      {popular.length >= 3 ? (
-        <section className="wrap">
-          <div className="most-read">
-            <h2 className="label most-read__h">Most read · 최근 30일</h2>
-            <ol className="most-read__list">
-              {popular.map(({ article: a }, i) => (
-                <li key={a.id}>
-                  <span className="most-read__no">{String(i + 1).padStart(2, '0')}</span>
-                  <Link href={`/articles/${a.slug}`}>{a.title}</Link>
-                  <span className="label">{TYPE_LABEL[a.type]}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
         </section>
       ) : null}
 

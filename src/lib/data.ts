@@ -7,7 +7,7 @@ import config from '@payload-config'
 import type { Article } from '@/payload-types'
 import { ACCENT_FROM, ACCENT_TO, KEEP, searchKey } from './searchKey'
 import { layoutGenres, type GenreGraph } from './genreLayout'
-import { kstDay, topKeys } from './stats'
+import { kstDay } from './stats'
 
 export const getClient = cache(async () => getPayload({ config: await config }))
 
@@ -1762,41 +1762,3 @@ export async function genreGraph(): Promise<GenreGraph> {
   )
 }
 
-
-/**
- * 많이 본 글 — 최근 days일 동안 글 조회 수(방문 카운터 기준). 번역판 조회는 원문에 합쳐서,
- * 지금 공개된 원문 글만 보여 줘요.
- */
-export const popularArticles = unstable_cache(
-  async (limit = 5, days = 30) => {
-    const since = kstDay(new Date(Date.now() - (days - 1) * 86400_000))
-    const payload = await getClient()
-    const top = await topKeys(payload, 'article:', since, 60)
-    if (!top.length) return [] as { article: Article; views: number }[]
-    const ids = top.map((t) => t.id).filter((n) => Number.isInteger(n))
-    const res = await payload.find({
-      collection: 'articles',
-      where: { and: [liveWhere(), { id: { in: ids } }] },
-      depth: 0,
-      limit: ids.length,
-      select: { translationOf: true },
-    })
-    const toOriginal = new Map<number, number>()
-    for (const d of res.docs) {
-      const t = d.translationOf as unknown
-      toOriginal.set(d.id, Number(t && typeof t === 'object' ? (t as { id: number }).id : t || d.id))
-    }
-    const sum = new Map<number, number>()
-    for (const t of top) {
-      const o = toOriginal.get(t.id)
-      if (o) sum.set(o, (sum.get(o) || 0) + t.count)
-    }
-    const ranked = [...sum.entries()].sort((a, b) => b[1] - a[1]).slice(0, limit)
-    if (!ranked.length) return []
-    const docs = await findArticles({ where: { id: { in: ranked.map(([id]) => id) } }, limit })
-    const byId = new Map(docs.docs.map((d) => [d.id, d]))
-    return ranked.flatMap(([id, views]) => (byId.get(id) ? [{ article: byId.get(id)!, views }] : []))
-  },
-  ['popular-articles'],
-  { revalidate: 3600 },
-)
