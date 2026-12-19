@@ -83,6 +83,7 @@ export default async function StudioPage({
           {tab === 'posts' ? (
             <StudioPosts
               artistName={artist.name}
+              artistSlug={slug}
               initial={(posts.docs as ArtistPost[]).map((p) => ({
                 ...postView(p),
                 hidden: Boolean(p.hidden),

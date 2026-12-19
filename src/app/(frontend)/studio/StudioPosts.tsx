@@ -22,7 +22,15 @@ export const day = (iso: string) =>
   }).format(new Date(iso))
 
 // 스튜디오 「소식」 — 피그마 PC1: 왼쪽 새 소식 카드(글 · 사진 4칸 · 올리기/미리보기), 오른쪽 올린 소식 카드
-export function StudioPosts({ initial, artistName }: { initial: Post[]; artistName: string }) {
+export function StudioPosts({
+  initial,
+  artistName,
+  artistSlug,
+}: {
+  initial: Post[]
+  artistName: string
+  artistSlug: string
+}) {
   const [posts, setPosts] = useState(initial)
   const [editing, setEditing] = useState<number | null>(null)
   const [body, setBody] = useState('')
@@ -30,6 +38,7 @@ export function StudioPosts({ initial, artistName }: { initial: Post[]; artistNa
   const [busy, setBusy] = useState(false)
   const [uploading, setUploading] = useState(0)
   const [preview, setPreview] = useState(false)
+  const [openPost, setOpenPost] = useState<number | null>(null)
   const [msg, setMsg] = useState('')
   const formRef = useRef<HTMLDivElement>(null)
 
@@ -238,13 +247,38 @@ export function StudioPosts({ initial, artistName }: { initial: Post[]; artistNa
           {posts.length ? (
             <ul className="studio-posts">
               {posts.map((p) => (
-                <li key={p.id} className={editing === p.id ? 'is-editing' : ''}>
-                  <p className="studio-posts__meta">
-                    {day(p.createdAt)}
-                    {p.images.length ? ` · 사진 ${p.images.length}` : ''}
-                    {p.hidden ? ' · 에디터가 숨김' : ''}
-                  </p>
-                  <p className="studio-posts__title">{firstLine(p.body)}</p>
+                <li
+                  key={p.id}
+                  className={`${editing === p.id ? 'is-editing' : ''}${openPost === p.id ? ' is-open' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className="studio-posts__head"
+                    aria-expanded={openPost === p.id}
+                    onClick={() => setOpenPost((cur) => (cur === p.id ? null : p.id))}
+                  >
+                    <span className="studio-posts__meta">
+                      {day(p.createdAt)}
+                      {p.images.length ? ` · 사진 ${p.images.length}` : ''}
+                      {p.hidden ? ' · 에디터가 숨김' : ''}
+                    </span>
+                    <span className="studio-posts__title">
+                      {openPost === p.id ? null : firstLine(p.body)}
+                    </span>
+                  </button>
+                  {openPost === p.id ? (
+                    <div className="studio-posts__full">
+                      <p className="studio-posts__body">{p.body}</p>
+                      {p.images.length ? (
+                        <div className="studio-posts__imgs">
+                          {p.images.map((img, i) => (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img key={img.id} src={img.url} alt={img.alt || `사진 ${i + 1}`} />
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <p className="studio-posts__act">
                     <button type="button" onClick={() => edit(p)}>
                       수정
@@ -253,6 +287,14 @@ export function StudioPosts({ initial, artistName }: { initial: Post[]; artistNa
                     <button type="button" onClick={() => remove(p)}>
                       삭제
                     </button>
+                    {openPost === p.id && !p.hidden ? (
+                      <>
+                        ·
+                        <a href={`/artists/${artistSlug}/news/${p.id}`} target="_blank" rel="noreferrer">
+                          페이지에서 보기
+                        </a>
+                      </>
+                    ) : null}
                   </p>
                 </li>
               ))}

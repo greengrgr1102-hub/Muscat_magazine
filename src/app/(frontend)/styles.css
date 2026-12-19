@@ -7815,3 +7815,55 @@ body:has(.studio-app) .footer {
     height: auto;
   }
 }
+/* 올린 소식 — 누르면 전체 글 · 사진 */
+.studio-posts__head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.studio-posts__head .studio-posts__title {
+  display: block;
+}
+.studio-posts__head:hover .studio-posts__title {
+  color: var(--accent-ink);
+}
+.studio-posts li.is-open .studio-posts__head .studio-posts__title:empty {
+  display: none;
+}
+.studio-posts__full {
+  margin: 8px 0 10px;
+}
+.studio-posts__body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.studio-posts__imgs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.studio-posts__imgs img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--tint);
+}
+.studio-posts__act a {
+  color: inherit;
+}
+.studio-posts__act a:hover {
+  color: var(--accent-ink);
+}
