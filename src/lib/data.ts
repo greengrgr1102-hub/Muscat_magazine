@@ -560,20 +560,35 @@ export async function search(q: string) {
   }
 }
 
+/**
+ * 글 아래 관련 글. 같은 아티스트 글이 있으면 그 글만(sameArtist: true) 보여 주고,
+ * 없을 때만 최신 글로 채워요(sameArtist: false → 제목 "More articles").
+ */
 export async function relatedArticles(article: Article, limit = 3) {
-  const manual = (article.related || []).filter((r) => typeof r === 'object') as Article[]
-  if (manual.length) return manual.slice(0, limit)
   const artistIds = asArtists(article.artists).map((a) => a.id)
-  const where: Where = artistIds.length
-    ? { and: [{ id: { not_equals: article.id } }, { artists: { in: artistIds } }] }
-    : { and: [{ id: { not_equals: article.id } }, { type: { equals: article.type } }] }
-  const res = await findArticles({ where, limit })
-  if (res.docs.length >= limit) return res.docs
+  const sharesArtist = (d: Article) => asArtists(d.artists).some((a) => artistIds.includes(a.id))
+  const manual = (article.related || []).filter((r) => typeof r === 'object') as Article[]
+  if (manual.length) {
+    const docs = manual.slice(0, limit)
+    return { docs, sameArtist: artistIds.length > 0 && docs.every(sharesArtist) }
+  }
+  if (artistIds.length) {
+    const res = await findArticles({
+      where: { and: [{ id: { not_equals: article.id } }, { artists: { in: artistIds } }] },
+      limit,
+    })
+    if (res.docs.length) return { docs: res.docs, sameArtist: true }
+  }
+  const res = await findArticles({
+    where: { and: [{ id: { not_equals: article.id } }, { type: { equals: article.type } }] },
+    limit,
+  })
+  if (res.docs.length >= limit) return { docs: res.docs, sameArtist: false }
   const more = await findArticles({
     where: { id: { not_in: [article.id, ...res.docs.map((d) => d.id)] } },
     limit: limit - res.docs.length,
   })
-  return [...res.docs, ...more.docs]
+  return { docs: [...res.docs, ...more.docs], sameArtist: false }
 }
 
 export async function nextArticle(article: Article) {

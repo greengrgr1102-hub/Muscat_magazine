@@ -203,10 +203,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
         </div>
       ) : null}
 
-      {related.length ? (
+      {related.docs.length ? (
         <section className="wrap section">
-          <SectionHeader title={artists.length && article.type === 'interview' ? 'More from this artist' : 'More articles'} />
-          <CardGrid articles={related} />
+          <SectionHeader title={related.sameArtist ? 'More from this artist' : 'More articles'} />
+          <CardGrid articles={related.docs} />
         </section>
       ) : null}
     </article>
