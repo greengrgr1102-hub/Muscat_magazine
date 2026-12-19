@@ -38,6 +38,35 @@ export async function GET(req: NextRequest) {
     return res
   }
   const { m } = w
+  // 스튜디오 주인이면 머리말에 Studio, 팬레터 답장이 새로 왔으면 사람 아이콘에 초록 점
+  const [studio, newReplies] = await Promise.all([
+    m.studioArtist
+      ? w.payload
+          .findByID({
+            collection: 'artists',
+            id: typeof m.studioArtist === 'object' ? m.studioArtist.id : m.studioArtist,
+            depth: 0,
+            overrideAccess: true,
+            select: { slug: true },
+          })
+          .catch(() => null)
+      : null,
+    w.payload
+      .count({
+        collection: 'fan-letters',
+        where: {
+          and: [
+            { member: { equals: m.id } },
+            { reply: { exists: true } },
+            { replySeen: { not_equals: true } },
+            { hidden: { not_equals: true } },
+          ],
+        },
+        overrideAccess: true,
+      })
+      .then((r) => r.totalDocs)
+      .catch(() => 0),
+  ])
   return renew(
     NextResponse.json(
       {
@@ -46,6 +75,8 @@ export async function GET(req: NextRequest) {
           email: m.email,
           image: m.image || null,
           friend: Boolean(m.friend),
+          studio: studio ? studio.slug || String(studio.id) : null,
+          newReplies,
         },
         room: m.room || null,
         updatedAt: m.updatedAt,
@@ -82,6 +113,10 @@ export async function PUT(req: NextRequest) {
 export async function DELETE(req: NextRequest) {
   const w = await who(req)
   if (!w) return NextResponse.json({ ok: false }, { status: 401 })
+  // 스튜디오 신청은 같이 지워요. 보낸 팬레터는 「탈퇴한 회원」으로 남아요 (받은 아티스트의 편지함)
+  await w.payload
+    .delete({ collection: 'studio-requests', where: { member: { equals: w.m.id } }, overrideAccess: true })
+    .catch(() => null)
   await w.payload.delete({ collection: 'members', id: w.m.id, overrideAccess: true })
   const res = NextResponse.json({ ok: true })
   clearSessionCookies(res)

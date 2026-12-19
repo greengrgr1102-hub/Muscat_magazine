@@ -1,0 +1,200 @@
+import type { CollectionConfig } from 'payload'
+
+// 아티스트 스튜디오 1차 (2026-12-19) — 소식 · 팬레터
+// 사이트 화면에서는 서버가 직접(overrideAccess) 읽고 쓰고, 관리자 화면은 에디터만 열 수 있어요.
+const admin = ({ req }: { req: { user?: unknown } }) => Boolean(req.user)
+const adminOnly = { create: admin, read: admin, update: admin, delete: admin }
+
+// 스튜디오 신청 — My Room에서 아티스트가 신청하고, 에디터가 여기서 승인해요.
+// 승인하면 그 회원이 아티스트 페이지 주인이 돼요 (회원 → 「스튜디오」 칸).
+export const StudioRequests: CollectionConfig = {
+  slug: 'studio-requests',
+  labels: { singular: '스튜디오 신청', plural: '스튜디오 신청' },
+  admin: {
+    group: '아티스트 스튜디오',
+    useAsTitle: 'contactEmail',
+    defaultColumns: ['artist', 'member', 'contactEmail', 'verified', 'status', 'createdAt'],
+    description:
+      '적힌 공식·소속사 메일로 확인 메일을 보내고, 회신이 오면 「회신 받음」에 체크한 뒤 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.',
+  },
+  defaultSort: '-createdAt',
+  access: adminOnly,
+  fields: [
+    {
+      name: 'status',
+      label: '상태',
+      type: 'select',
+      required: true,
+      defaultValue: 'pending',
+      options: [
+        { label: '대기', value: 'pending' },
+        { label: '승인', value: 'approved' },
+        { label: '거절', value: 'rejected' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'verified',
+      label: '확인 메일 회신 받음',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'member',
+      label: '신청 회원 (구글)',
+      type: 'relationship',
+      relationTo: 'members',
+      admin: { readOnly: true },
+    },
+    { name: 'artist', label: '아티스트 페이지', type: 'relationship', relationTo: 'artists', required: true },
+    {
+      name: 'contactEmail',
+      label: '본인 확인 메일 (공식·소속사)',
+      type: 'email',
+      required: true,
+    },
+    { name: 'note', label: '신청 메모', type: 'textarea' },
+    {
+      name: 'rejectReason',
+      label: '거절 이유',
+      type: 'textarea',
+      admin: {
+        description: '거절하면 신청한 분의 My Room에 이 이유가 보여요.',
+        condition: (d) => d?.status === 'rejected',
+      },
+    },
+  ],
+  hooks: {
+    afterChange: [
+      async ({ doc, previousDoc, req }) => {
+        const memberId = typeof doc.member === 'object' ? doc.member?.id : doc.member
+        const artistId = typeof doc.artist === 'object' ? doc.artist?.id : doc.artist
+        if (!memberId || !artistId) return doc
+        if (doc.status === 'approved' && previousDoc?.status !== 'approved') {
+          await req.payload.update({
+            collection: 'members',
+            id: memberId,
+            data: { studioArtist: artistId },
+            overrideAccess: true,
+            req,
+          })
+        } else if (previousDoc?.status === 'approved' && doc.status !== 'approved') {
+          const m = await req.payload
+            .findByID({ collection: 'members', id: memberId, depth: 0, overrideAccess: true, req })
+            .catch(() => null)
+          const cur = m && (typeof m.studioArtist === 'object' ? m.studioArtist?.id : m.studioArtist)
+          if (cur === artistId)
+            await req.payload.update({
+              collection: 'members',
+              id: memberId,
+              data: { studioArtist: null },
+              overrideAccess: true,
+              req,
+            })
+        }
+        return doc
+      },
+    ],
+  },
+}
+
+// 소식 — 아티스트가 스튜디오에서 쓰고, 아티스트 페이지에 카드로 쌓여요 (누구나 읽기)
+export const ArtistPosts: CollectionConfig = {
+  slug: 'artist-posts',
+  labels: { singular: '아티스트 소식', plural: '아티스트 소식' },
+  admin: {
+    group: '아티스트 스튜디오',
+    useAsTitle: 'body',
+    defaultColumns: ['artist', 'body', 'hidden', 'createdAt'],
+    description: '아티스트가 직접 쓴 소식이에요. 신고된 소식은 「숨김」으로 가릴 수 있어요.',
+  },
+  defaultSort: '-createdAt',
+  access: adminOnly,
+  fields: [
+    { name: 'artist', label: '아티스트', type: 'relationship', relationTo: 'artists', required: true, index: true },
+    {
+      name: 'author',
+      label: '쓴 회원',
+      type: 'relationship',
+      relationTo: 'members',
+      admin: { readOnly: true },
+    },
+    { name: 'body', label: '내용', type: 'textarea', required: true, maxLength: 2000 },
+    {
+      name: 'images',
+      label: '사진 (최대 4장, 첫 장이 대표)',
+      type: 'upload',
+      relationTo: 'media',
+      hasMany: true,
+      maxRows: 4,
+    },
+    {
+      name: 'hidden',
+      label: '숨김 (신고 처리)',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+  ],
+}
+
+// 팬레터 — 팬(로그인 회원)이 쓰고 아티스트가 답장하는 1:1 편지. 보낸 팬과 아티스트만 봐요.
+// 에디터는 신고된 편지만 열어 보는 게 원칙이에요.
+export const FanLetters: CollectionConfig = {
+  slug: 'fan-letters',
+  labels: { singular: '팬레터', plural: '팬레터' },
+  admin: {
+    group: '아티스트 스튜디오',
+    useAsTitle: 'fromName',
+    defaultColumns: ['artist', 'fromName', 'reported', 'hidden', 'createdAt'],
+    description:
+      '팬레터는 보낸 팬과 아티스트만 보는 편지예요. 「신고됨」이 켜진 편지만 열어서 처리해 주세요 (숨김으로 지우기).',
+  },
+  defaultSort: '-createdAt',
+  access: adminOnly,
+  fields: [
+    { name: 'artist', label: '받는 아티스트', type: 'relationship', relationTo: 'artists', required: true, index: true },
+    {
+      name: 'member',
+      label: '보낸 회원',
+      type: 'relationship',
+      relationTo: 'members',
+      index: true,
+      admin: { readOnly: true, description: '비어 있으면 탈퇴한 회원이에요.' },
+    },
+    { name: 'fromName', label: '보낸 사람 이름', type: 'text', admin: { readOnly: true } },
+    { name: 'body', label: '편지', type: 'textarea', required: true, maxLength: 1000 },
+    { name: 'reply', label: '답장', type: 'textarea', maxLength: 1000 },
+    { name: 'repliedAt', label: '답장한 때', type: 'date', admin: { readOnly: true } },
+    { name: 'readAt', label: '아티스트가 읽은 때', type: 'date', admin: { readOnly: true } },
+    {
+      name: 'replySeen',
+      label: '팬이 답장을 봤음',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { readOnly: true },
+    },
+    {
+      name: 'reported',
+      label: '신고됨',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'blocked',
+      label: '아티스트가 이 분을 차단함',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: '켜져 있으면 이 회원은 이 아티스트에게 더 보낼 수 없어요.' },
+    },
+    {
+      name: 'hidden',
+      label: '숨김 (신고 처리)',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar' },
+    },
+  ],
+}

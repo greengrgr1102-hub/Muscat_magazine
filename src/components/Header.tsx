@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { MyLink } from './MyLink'
+import { StudioLink } from './StudioLink'
 import { getSettings } from '@/lib/data'
 import { Icon } from './ui'
 import { MobileMenu } from './MobileMenu'
@@ -46,6 +47,7 @@ export async function Header() {
           <Link href="/search" className="header__link" aria-label="검색">
             <Icon name="search" />
           </Link>
+          <StudioLink />
           <MyLink />
         </div>
         <div className="header__mobile">

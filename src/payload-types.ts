@@ -75,6 +75,9 @@ export interface Config {
     festivals: Festival;
     updates: Update;
     members: Member;
+    'studio-requests': StudioRequest;
+    'artist-posts': ArtistPost;
+    'fan-letters': FanLetter;
     genres: Genre;
     tags: Tag;
     media: Media;
@@ -97,6 +100,9 @@ export interface Config {
     festivals: FestivalsSelect<false> | FestivalsSelect<true>;
     updates: UpdatesSelect<false> | UpdatesSelect<true>;
     members: MembersSelect<false> | MembersSelect<true>;
+    'studio-requests': StudioRequestsSelect<false> | StudioRequestsSelect<true>;
+    'artist-posts': ArtistPostsSelect<false> | ArtistPostsSelect<true>;
+    'fan-letters': FanLettersSelect<false> | FanLettersSelect<true>;
     genres: GenresSelect<false> | GenresSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -274,6 +280,9 @@ export interface Article {
          * 아티스트 페이지에 등록한 멤버 이름을 그대로 적으면 그 멤버 얼굴이 나와요. 비워 두면 아티스트 대표 사진이 나와요.
          */
         speaker?: string | null;
+        /**
+         * 답 글에 Spotify 곡·앨범 링크나 YouTube 영상 링크를 걸면, 이 답 바로 아래에 「바로 듣기」 플레이어가 생겨요(최대 2개).
+         */
         answer: {
           root: {
             type: string;
@@ -526,7 +535,13 @@ export interface Artist {
    */
   active?: string | null;
   debutTitle?: string | null;
+  /**
+   * 예: 2017-05-12
+   */
   debutDate?: string | null;
+  /**
+   * Spotify 커버 주소 끝 24자
+   */
   debutCover?: string | null;
   spotifyArtistId?: string | null;
   debutCheckedAt?: string | null;
@@ -788,6 +803,10 @@ export interface Member {
   googleSub: string;
   friend?: boolean | null;
   lastLoginAt?: string | null;
+  /**
+   * 스튜디오 신청을 승인하면 자동으로 채워져요. 비우면 주인 해제, 다른 회원으로 바꾸려면 그 회원에게 넣어요.
+   */
+  studioArtist?: (number | null) | Artist;
   room?:
     | {
         [k: string]: unknown;
@@ -797,6 +816,71 @@ export interface Member {
     | number
     | boolean
     | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * 적힌 공식·소속사 메일로 확인 메일을 보내고, 회신이 오면 「회신 받음」에 체크한 뒤 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-requests".
+ */
+export interface StudioRequest {
+  id: number;
+  status: 'pending' | 'approved' | 'rejected';
+  verified?: boolean | null;
+  member?: (number | null) | Member;
+  artist: number | Artist;
+  contactEmail: string;
+  note?: string | null;
+  /**
+   * 거절하면 신청한 분의 My Room에 이 이유가 보여요.
+   */
+  rejectReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * 아티스트가 직접 쓴 소식이에요. 신고된 소식은 「숨김」으로 가릴 수 있어요.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artist-posts".
+ */
+export interface ArtistPost {
+  id: number;
+  artist: number | Artist;
+  author?: (number | null) | Member;
+  body: string;
+  images?: (number | Media)[] | null;
+  hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * 팬레터는 보낸 팬과 아티스트만 보는 편지예요. 「신고됨」이 켜진 편지만 열어서 처리해 주세요 (숨김으로 지우기).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fan-letters".
+ */
+export interface FanLetter {
+  id: number;
+  artist: number | Artist;
+  /**
+   * 비어 있으면 탈퇴한 회원이에요.
+   */
+  member?: (number | null) | Member;
+  fromName?: string | null;
+  body: string;
+  reply?: string | null;
+  repliedAt?: string | null;
+  readAt?: string | null;
+  replySeen?: boolean | null;
+  reported?: boolean | null;
+  /**
+   * 켜져 있으면 이 회원은 이 아티스트에게 더 보낼 수 없어요.
+   */
+  blocked?: boolean | null;
+  hidden?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -889,6 +973,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'members';
         value: number | Member;
+      } | null)
+    | ({
+        relationTo: 'studio-requests';
+        value: number | StudioRequest;
+      } | null)
+    | ({
+        relationTo: 'artist-posts';
+        value: number | ArtistPost;
+      } | null)
+    | ({
+        relationTo: 'fan-letters';
+        value: number | FanLetter;
       } | null)
     | ({
         relationTo: 'genres';
@@ -1191,7 +1287,55 @@ export interface MembersSelect<T extends boolean = true> {
   googleSub?: T;
   friend?: T;
   lastLoginAt?: T;
+  studioArtist?: T;
   room?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "studio-requests_select".
+ */
+export interface StudioRequestsSelect<T extends boolean = true> {
+  status?: T;
+  verified?: T;
+  member?: T;
+  artist?: T;
+  contactEmail?: T;
+  note?: T;
+  rejectReason?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "artist-posts_select".
+ */
+export interface ArtistPostsSelect<T extends boolean = true> {
+  artist?: T;
+  author?: T;
+  body?: T;
+  images?: T;
+  hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fan-letters_select".
+ */
+export interface FanLettersSelect<T extends boolean = true> {
+  artist?: T;
+  member?: T;
+  fromName?: T;
+  body?: T;
+  reply?: T;
+  repliedAt?: T;
+  readAt?: T;
+  replySeen?: T;
+  reported?: T;
+  blocked?: T;
+  hidden?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useFlags } from '@/lib/memberFlags'
 import { Icon } from './ui'
 
 const ITEMS = [
@@ -28,6 +29,7 @@ export function MobileMenu({ instagramUrl }: { instagramUrl?: string }) {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
+  const { studio } = useFlags()
 
   useEffect(() => setOpen(false), [pathname])
   useEffect(() => {
@@ -69,6 +71,11 @@ export function MobileMenu({ instagramUrl }: { instagramUrl?: string }) {
               </Link>
             ))}
             <div className="mmenu__sub">
+              {studio ? (
+                <Link href="/studio" onClick={() => setOpen(false)}>
+                  Studio
+                </Link>
+              ) : null}
               {SUB.map((it) => (
                 <Link key={it.href} href={it.href} onClick={() => setOpen(false)}>
                   {it.label}

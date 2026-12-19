@@ -6,6 +6,8 @@ import { myPlaylist, useMyPlaylist } from '@/lib/myPlaylist'
 import { usePlayed, useRecent } from '@/lib/played'
 import { loadTaste, type Taste } from '@/lib/taste'
 import { MyPlaylist } from './MyPlaylist'
+import { MySentLetters } from './MySentLetters'
+import { MyStudio } from './MyStudio'
 import { Withdraw } from './Withdraw'
 
 const small = (u?: string | null) => (u ? u.replace('ab67616d0000b273', 'ab67616d00004851') : null)
@@ -148,7 +150,9 @@ export function MyHub({
         </section>
       ) : null}
 
-      <section className="wrap my-sec my-sec--last">
+      <MySentLetters />
+
+      <section className="wrap my-sec">
         <p className="label">내 취향</p>
         {mounted && taste?.genres?.length ? (
           <p className="my-taste">
@@ -166,7 +170,9 @@ export function MyHub({
           </p>
         )}
       </section>
-      <section className="wrap my-sec my-withdraw">
+      <MyStudio />
+
+      <section className="wrap my-sec my-sec--last my-withdraw">
         <Withdraw />
       </section>
     </>

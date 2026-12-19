@@ -43,6 +43,17 @@ export const Members: CollectionConfig = {
       type: 'date',
       admin: { position: 'sidebar', readOnly: true },
     },
+    {
+      name: 'studioArtist',
+      label: '스튜디오 (주인인 아티스트 페이지)',
+      type: 'relationship',
+      relationTo: 'artists',
+      admin: {
+        position: 'sidebar',
+        description:
+          '스튜디오 신청을 승인하면 자동으로 채워져요. 비우면 주인 해제, 다른 회원으로 바꾸려면 그 회원에게 넣어요.',
+      },
+    },
     { name: 'room', label: 'My Room 기록', type: 'json', admin: { readOnly: true } },
   ],
 }

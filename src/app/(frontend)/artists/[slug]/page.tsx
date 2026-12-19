@@ -29,6 +29,8 @@ import {
   getArtist,
 } from '@/lib/data'
 import type { Artist, Pick } from '@/payload-types'
+import { ArtistNews } from '@/components/ArtistNews'
+import { hasStudio, postsFor } from '@/lib/studio'
 
 type Params = Promise<{ slug: string }>
 type SP = Promise<{ type?: string }>
@@ -59,14 +61,17 @@ export default async function ArtistPage({
 
   const genres = asGenres(artist.genres)
   const filter = TYPE_ORDER.includes(sp.type as never) ? sp.type : undefined
-  const [interviews, all, picks] = await Promise.all([
+  const [interviews, all, picks, news, studioOpen] = await Promise.all([
     findArticles({
       where: { and: [{ artists: { in: [artist.id] } }, { type: { equals: 'interview' } }] },
       limit: 10,
     }),
     findArticles({ where: { artists: { in: [artist.id] } }, limit: 100 }),
     findPicks({ where: { artist: { equals: artist.id } }, limit: 500 }),
+    postsFor(artist.id, 3),
+    hasStudio(artist.id),
   ])
+  const artistHref = `/artists/${encodeURIComponent(artist.slug || slug)}`
   const nonInterview = all.docs.filter((a) => a.type !== 'interview')
   const shown = filter ? all.docs.filter((a) => a.type === filter) : nonInterview
   const types = TYPE_ORDER.filter(
@@ -137,8 +142,17 @@ export default async function ArtistPage({
           ) : null}
           <Members list={artist.members} />
           <ListenLinks links={artist.links} label="Listen" />
+          {studioOpen ? (
+            <p className="artist-letter">
+              <Button href={`${artistHref}/letter`} variant="outline" icon={null}>
+                ✉ 팬레터 보내기
+              </Button>
+            </p>
+          ) : null}
         </div>
       </section>
+
+      {news.total ? <ArtistNews posts={news.docs} total={news.total} base={artistHref} /> : null}
 
       {interviews.docs.length ? (
         <section className="wrap section">

@@ -1,5 +1,6 @@
 'use client'
 import { useEffect } from 'react'
+import { setFlags } from '@/lib/memberFlags'
 
 // 로그인한 방문자의 My Room 기록(브라우저에 저장된 것)을 계정과 맞춰요.
 // - 이 기기에서 처음 로그인하면: 기기 기록 + 계정 기록을 합쳐요 (아무것도 잃지 않게)
@@ -114,18 +115,25 @@ async function push(r: Room) {
 
 export function RoomSync() {
   useEffect(() => {
-    if (!/(?:^|;\s*)mm_in=1/.test(document.cookie)) return
+    if (!/(?:^|;\s*)mm_in=1/.test(document.cookie)) {
+      setFlags(null)
+      return
+    }
     let stop = false
     let timer: ReturnType<typeof setInterval> | null = null
     ;(async () => {
       const me = (await fetch('/me', { cache: 'no-store' })
         .then((r) => r.json())
         .catch(() => null)) as {
-        member: { email: string } | null
+        member: { email: string; studio?: string | null; newReplies?: number } | null
         room: Room | null
         updatedAt?: string
       } | null
-      if (stop || !me?.member) return
+      if (stop || !me?.member) {
+        if (me && !me.member) setFlags(null)
+        return
+      }
+      setFlags({ studio: me.member.studio || null, reply: me.member.newReplies || 0 })
       const local = readLocal()
       const server: Room = me.room || {}
       const owner = ls.get(OWNER)

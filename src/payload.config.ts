@@ -23,6 +23,7 @@ import { Articles } from './collections/Articles'
 import { Inquiries, Subscribers } from './collections/Inquiries'
 import { Stats } from './collections/Stats'
 import { Playlists } from './collections/Playlists'
+import { ArtistPosts, FanLetters, StudioRequests } from './collections/Studio'
 import { AboutPage, SiteSettings } from './globals/Settings'
 import { YouTubeUsage } from './globals/YouTubeUsage'
 import { SpotifySync } from './globals/SpotifySync'
@@ -84,6 +85,9 @@ export default buildConfig({
     Festivals,
     Updates,
     Members,
+    StudioRequests,
+    ArtistPosts,
+    FanLetters,
     Genres,
     Tags,
     Media,
