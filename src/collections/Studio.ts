@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { slugify } from './fields'
 
 // 아티스트 스튜디오 1차 (2026-12-19) — 소식 · 팬레터
 // 사이트 화면에서는 서버가 직접(overrideAccess) 읽고 쓰고, 관리자 화면은 에디터만 열 수 있어요.
@@ -13,7 +14,15 @@ export const StudioRequests: CollectionConfig = {
   admin: {
     group: '아티스트 스튜디오',
     useAsTitle: 'snsUrl',
-    defaultColumns: ['artist', 'snsUrl', 'verifyCode', 'verified', 'status', 'createdAt'],
+    defaultColumns: [
+      'artist',
+      'newArtistName',
+      'snsUrl',
+      'verifyCode',
+      'verified',
+      'status',
+      'createdAt',
+    ],
     description:
       '신청한 분은 공식 SNS 계정으로 머스캣 인스타그램에 「인증 코드」를 DM으로 보내요. 그 DM이 적힌 공식 계정에서 왔고 코드가 맞으면 「인증 확인함」에 체크하고 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.',
   },
@@ -47,7 +56,27 @@ export const StudioRequests: CollectionConfig = {
       relationTo: 'members',
       admin: { readOnly: true },
     },
-    { name: 'artist', label: '아티스트 페이지', type: 'relationship', relationTo: 'artists', required: true },
+    {
+      name: 'artist',
+      label: '아티스트 페이지',
+      type: 'relationship',
+      relationTo: 'artists',
+      admin: {
+        description:
+          '비어 있으면 사이트에 페이지가 아직 없는 아티스트(신인)예요. 승인하면 아래 「새 아티스트 이름」으로 페이지가 자동으로 만들어져요. 이미 있는 페이지면 여기서 골라 주세요.',
+      },
+    },
+    {
+      name: 'newArtistName',
+      label: '새 아티스트 이름 (페이지가 없을 때)',
+      type: 'text',
+    },
+    {
+      name: 'listenUrl',
+      label: '음악 들을 수 있는 곳 (선택)',
+      type: 'text',
+      admin: { description: '스포티파이 · 멜론 · 유튜브 · 사운드클라우드 · 밴드캠프 등' },
+    },
     {
       name: 'snsUrl',
       label: '공식 SNS 계정',
@@ -59,7 +88,10 @@ export const StudioRequests: CollectionConfig = {
       name: 'verifyCode',
       label: '인증 코드',
       type: 'text',
-      admin: { readOnly: true, description: '신청할 때 자동으로 만들어져요. DM으로 온 코드와 같은지 확인하세요.' },
+      admin: {
+        readOnly: true,
+        description: '신청할 때 자동으로 만들어져요. DM으로 온 코드와 같은지 확인하세요.',
+      },
     },
     {
       name: 'contactEmail',
@@ -78,6 +110,54 @@ export const StudioRequests: CollectionConfig = {
     },
   ],
   hooks: {
+    // 페이지가 없는 신인을 승인하면 아티스트 페이지를 먼저 만들어 연결해요
+    beforeChange: [
+      async ({ data, originalDoc, req }) => {
+        const approving = data.status === 'approved' && originalDoc?.status !== 'approved'
+        const hasArtist = data.artist ?? originalDoc?.artist
+        const name = String(data.newArtistName ?? originalDoc?.newArtistName ?? '').trim()
+        if (!approving || hasArtist || !name) return data
+        const sns = String(data.snsUrl ?? originalDoc?.snsUrl ?? '')
+        const listen = String(data.listenUrl ?? originalDoc?.listenUrl ?? '')
+        const service = (u: string) =>
+          /instagram\.com/i.test(u)
+            ? 'instagram'
+            : /spotify\.com/i.test(u)
+              ? 'spotify'
+              : /melon\.com/i.test(u)
+                ? 'melon'
+                : /youtu\.?be/i.test(u)
+                  ? 'youtube'
+                  : /bandcamp\.com/i.test(u)
+                    ? 'bandcamp'
+                    : /soundcloud\.com/i.test(u)
+                      ? 'soundcloud'
+                      : /music\.apple\.com/i.test(u)
+                        ? 'apple'
+                        : 'other'
+        const links = [listen, sns]
+          .filter((u) => /^https?:\/\//i.test(u))
+          .map((url) => ({ service: service(url) as 'other', url }))
+        const base = slugify(name) || `artist-${Date.now().toString(36)}`
+        const taken = await req.payload.count({
+          collection: 'artists',
+          where: { slug: { equals: base } },
+          overrideAccess: true,
+          req,
+        })
+        const artist = await req.payload.create({
+          collection: 'artists',
+          data: {
+            name,
+            slug: taken.totalDocs ? `${base}-${Date.now().toString(36).slice(-4)}` : base,
+            links,
+          },
+          overrideAccess: true,
+          req,
+        })
+        return { ...data, artist: artist.id }
+      },
+    ],
     afterChange: [
       async ({ doc, previousDoc, req }) => {
         const memberId = typeof doc.member === 'object' ? doc.member?.id : doc.member
@@ -95,7 +175,8 @@ export const StudioRequests: CollectionConfig = {
           const m = await req.payload
             .findByID({ collection: 'members', id: memberId, depth: 0, overrideAccess: true, req })
             .catch(() => null)
-          const cur = m && (typeof m.studioArtist === 'object' ? m.studioArtist?.id : m.studioArtist)
+          const cur =
+            m && (typeof m.studioArtist === 'object' ? m.studioArtist?.id : m.studioArtist)
           if (cur === artistId)
             await req.payload.update({
               collection: 'members',
@@ -124,7 +205,14 @@ export const ArtistPosts: CollectionConfig = {
   defaultSort: '-createdAt',
   access: adminOnly,
   fields: [
-    { name: 'artist', label: '아티스트', type: 'relationship', relationTo: 'artists', required: true, index: true },
+    {
+      name: 'artist',
+      label: '아티스트',
+      type: 'relationship',
+      relationTo: 'artists',
+      required: true,
+      index: true,
+    },
     {
       name: 'author',
       label: '쓴 회원',
@@ -166,7 +254,14 @@ export const FanLetters: CollectionConfig = {
   defaultSort: '-createdAt',
   access: adminOnly,
   fields: [
-    { name: 'artist', label: '받는 아티스트', type: 'relationship', relationTo: 'artists', required: true, index: true },
+    {
+      name: 'artist',
+      label: '받는 아티스트',
+      type: 'relationship',
+      relationTo: 'artists',
+      required: true,
+      index: true,
+    },
     {
       name: 'member',
       label: '보낸 회원',
@@ -199,7 +294,10 @@ export const FanLetters: CollectionConfig = {
       label: '아티스트가 이 분을 차단함',
       type: 'checkbox',
       defaultValue: false,
-      admin: { position: 'sidebar', description: '켜져 있으면 이 회원은 이 아티스트에게 더 보낼 수 없어요.' },
+      admin: {
+        position: 'sidebar',
+        description: '켜져 있으면 이 회원은 이 아티스트에게 더 보낼 수 없어요.',
+      },
     },
     {
       name: 'hidden',

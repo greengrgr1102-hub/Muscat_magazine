@@ -54,7 +54,8 @@ export async function GET(req: NextRequest) {
     request: last
       ? {
           status: last.status,
-          artist: artist ? artist.name : '',
+          artist: artist ? artist.name : last.newArtistName || '',
+          isNew: !artist,
           sns: last.snsUrl,
           code: last.status === 'pending' ? last.verifyCode || '' : '',
           reason: last.status === 'rejected' ? last.rejectReason || '' : '',
@@ -71,17 +72,24 @@ export async function POST(req: NextRequest) {
   if (idOf(w.m.studioArtist)) return json({ ok: false, reason: 'already' }, 400)
   const body = (await req.json().catch(() => ({}))) as Record<string, unknown>
   const artistId = Number(body.artistId)
+  // 페이지가 없는 신인: 이름과 음악 링크를 받아 두고, 승인할 때 페이지를 만들어요
+  const newName = cleanText(body.newName, 80)
+  const listen = cleanText(body.listen, 300)
   const sns = cleanSns(body.sns)
   const email = cleanText(body.email, 200).toLowerCase()
   const note = cleanText(body.note, 500)
-  if (!Number.isInteger(artistId) || artistId <= 0)
-    return json({ ok: false, reason: 'artist' }, 400)
+  const isNew = !(Number.isInteger(artistId) && artistId > 0)
+  if (isNew && !newName) return json({ ok: false, reason: 'artist' }, 400)
   if (!sns) return json({ ok: false, reason: 'sns' }, 400)
   if (email && !EMAIL.test(email)) return json({ ok: false, reason: 'email' }, 400)
-  const artist = await w.payload
-    .findByID({ collection: 'artists', id: artistId, depth: 0, overrideAccess: true })
-    .catch(() => null)
-  if (!artist) return json({ ok: false, reason: 'artist' }, 400)
+  if (listen && !/^https?:\/\/\S+\.\S+/i.test(listen))
+    return json({ ok: false, reason: 'listen' }, 400)
+  if (!isNew) {
+    const artist = await w.payload
+      .findByID({ collection: 'artists', id: artistId, depth: 0, overrideAccess: true })
+      .catch(() => null)
+    if (!artist) return json({ ok: false, reason: 'artist' }, 400)
+  }
   const pending = await w.payload.count({
     collection: 'studio-requests',
     where: { and: [{ member: { equals: w.m.id } }, { status: { equals: 'pending' } }] },
@@ -92,7 +100,9 @@ export async function POST(req: NextRequest) {
     collection: 'studio-requests',
     data: {
       member: w.m.id,
-      artist: artistId,
+      artist: isNew ? null : artistId,
+      newArtistName: isNew ? newName : null,
+      listenUrl: listen || null,
       snsUrl: sns,
       verifyCode: newCode(),
       contactEmail: email || null,

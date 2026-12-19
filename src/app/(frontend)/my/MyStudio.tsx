@@ -44,7 +44,7 @@ export function MyStudio() {
           <p className="studio-invite__desc">
             {req?.status === 'rejected'
               ? `${req.artist} 스튜디오 신청이 승인되지 않았어요.${req.reason ? ` (${req.reason})` : ''} 다시 신청할 수 있어요.`
-              : '머스캣에 내 아티스트 페이지가 있다면, 그 페이지를 직접 운영할 수 있어요.'}
+              : '머스캣의 내 아티스트 페이지를 직접 운영할 수 있어요. 아직 페이지가 없는 신인도 신청할 수 있어요.'}
           </p>
           <ul className="studio-invite__list">
             <li>공연 · 발매 · 근황 소식을 내 페이지에 바로 올려요</li>

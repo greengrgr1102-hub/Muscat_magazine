@@ -830,7 +830,15 @@ export interface StudioRequest {
   status: 'pending' | 'approved' | 'rejected';
   verified?: boolean | null;
   member?: (number | null) | Member;
-  artist: number | Artist;
+  /**
+   * 비어 있으면 사이트에 페이지가 아직 없는 아티스트(신인)예요. 승인하면 아래 「새 아티스트 이름」으로 페이지가 자동으로 만들어져요. 이미 있는 페이지면 여기서 골라 주세요.
+   */
+  artist?: (number | null) | Artist;
+  newArtistName?: string | null;
+  /**
+   * 스포티파이 · 멜론 · 유튜브 · 사운드클라우드 · 밴드캠프 등
+   */
+  listenUrl?: string | null;
   /**
    * 이 계정에서 인증 코드 DM이 와야 해요.
    */
@@ -1309,6 +1317,8 @@ export interface StudioRequestsSelect<T extends boolean = true> {
   verified?: T;
   member?: T;
   artist?: T;
+  newArtistName?: T;
+  listenUrl?: T;
   snsUrl?: T;
   verifyCode?: T;
   contactEmail?: T;

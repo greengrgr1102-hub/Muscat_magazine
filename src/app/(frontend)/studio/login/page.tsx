@@ -22,8 +22,8 @@ export default async function StudioLoginPage() {
           <span className="display-lg">Artist Studio</span>
         </h1>
         <p className="muted page-title__desc">
-          머스캣에 아티스트 페이지가 있는 아티스트를 위한 곳이에요. 내 페이지에 직접 소식을 올리고, 팬이 보낸
-          팬레터를 받고 답장할 수 있어요.
+          아티스트를 위한 곳이에요. 머스캣의 내 아티스트 페이지에 직접 소식을 올리고, 팬이 보낸 팬레터를 받고
+          답장할 수 있어요. 아직 페이지가 없는 신인도 신청할 수 있어요.
         </p>
       </section>
       <section className="wrap my-login">
@@ -42,7 +42,7 @@ export default async function StudioLoginPage() {
             </li>
             <li>
               <strong>내 아티스트 페이지 고르기 · 공식 SNS 적기</strong>
-              <span>인스타그램 · X · 유튜브 등 공식 계정</span>
+              <span>페이지가 없으면 활동 이름을 적어 주세요 — 승인할 때 새로 만들어 드려요</span>
             </li>
             <li>
               <strong>공식 SNS로 인증 코드 DM 보내기</strong>

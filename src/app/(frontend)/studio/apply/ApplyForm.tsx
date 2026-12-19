@@ -8,6 +8,7 @@ export type StudioStatus = {
   request: {
     status: 'pending' | 'approved' | 'rejected'
     artist: string
+    isNew?: boolean
     sns: string
     code: string
     reason: string
@@ -20,7 +21,8 @@ const REASON: Record<string, string> = {
   sns: '공식 SNS 주소나 @아이디를 다시 확인해 주세요.',
   email: '연락 메일 주소를 다시 확인해 주세요.',
   pending: '이미 확인 중인 신청이 있어요.',
-  artist: '아티스트 페이지를 다시 골라 주세요.',
+  artist: '아티스트 페이지를 고르거나, 페이지가 없으면 활동 이름을 적어 주세요.',
+  listen: '음악 링크는 https://로 시작하는 주소로 적어 주세요.',
 }
 
 export async function loadStudioStatus(): Promise<StudioStatus | null> {
@@ -40,6 +42,9 @@ export function ApplyForm() {
   const [q, setQ] = useState('')
   const [found, setFound] = useState<Found[]>([])
   const [pick, setPick] = useState<Found | null>(null)
+  const [isNew, setIsNew] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [listen, setListen] = useState('')
   const [sns, setSns] = useState('')
   const [email, setEmail] = useState('')
   const [note, setNote] = useState('')
@@ -68,13 +73,15 @@ export function ApplyForm() {
   }, [q, pick])
 
   async function apply() {
-    if (!pick || !sns.trim() || busy) return
+    if (!ready || busy) return
     setBusy(true)
     setMsg('')
     const r = await fetch('/studio/api/apply', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ artistId: pick.id, sns, email, note }),
+      body: JSON.stringify(
+        isNew ? { newName, listen, sns, email, note } : { artistId: pick?.id, sns, email, note },
+      ),
     }).catch(() => null)
     const j = (await r?.json().catch(() => null)) as { ok?: boolean; reason?: string } | null
     setBusy(false)
@@ -104,15 +111,22 @@ export function ApplyForm() {
 
   const req = st.request
   const ig = igHandle(st.instagram)
+  const ready = (isNew ? newName.trim() : pick) && sns.trim()
 
   if (req?.status === 'pending')
     return (
       <div className="studio-invite studio-verify">
         <p className="label">인증을 기다리고 있어요</p>
         <h2 className="h-md studio-invite__h">{req.artist} · 스튜디오 신청</h2>
+        {req.isNew ? (
+          <p className="small studio-new-note">
+            사이트에 아직 페이지가 없는 아티스트예요. 승인되면 <strong>{req.artist}</strong>{' '}
+            페이지가 새로 만들어져요.
+          </p>
+        ) : null}
         <p className="studio-invite__desc">
-          적어 주신 공식 SNS <strong>{req.sns}</strong> 계정에서 아래 코드를 {ig}로 DM 보내 주세요. 에디터가 공식
-          계정에서 온 걸 확인하면 스튜디오가 열리고, 머리말에 Studio가 생겨요.
+          적어 주신 공식 SNS <strong>{req.sns}</strong> 계정에서 아래 코드를 {ig}로 DM 보내 주세요.
+          에디터가 공식 계정에서 온 걸 확인하면 스튜디오가 열리고, 머리말에 Studio가 생겨요.
         </p>
         <div className="studio-code">
           <code>{req.code}</code>
@@ -132,8 +146,8 @@ export function ApplyForm() {
           ) : null}
         </div>
         <p className="small muted">
-          인스타그램이 없으면 X · 유튜브 등 적어 주신 공식 계정에 이 코드를 잠깐 올려 두셔도 돼요 (확인 후 지워도
-          돼요).
+          인스타그램이 없으면 X · 유튜브 등 적어 주신 공식 계정에 이 코드를 잠깐 올려 두셔도 돼요
+          (확인 후 지워도 돼요).
         </p>
         <button type="button" className="text-btn small" onClick={cancel}>
           신청 취소하고 다시 쓰기
@@ -145,46 +159,86 @@ export function ApplyForm() {
     <div className="studio-apply">
       {req?.status === 'rejected' ? (
         <p className="studio-invite__desc">
-          {req.artist} 스튜디오 신청이 승인되지 않았어요.{req.reason ? ` (${req.reason})` : ''} 다시 신청할 수 있어요.
+          {req.artist} 스튜디오 신청이 승인되지 않았어요.{req.reason ? ` (${req.reason})` : ''} 다시
+          신청할 수 있어요.
         </p>
       ) : null}
       <div className="my-studio__form">
-        <label className="my-studio__field">
-          <span className="small">1. 내 아티스트 페이지</span>
-          {pick ? (
-            <span className="my-studio__pick">
-              {pick.name}
-              <button type="button" className="text-btn" onClick={() => setPick(null)}>
-                바꾸기
-              </button>
+        {isNew ? (
+          <div className="my-studio__field">
+            <span className="small">1. 활동 이름 (사이트에 새 페이지로 만들어져요)</span>
+            <input
+              className="studio-input studio-input--line"
+              value={newName}
+              maxLength={80}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="아티스트 · 밴드 이름"
+            />
+            <input
+              className="studio-input studio-input--line"
+              value={listen}
+              onChange={(e) => setListen(e.target.value)}
+              placeholder="음악 들을 수 있는 링크 (선택) — 스포티파이 · 멜론 · 유튜브 등"
+            />
+            <button
+              type="button"
+              className="text-btn small studio-new-toggle"
+              onClick={() => setIsNew(false)}
+            >
+              ← 사이트에 있는 내 페이지 찾기
+            </button>
+          </div>
+        ) : (
+          <label className="my-studio__field">
+            <span className="small">1. 내 아티스트 페이지</span>
+            {pick ? (
+              <span className="my-studio__pick">
+                {pick.name}
+                <button type="button" className="text-btn" onClick={() => setPick(null)}>
+                  바꾸기
+                </button>
+              </span>
+            ) : (
+              <>
+                <input
+                  className="studio-input studio-input--line"
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder="아티스트 이름 검색"
+                />
+                {found.length ? (
+                  <ul className="my-studio__found">
+                    {found.map((a) => (
+                      <li key={a.id}>
+                        <button type="button" onClick={() => setPick(a)}>
+                          {a.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : q.trim() ? (
+                  <span className="small muted">검색 결과가 없어요.</span>
+                ) : null}
+              </>
+            )}
+          </label>
+        )}
+        {!isNew && !pick ? (
+          <button
+            type="button"
+            className="studio-new-toggle studio-new-toggle--box"
+            onClick={() => {
+              setIsNew(true)
+              setNewName(q.trim())
+            }}
+          >
+            <strong>아직 사이트에 내 페이지가 없어요</strong>
+            <span>
+              신인이어도 괜찮아요. 활동 이름을 적고 신청하면, 승인할 때 페이지를 새로 만들어 드려요
+              →
             </span>
-          ) : (
-            <>
-              <input
-                className="studio-input studio-input--line"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="아티스트 이름 검색"
-              />
-              {found.length ? (
-                <ul className="my-studio__found">
-                  {found.map((a) => (
-                    <li key={a.id}>
-                      <button type="button" onClick={() => setPick(a)}>
-                        {a.name}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : q.trim() ? (
-                <span className="small muted">
-                  찾는 페이지가 없으면 <Link href="/contact">Contact</Link>로 알려 주세요. 먼저 페이지를 만들어
-                  드려요.
-                </span>
-              ) : null}
-            </>
-          )}
-        </label>
+          </button>
+        ) : null}
         <label className="my-studio__field">
           <span className="small">2. 공식 SNS 계정</span>
           <input
@@ -221,7 +275,7 @@ export function ApplyForm() {
           <button
             type="button"
             className="btn btn--filled"
-            disabled={!pick || !sns.trim() || busy}
+            disabled={!ready || busy}
             onClick={apply}
           >
             <span>{busy ? '보내는 중…' : '신청하고 인증 코드 받기'}</span>
