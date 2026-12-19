@@ -33,11 +33,12 @@ export default function robots(): MetadataRoute.Robots {
           '/search?',
         ],
       },
-      // 학습용 AI 수집기는 막아요 (서버 부담·데이터 전송량)
+      // 학습용·AI 검색용 수집기는 막아요 (서버 부담·데이터 전송량). meta-webindexer는 하루 2만 번 넘게 와서 DB를 계속 깨웠어요(2026-12-19).
+      // 인스타·페이스북 링크 미리보기(facebookexternalhit)는 막지 않아요.
       {
         userAgent: [
           'GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'CCBot', 'ClaudeBot', 'anthropic-ai', 'Claude-Web',
-          'PerplexityBot', 'Bytespider', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent',
+          'PerplexityBot', 'Bytespider', 'Google-Extended', 'Applebot-Extended', 'Amazonbot', 'meta-externalagent', 'meta-webindexer',
           'FacebookBot', 'cohere-ai', 'Diffbot', 'ImagesiftBot', 'Omgilibot', 'DataForSeoBot', 'AhrefsBot', 'SemrushBot', 'MJ12bot', 'DotBot',
         ],
         disallow: '/',
