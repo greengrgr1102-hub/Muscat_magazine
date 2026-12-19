@@ -4,10 +4,14 @@ import { EssentialBadge } from '@/components/EssentialBadge'
 import { notFound } from 'next/navigation'
 import { RichText } from '@/components/RichText'
 import { ViewTracker } from '@/components/Track'
+import { AnswerListen } from '@/components/AnswerListen'
+import { listenFromRichText } from '@/lib/listen'
+import { seriesFor } from '@/lib/series'
 import { ArrowLink, Caption, CardGrid, Chip, Icon, Img, ListenLinks, SectionHeader, articleHref } from '@/components/ui'
 import type { Article, User } from '@/payload-types'
 import {
   LANG_CODE,
+  HREFLANG,
   LANG_HTML,
   TYPE_LABEL,
   asArtists,
@@ -66,7 +70,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       ...(versions.length
         ? {
             languages: {
-              ...Object.fromEntries(versions.map((v) => [LANG_HTML[v.lang], href(v.slug)])),
+              ...Object.fromEntries(versions.map((v) => [HREFLANG[v.lang], href(v.slug)])),
               ...(original ? { 'x-default': href(original.slug) } : {}),
             },
           }
@@ -94,6 +98,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const artists = asArtists(article.artists)
   const author = typeof article.author === 'object' ? (article.author as User | null) : null
   const isPlaylist = article.type === 'playlist'
+  const series = seriesFor(article.type)
 
   const metaInfo: [string, React.ReactNode][] = [
     ['Category', TYPE_LABEL[article.type]],
@@ -129,6 +134,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
         </ArrowLink>
         <div className="article-head__meta">
           <Chip href={`/articles?type=${article.type}`}>{TYPE_LABEL[article.type]}</Chip>
+          {series ? <Chip href={`/series/${series.slug}`}>{series.name}</Chip> : null}
           {meta.map((m) => (
             <span key={m} className="label">
               {m}
@@ -227,7 +233,7 @@ function LangSwitch({ versions }: { versions: LangVersion[] }) {
             key={v.lang}
             href={`/articles/${v.slug}`}
             className="lang-switch__item"
-            hrefLang={LANG_HTML[v.lang]}
+            hrefLang={HREFLANG[v.lang]}
             lang={LANG_HTML[v.lang]}
             title={v.title}
           >
@@ -330,6 +336,7 @@ function InterviewBody({ article }: { article: Article }) {
               )}
               <RichText lang={article.lang} data={q.answer} />
             </div>
+            <AnswerListen items={listenFromRichText(q.answer)} title={article.title} />
             {q.pullQuote ? <blockquote className="pull-quote h-lg">{q.pullQuote}</blockquote> : null}
           </div>
         )

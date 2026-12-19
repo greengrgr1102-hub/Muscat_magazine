@@ -293,7 +293,16 @@ export const Articles: CollectionConfig = {
                       '아티스트 페이지에 등록한 멤버 이름을 그대로 적으면 그 멤버 얼굴이 나와요. 비워 두면 아티스트 대표 사진이 나와요.',
                   },
                 },
-                { name: 'answer', label: '답', type: 'richText', required: true },
+                {
+                  name: 'answer',
+                  label: '답',
+                  type: 'richText',
+                  required: true,
+                  admin: {
+                    description:
+                      '답 글에 Spotify 곡·앨범 링크나 YouTube 영상 링크를 걸면, 이 답 바로 아래에 「바로 듣기」 플레이어가 생겨요(최대 2개).',
+                  },
+                },
                 {
                   name: 'pullQuote',
                   label: '이 문답 뒤에 넣을 인용구 (선택)',

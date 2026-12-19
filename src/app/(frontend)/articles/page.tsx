@@ -3,6 +3,7 @@ import Link from 'next/link'
 import type { Where } from 'payload'
 import { CardGrid, Chip } from '@/components/ui'
 import { TYPE_LABEL, TYPE_ORDER, findArticles, getArticleGenres } from '@/lib/data'
+import { seriesFor } from '@/lib/series'
 
 export const metadata: Metadata = { title: 'Articles', alternates: { canonical: '/articles' } }
 
@@ -22,6 +23,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
   if (type) and.push({ type: { equals: type } })
   if (genre) and.push({ genres: { in: [genre.id] } })
   const res = await findArticles({ where: and.length ? { and } : undefined, limit: PER_PAGE * page, sort })
+  const series = type ? seriesFor(type as never) : null
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams()
@@ -78,6 +80,17 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
           </div>
         </div>
       </section>
+
+      {series ? (
+        <section className="wrap">
+          <Link className="series-banner" href={`/series/${series.slug}`}>
+            <span className="label">연재</span>
+            <span className="series-banner__name">{series.name}</span>
+            <span className="muted">{series.tagline}</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </section>
+      ) : null}
 
       <section className="wrap section">
         <CardGrid articles={res.docs} empty="조건에 맞는 글이 아직 없습니다." />

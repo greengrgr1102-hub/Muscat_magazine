@@ -126,6 +126,8 @@ export async function getArticle(slug: string) {
 export type ArticleLang = NonNullable<Article['lang']>
 export const LANG_CODE: Record<ArticleLang, string> = { ko: 'KR', ja: 'JP', en: 'EN', 'zh-tw': 'TW' }
 export const LANG_HTML: Record<ArticleLang, string> = { ko: 'ko', ja: 'ja', en: 'en', 'zh-tw': 'zh-Hant' }
+/** 검색엔진 언어판 표시(hreflang)용 코드. 번체 중국어 판은 대만 독자를 겨냥해 zh-TW로 알려요. */
+export const HREFLANG: Record<ArticleLang, string> = { ko: 'ko', ja: 'ja', en: 'en', 'zh-tw': 'zh-TW' }
 export type LangVersion = { lang: ArticleLang; slug: string; title: string; current: boolean }
 
 /** 번역 글이면 원문 글(공개된 것만), 아니면 null */
@@ -1774,3 +1776,4 @@ export async function genreGraph(): Promise<GenreGraph> {
     pairRows.rows.map((r) => ({ a: Number(r.x), b: Number(r.y), c: Number(r.c) })),
   )
 }
+

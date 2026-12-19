@@ -3,6 +3,9 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { siteUrl } from '@/lib/spotify'
 import { liveWhere } from '@/lib/live'
+import { SERIES } from '@/lib/series'
+
+const HREFLANG: Record<string, string> = { ko: 'ko', ja: 'ja', en: 'en', 'zh-tw': 'zh-TW' }
 
 export const revalidate = 3600
 
@@ -56,7 +59,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (!d.slug) continue
     const g = groups.get(groupOf(d)) || {}
     const lang = d.lang || 'ko'
-    if (!g[lang]) g[lang] = `${base}/articles/${enc(d.slug)}`
+    const code = HREFLANG[lang] || lang
+    if (!g[code]) g[code] = `${base}/articles/${enc(d.slug)}`
     groups.set(groupOf(d), g)
   }
   const alternatesFor = (d: (typeof articles.docs)[number]) => {
@@ -67,6 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${base}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/articles`, changeFrequency: 'daily', priority: 0.9 },
+    ...SERIES.map((x) => ({ url: `${base}/series/${x.slug}`, changeFrequency: 'weekly' as const, priority: 0.8 })),
     { url: `${base}/essential`, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${base}/picks`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${base}/picks/albums`, changeFrequency: 'daily', priority: 0.7 },
