@@ -17,28 +17,24 @@ export function ArtistNews({
   return (
     <section className="wrap section artist-news">
       <SectionHeader
-        title="News"
-        right={<span className="muted small">아티스트가 직접 써요</span>}
+        title="소식"
+        right={<span className="artist-news__by">아티스트가 직접 써요</span>}
       />
       <ul className="news-cards">
         {posts.map((p) => {
           const img = p.images[0]
           return (
             <li key={p.id}>
-              <Link href={`${base}/news/${p.id}`} className={`news-card${img ? '' : ' news-card--text'}`}>
+              <Link
+                href={`${base}/news/${p.id}`}
+                className={`news-card${img ? '' : ' news-card--text'}`}
+              >
                 {img ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={img.url}
-                    alt={img.alt}
-                    loading="lazy"
-                    width={img.w || undefined}
-                    height={img.h || undefined}
-                    className="news-card__img"
-                  />
+                  <img src={img.url} alt={img.alt} loading="lazy" className="news-card__thumb" />
                 ) : null}
                 <span className="news-card__text">
-                  <span className="small muted">
+                  <span className="news-card__date">
                     {fmtDay(p.createdAt)}
                     {p.images.length > 1 ? ` · 사진 ${p.images.length}` : ''}
                   </span>
@@ -51,9 +47,7 @@ export function ArtistNews({
       </ul>
       {!all && total > posts.length ? (
         <p className="news-more">
-          <Link href={`${base}/news`} className="text-btn">
-            소식 더보기 ({total})
-          </Link>
+          <Link href={`${base}/news`}>소식 더보기 ({total})</Link>
         </p>
       ) : null}
     </section>

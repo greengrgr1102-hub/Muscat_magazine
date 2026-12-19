@@ -144,13 +144,15 @@ export default async function ArtistPage({
           <ListenLinks links={artist.links} label="Listen" />
           {studioOpen ? (
             <p className="artist-letter">
-              <Button href={`${artistHref}/letter`} variant="outline" icon={null}>
+              <Button href={`${artistHref}/letter`} icon={null}>
                 ✉ 팬레터 보내기
               </Button>
             </p>
           ) : (
             <p className="artist-claim small">
-              <Link href="/studio/login">이 페이지의 아티스트인가요? 직접 소식을 올리고 팬레터를 받아 보세요 →</Link>
+              <Link href="/studio/login">
+                이 페이지의 아티스트인가요? 직접 소식을 올리고 팬레터를 받아 보세요 →
+              </Link>
             </p>
           )}
         </div>
@@ -263,9 +265,9 @@ function Discography({ picks, artist }: { picks: Pick[]; artist: Artist }) {
   const isDebut = (a: { key?: string | null; title: string; date?: string | null }) =>
     Boolean(
       (artist.debutCover && a.key && a.key === artist.debutCover) ||
-        (artist.debutTitle &&
-          dk(a.title) === dk(artist.debutTitle) &&
-          (a.date || '').slice(0, 4) === (artist.debutDate || '').slice(0, 4)),
+      (artist.debutTitle &&
+        dk(a.title) === dk(artist.debutTitle) &&
+        (a.date || '').slice(0, 4) === (artist.debutDate || '').slice(0, 4)),
     )
   type Album = {
     title: string

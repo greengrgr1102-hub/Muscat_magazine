@@ -22,8 +22,8 @@ export default async function StudioLoginPage() {
           <span className="display-lg">Artist Studio</span>
         </h1>
         <p className="muted page-title__desc">
-          아티스트를 위한 곳이에요. 머스캣의 내 아티스트 페이지에 직접 소식을 올리고, 팬이 보낸 팬레터를 받고
-          답장할 수 있어요. 아직 페이지가 없는 신인도 신청할 수 있어요.
+          아티스트를 위한 곳이에요. 머스캣의 내 아티스트 페이지에 직접 소식을 올리고, 팬이 보낸
+          팬레터를 받고 답장할 수 있어요. 아직 페이지가 없는 신인도 신청할 수 있어요.
         </p>
       </section>
       <section className="wrap my-login">

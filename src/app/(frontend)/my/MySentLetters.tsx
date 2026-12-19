@@ -14,9 +14,11 @@ type Sent = {
   newReply: boolean
 }
 const day = (iso: string) =>
-  new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', timeZone: 'Asia/Seoul' }).format(
-    new Date(iso),
-  )
+  new Intl.DateTimeFormat('ko-KR', {
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Seoul',
+  }).format(new Date(iso))
 
 // My Room 「보낸 팬레터」 — 아티스트 답장이 달리면 여기서 봐요 (본 뒤 초록 점이 꺼져요)
 export function MySentLetters() {
@@ -46,32 +48,35 @@ export function MySentLetters() {
     <section className="wrap my-sec" id="letters">
       <p className="label">
         보낸 팬레터
-        {docs.some((d) => d.newReply) ? <span className="my-letters__dot" aria-label="새 답장" /> : null}
+        {docs.some((d) => d.newReply) ? (
+          <span className="my-letters__dot" aria-label="새 답장" />
+        ) : null}
       </p>
       <ul className="my-letters">
         {docs.map((d) => (
           <li key={d.id}>
             <p className="my-letters__top">
-              <Link href={`/artists/${encodeURIComponent(d.artist.slug)}`} className="plist__track">
+              <Link href={`/artists/${encodeURIComponent(d.artist.slug)}`}>
                 {d.artist.name}에게
               </Link>
-              <span className="small muted">{day(d.createdAt)}</span>
+              <span>{day(d.createdAt)}</span>
             </p>
             <p className="my-letters__body">{d.body}</p>
             {d.reply ? (
               <div className="my-letters__reply">
-                <p className="small">
+                <p className="my-letters__rt">
                   ↳ {d.artist.name}의 답장
                   {d.newReply ? <span className="my-letters__new">새 답장</span> : null}
                 </p>
                 <p className="my-letters__body">{d.reply}</p>
               </div>
             ) : (
-              <p className="small muted">{d.read ? '읽음 · 답장 없음' : '아직 안 읽음'}</p>
+              <p className="my-letters__state">{d.read ? '읽음 · 답장 없음' : '아직 안 읽음'}</p>
             )}
           </li>
         ))}
       </ul>
+      <p className="my-letters__hint">답장이 오면 머리말 사람 아이콘에 초록 점이 떠요.</p>
     </section>
   )
 }

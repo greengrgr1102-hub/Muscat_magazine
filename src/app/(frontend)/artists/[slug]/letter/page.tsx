@@ -27,7 +27,6 @@ export default async function LetterPage({ params }: { params: Params }) {
       <ArrowLink href={base} back>
         {artist.name}
       </ArrowLink>
-      <p className="label letter-page__label">Fan Letter</p>
       <h1 className="h-lg">팬레터 보내기</h1>
       <p className="muted">
         {artist.name}님과 나만 볼 수 있어요. 답장이 오면 My Room에서 알려 드려요.

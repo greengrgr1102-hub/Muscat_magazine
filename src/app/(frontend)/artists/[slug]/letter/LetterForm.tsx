@@ -72,7 +72,8 @@ export function LetterForm({
       <div className="letter-done">
         <p className="h-md">편지를 보냈어요.</p>
         <p className="muted">
-          {artistName}님이 답장하면 My Room 「보낸 팬레터」에 답장이 달리고 사람 아이콘에 초록 점이 떠요.
+          {artistName}님이 답장하면 My Room 「보낸 팬레터」에 답장이 달리고 사람 아이콘에 초록 점이
+          떠요.
         </p>
         <p className="letter-done__links">
           <Link href={back} className="text-btn">
@@ -88,7 +89,7 @@ export function LetterForm({
   return (
     <div className="letter-form">
       <textarea
-        className="studio-input"
+        className="studio-input letter-form__input"
         rows={10}
         maxLength={MAX}
         value={body}
@@ -96,28 +97,46 @@ export function LetterForm({
         placeholder={`${artistName}님에게 하고 싶은 말을 적어 주세요.`}
         aria-label="팬레터 내용"
       />
-      <div className="studio-compose__foot">
-        <span className="small muted">
-          글만 보낼 수 있어요 · {body.length.toLocaleString()} / {MAX.toLocaleString()}
+      <div className="letter-form__meta">
+        <span>글만 보낼 수 있어요</span>
+        <span>
+          {body.length.toLocaleString()} / {MAX.toLocaleString()}
         </span>
-        {signedIn ? (
-          <button type="button" className="btn btn--filled" disabled={!body.trim() || busy} onClick={send}>
-            <span>{busy ? '보내는 중…' : '보내기'}</span>
-          </button>
-        ) : (
-          <a className="btn btn--filled" href={`/auth/google?next=${encodeURIComponent(next)}`}>
-            <span>구글로 로그인하고 보내기</span>
-          </a>
-        )}
       </div>
+      {signedIn ? (
+        <button
+          type="button"
+          className="studio-btn studio-btn--dark letter-form__send"
+          disabled={!body.trim() || busy}
+          onClick={send}
+        >
+          {busy ? '보내는 중…' : '보내기'}
+        </button>
+      ) : (
+        <a
+          className="studio-btn studio-btn--dark letter-form__send"
+          href={`/auth/google?next=${encodeURIComponent(next)}`}
+        >
+          구글로 로그인하고 보내기
+        </a>
+      )}
       {msg ? (
         <p className="form-error" role="alert">
           {msg}
         </p>
       ) : null}
-      <p className="small muted">
-        한 아티스트에게 하루 3통까지 · 욕설 · 광고는 신고되면 지워지고, 아티스트가 차단할 수 있어요.
-      </p>
+      <div className="studio-note">
+        · 한 아티스트에게 하루 3통까지
+        <br />· 욕설 · 광고는 신고되면 지워지고, 아티스트가 차단할 수 있어요
+      </div>
+      {signedIn ? null : (
+        <div className="letter-form__login">
+          <strong>로그인하지 않았다면</strong>
+          <span>
+            「보내기」 대신 「구글로 로그인하고 보내기」가 보여요. 쓰던 글은 로그인 뒤에도 남아요.
+          </span>
+        </div>
+      )}
     </div>
   )
 }

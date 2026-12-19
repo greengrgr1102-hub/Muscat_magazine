@@ -14,6 +14,7 @@ export const StudioRequests: CollectionConfig = {
   admin: {
     group: '아티스트 스튜디오',
     useAsTitle: 'snsUrl',
+    components: { beforeListTable: ['/components/admin/StudioApprovals#StudioApprovals'] },
     defaultColumns: [
       'artist',
       'newArtistName',
@@ -24,7 +25,7 @@ export const StudioRequests: CollectionConfig = {
       'createdAt',
     ],
     description:
-      '신청한 분은 공식 SNS 계정으로 머스캣 인스타그램에 「인증 코드」를 DM으로 보내요. 그 DM이 적힌 공식 계정에서 왔고 코드가 맞으면 「인증 확인함」에 체크하고 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.',
+      '신청한 분은 공식 SNS 계정으로 머스캣 인스타그램에 「인증 코드」를 DM으로 보내요. 그 DM이 적힌 공식 계정에서 왔고 코드가 맞으면 아래 표의 「승인」을 누르세요.',
   },
   defaultSort: '-createdAt',
   access: adminOnly,

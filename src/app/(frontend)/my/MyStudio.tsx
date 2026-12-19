@@ -22,7 +22,8 @@ export function MyStudio() {
       {st.studio ? (
         <div className="studio-invite my-studio">
           <p>
-            <strong>{st.studio.name}</strong> 스튜디오가 열려 있어요. 소식을 올리고 팬레터에 답장할 수 있어요.
+            <strong>{st.studio.name}</strong> 스튜디오가 열려 있어요. 소식을 올리고 팬레터에 답장할
+            수 있어요.
           </p>
           <Link href="/studio" className="btn btn--filled">
             <span>Studio 열기</span>
@@ -31,7 +32,8 @@ export function MyStudio() {
       ) : req?.status === 'pending' ? (
         <div className="studio-invite my-studio">
           <p>
-            <strong>{req.artist}</strong> 스튜디오 인증을 기다리고 있어요 · 코드 <code>{req.code}</code>
+            <strong>{req.artist}</strong> 스튜디오 인증을 기다리고 있어요 · 코드{' '}
+            <code>{req.code}</code>
           </p>
           <Link href="/studio/apply" className="btn btn--outline">
             <span>인증 방법 보기</span>
