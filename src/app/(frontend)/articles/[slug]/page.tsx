@@ -437,4 +437,4 @@ function Gallery({ items, lang }: { items: Article['gallery']; lang?: Article['l
   )
 }
 
-export const revalidate = 3600
+export const revalidate = 60

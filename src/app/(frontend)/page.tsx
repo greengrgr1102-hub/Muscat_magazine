@@ -53,4 +53,4 @@ export default async function HomePage() {
   )
 }
 
-export const revalidate = 3600
+export const revalidate = 300

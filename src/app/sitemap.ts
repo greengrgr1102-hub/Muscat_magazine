@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { siteUrl } from '@/lib/spotify'
+import { liveWhere } from '@/lib/live'
 
 export const revalidate = 3600
 
@@ -12,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [articles, artists, genres, picks, playlists] = await Promise.all([
     payload.find({
       collection: 'articles',
-      where: { _status: { equals: 'published' } },
+      where: liveWhere(),
       limit: 2000,
       depth: 0,
       select: { slug: true, updatedAt: true, lang: true, translationOf: true },
@@ -38,6 +39,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ])
   const enc = (s?: string | null) => encodeURIComponent(s || '')
+  // 번역 글은 원문이 공개된 뒤에만 (예약 중인 원문의 번역은 빼요)
+  const liveIds = new Set(articles.docs.map((d) => String(d.id)))
+  articles.docs = articles.docs.filter((d) => {
+    const t = d.translationOf as unknown
+    if (!t) return true
+    return liveIds.has(String(typeof t === 'object' ? (t as { id: unknown }).id : t))
+  })
   // 원문과 번역을 한 묶음으로: 묶음마다 언어별 주소를 모아 검색엔진에 함께 알려요
   const groupOf = (d: (typeof articles.docs)[number]) => {
     const t = d.translationOf as unknown

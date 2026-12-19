@@ -1214,9 +1214,13 @@ a.lang-switch__item:hover {
   min-width: 0;
 }
 /* 인터뷰: 본문을 제목 폭 안에서 양옆만 살짝 안쪽으로 */
+/* 인터뷰 본문 칸도 머리와 같이 가운데에 (글자는 왼쪽 정렬 그대로) */
 .article-content--wide {
   grid-column: 1 / -1;
   max-width: 1116px;
+  width: 100%;
+  margin-left: auto;
+  margin-right: auto;
 }
 @media (min-width: 769px) {
   .article-content--wide {
@@ -1231,15 +1235,36 @@ a.lang-switch__item:hover {
   }
   .article-head--inset .article-head__meta,
   .article-head--inset .article-head__title,
-  .article-head--inset .meta-list--head,
-  .article-head--inset .article-head__lead {
-    margin-left: var(--inset);
-    margin-right: var(--inset);
-  }
-  .article-head--inset .article-head__meta,
-  .article-head--inset .article-head__title,
   .article-head--inset .meta-list--head {
     max-width: calc(1116px - 2 * var(--inset));
+  }
+}
+/* 기사 머리(분류·날짜, 제목, 기사 정보, 요약)는 페이지 가운데에, 글자도 가운데로 */
+.article-head__meta {
+  justify-content: center;
+}
+.article-head__meta .lang-switch {
+  margin-left: 0;
+}
+.article-head__title,
+.article-head__lead {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}
+.meta-list--head {
+  margin-left: auto;
+  margin-right: auto;
+}
+@media (min-width: 769px) {
+  .article-head__meta {
+    max-width: 1116px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .meta-list--head > div {
+    align-items: center;
+    text-align: center;
   }
 }
 @media (max-width: 768px) {

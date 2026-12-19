@@ -1,6 +1,7 @@
 import type { CollectionConfig, Condition } from 'payload'
 import { listenLinksField, slugField } from './fields'
 import { totalFor } from '../lib/stats'
+import { liveWhere } from '../lib/live'
 
 export const ARTICLE_TYPES = [
   { label: 'Album Review (앨범 리뷰)', value: 'review' },
@@ -28,7 +29,7 @@ export const Articles: CollectionConfig = {
   admin: {
     group: '콘텐츠',
     useAsTitle: 'title',
-    defaultColumns: ['title', 'type', 'publishedAt', 'views', '_status'],
+    defaultColumns: ['title', 'type', 'publishedAt', 'views', 'publishState'],
     listSearchableFields: ['title', 'excerpt'],
   },
   defaultSort: '-publishedAt',
@@ -37,8 +38,8 @@ export const Articles: CollectionConfig = {
     maxPerDoc: 30,
   },
   access: {
-    // 공개된 글만 누구나 볼 수 있고, 임시저장 글은 로그인한 사람만 봅니다.
-    read: ({ req }) => (req.user ? true : { _status: { equals: 'published' } }),
+    // 공개되고 발행 시각이 지난 글만 누구나 볼 수 있고, 임시저장·예약 글은 로그인한 사람만 봅니다.
+    read: ({ req }) => (req.user ? true : liveWhere()),
   },
   fields: [
     { name: 'title', label: '제목', type: 'text', required: true },
@@ -107,7 +108,41 @@ export const Articles: CollectionConfig = {
       type: 'date',
       required: true,
       defaultValue: () => new Date().toISOString(),
-      admin: { position: 'sidebar', date: { pickerAppearance: 'dayOnly', displayFormat: 'yyyy.MM.dd' } },
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'yyyy.MM.dd HH:mm', timeIntervals: 10 },
+        description:
+          '이 시각에 사이트에 공개돼요. 앞으로의 시각(예: 18:00)으로 정하고 「공개」를 누르면 예약 공개예요. 번역 글은 원문이 공개될 때 같이 열려요',
+      },
+    },
+    {
+      // 저장되지 않는 칸 — 목록에서 공개/예약/임시저장을 한눈에 보여 줘요
+      name: 'publishState',
+      label: '공개 상태',
+      type: 'text',
+      virtual: true,
+      admin: { position: 'sidebar', readOnly: true },
+      hooks: {
+        afterRead: [
+          ({ originalDoc }) => {
+            if (!originalDoc) return undefined
+            if (originalDoc._status !== 'published') return '임시저장'
+            const at = originalDoc.publishedAt ? new Date(originalDoc.publishedAt) : null
+            if (at && at.getTime() > Date.now()) {
+              const s = new Intl.DateTimeFormat('ko-KR', {
+                timeZone: 'Asia/Seoul',
+                month: 'numeric',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false,
+              }).format(at)
+              return `예약 · ${s}`
+            }
+            return '공개됨'
+          },
+        ],
+      },
     },
     {
       name: 'featured',
