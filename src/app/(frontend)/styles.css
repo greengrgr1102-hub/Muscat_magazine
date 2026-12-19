@@ -6888,7 +6888,8 @@ body.is-sorting * {
 
 /* ---------- 많이 본 글 ---------- */
 .most-read {
-  padding: 20px 0 4px;
+  padding: 20px 0 12px;
+  margin-bottom: 8px;
   border-bottom: 1px solid var(--line);
 }
 .most-read__h {
