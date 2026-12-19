@@ -166,7 +166,7 @@ export interface Article {
    * 사이트에서 이 글이 열린 횟수 (전체 기간)
    */
   views?: number | null;
-  type: 'review' | 'interview' | 'playlist' | 'release';
+  type: 'review' | 'interview' | 'playlist' | 'release' | 'preview';
   /**
    * 한국어가 아닌 글은 아래 「원문」에 한국어 글을 고르면, 그 글 위에 KR/JP 버튼으로 붙어요
    */

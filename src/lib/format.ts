@@ -5,9 +5,10 @@ export const TYPE_LABEL: Record<Article['type'], string> = {
   interview: 'Interview',
   playlist: 'Curation',
   release: 'Release',
+  preview: 'Preview',
 }
 
-export const TYPE_ORDER: Article['type'][] = ['review', 'playlist', 'interview', 'release']
+export const TYPE_ORDER: Article['type'][] = ['review', 'playlist', 'interview', 'preview', 'release']
 
 export const LISTEN_LABEL: Record<string, string> = {
   melon: 'Melon',

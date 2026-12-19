@@ -8,6 +8,7 @@ export const ARTICLE_TYPES = [
   { label: 'Interview (인터뷰)', value: 'interview' },
   { label: 'Curation (플레이리스트)', value: 'playlist' },
   { label: 'Release (발매 소식)', value: 'release' },
+  { label: 'Preview (아티스트 프리뷰)', value: 'preview' },
 ] as const
 
 /** 글 언어. 버튼에는 code가 보여요 (KR / JP / EN) */

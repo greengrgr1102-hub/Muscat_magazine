@@ -513,6 +513,7 @@ export async function trackNamesEn(trackId: string): Promise<{ track: string; ar
 // ---------- 데뷔작 (자동) ----------
 type SpAlbumLite = {
   name?: string
+  artists?: { id?: string }[]
   release_date?: string
   album_type?: string
   images?: { url: string }[]
@@ -530,7 +531,7 @@ const coverKey = (u?: string) => {
  * 아티스트 ID는 그 아티스트에 연결된 곡의 첫 번째 아티스트에서 가져와요.
  * 한 번 확인한 아티스트는 「확인한 날」이 있어서 다시 묻지 않아요(비우면 다시 찾음).
  */
-export async function fillDebut(payload: Payload, budgetMs = 45_000) {
+export async function fillDebut(payload: Payload, budgetMs = 45_000, maxArtists = 15) {
   const started = Date.now()
   const deadline = started + budgetMs
   const cfg = await payload.findGlobal({ slug: 'spotify-sync', overrideAccess: true })
@@ -540,7 +541,7 @@ export async function fillDebut(payload: Payload, budgetMs = 45_000) {
   const todo = await payload.find({
     collection: 'artists',
     where: { debutCheckedAt: { exists: false } },
-    limit: 200,
+    limit: maxArtists,
     depth: 0,
     overrideAccess: true,
     select: { name: true, spotifyArtistId: true },
@@ -587,9 +588,13 @@ export async function fillDebut(payload: Payload, budgetMs = 45_000) {
           )
           if (!r.body) break
           for (const al of r.body.items || []) {
+            // 다른 아티스트 곡에 피처링으로만 참여한 싱글은 빼요 (첫 번째 아티스트가 이 아티스트여야 함)
+            if (al.artists?.[0]?.id && al.artists[0].id !== aid) continue
             if (!best || fullDate(al.release_date) < fullDate(best.release_date)) best = al
           }
           url = r.body.next || null
+          // Spotify가 쉬라고 하지 않게 천천히 물어봐요
+          await sleep(400)
         }
       }
       await payload.update({
@@ -604,6 +609,7 @@ export async function fillDebut(payload: Payload, budgetMs = 45_000) {
           debutCheckedAt: new Date().toISOString(),
         },
       })
+      await sleep(400)
       done++
       if (best) found++
       else missed.push(a.name || String(a.id))

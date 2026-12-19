@@ -11,6 +11,10 @@
     {
       "path": "/youtube/fill",
       "schedule": "10 8 * * *"
+    },
+    {
+      "path": "/spotify/sync?only=debut",
+      "schedule": "40 20 * * *"
     }
   ]
 }
