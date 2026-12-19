@@ -148,7 +148,11 @@ export default async function ArtistPage({
                 ✉ 팬레터 보내기
               </Button>
             </p>
-          ) : null}
+          ) : (
+            <p className="artist-claim small">
+              <Link href="/studio/login">이 페이지의 아티스트인가요? 직접 소식을 올리고 팬레터를 받아 보세요 →</Link>
+            </p>
+          )}
         </div>
       </section>
 

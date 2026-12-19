@@ -12,10 +12,10 @@ export const StudioRequests: CollectionConfig = {
   labels: { singular: '스튜디오 신청', plural: '스튜디오 신청' },
   admin: {
     group: '아티스트 스튜디오',
-    useAsTitle: 'contactEmail',
-    defaultColumns: ['artist', 'member', 'contactEmail', 'verified', 'status', 'createdAt'],
+    useAsTitle: 'snsUrl',
+    defaultColumns: ['artist', 'snsUrl', 'verifyCode', 'verified', 'status', 'createdAt'],
     description:
-      '적힌 공식·소속사 메일로 확인 메일을 보내고, 회신이 오면 「회신 받음」에 체크한 뒤 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.',
+      '신청한 분은 공식 SNS 계정으로 머스캣 인스타그램에 「인증 코드」를 DM으로 보내요. 그 DM이 적힌 공식 계정에서 왔고 코드가 맞으면 「인증 확인함」에 체크하고 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.',
   },
   defaultSort: '-createdAt',
   access: adminOnly,
@@ -35,7 +35,7 @@ export const StudioRequests: CollectionConfig = {
     },
     {
       name: 'verified',
-      label: '확인 메일 회신 받음',
+      label: '인증 확인함 (공식 SNS에서 코드 DM 받음)',
       type: 'checkbox',
       defaultValue: false,
       admin: { position: 'sidebar' },
@@ -49,10 +49,22 @@ export const StudioRequests: CollectionConfig = {
     },
     { name: 'artist', label: '아티스트 페이지', type: 'relationship', relationTo: 'artists', required: true },
     {
-      name: 'contactEmail',
-      label: '본인 확인 메일 (공식·소속사)',
-      type: 'email',
+      name: 'snsUrl',
+      label: '공식 SNS 계정',
+      type: 'text',
       required: true,
+      admin: { description: '이 계정에서 인증 코드 DM이 와야 해요.' },
+    },
+    {
+      name: 'verifyCode',
+      label: '인증 코드',
+      type: 'text',
+      admin: { readOnly: true, description: '신청할 때 자동으로 만들어져요. DM으로 온 코드와 같은지 확인하세요.' },
+    },
+    {
+      name: 'contactEmail',
+      label: '연락 메일 (선택)',
+      type: 'email',
     },
     { name: 'note', label: '신청 메모', type: 'textarea' },
     {

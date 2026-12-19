@@ -820,7 +820,7 @@ export interface Member {
   createdAt: string;
 }
 /**
- * 적힌 공식·소속사 메일로 확인 메일을 보내고, 회신이 오면 「회신 받음」에 체크한 뒤 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.
+ * 신청한 분은 공식 SNS 계정으로 머스캣 인스타그램에 「인증 코드」를 DM으로 보내요. 그 DM이 적힌 공식 계정에서 왔고 코드가 맞으면 「인증 확인함」에 체크하고 상태를 「승인」으로 바꿔 저장하세요. 승인하면 그 회원이 아티스트 페이지 주인이 돼요.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "studio-requests".
@@ -831,7 +831,15 @@ export interface StudioRequest {
   verified?: boolean | null;
   member?: (number | null) | Member;
   artist: number | Artist;
-  contactEmail: string;
+  /**
+   * 이 계정에서 인증 코드 DM이 와야 해요.
+   */
+  snsUrl: string;
+  /**
+   * 신청할 때 자동으로 만들어져요. DM으로 온 코드와 같은지 확인하세요.
+   */
+  verifyCode?: string | null;
+  contactEmail?: string | null;
   note?: string | null;
   /**
    * 거절하면 신청한 분의 My Room에 이 이유가 보여요.
@@ -1301,6 +1309,8 @@ export interface StudioRequestsSelect<T extends boolean = true> {
   verified?: T;
   member?: T;
   artist?: T;
+  snsUrl?: T;
+  verifyCode?: T;
   contactEmail?: T;
   note?: T;
   rejectReason?: T;

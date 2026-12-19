@@ -17,8 +17,8 @@ export default async function StudioPage({
   searchParams: Promise<{ tab?: string }>
 }) {
   const { member, artist } = await currentStudio()
-  if (!member) redirect('/my')
-  if (!artist) redirect('/my#studio')
+  if (!member) redirect('/studio/login')
+  if (!artist) redirect('/studio/apply')
   const tab = (await searchParams).tab === 'letters' ? 'letters' : 'posts'
   const payload = await getClient()
   const [posts, letters] = await Promise.all([

@@ -39,6 +39,7 @@ import * as migration_20261218_010000_adsense from './20261218_010000_adsense'
 import * as migration_20261219_010000_artist_debut from './20261219_010000_artist_debut'
 import * as migration_20261219_020000_preview_type from './20261219_020000_preview_type'
 import * as migration_20261219_030000_studio from './20261219_030000_studio'
+import * as migration_20261219_040000_studio_sns from './20261219_040000_studio_sns'
 import * as migration_20261218_020000_adsense_connection from './20261218_020000_adsense_connection'
 import * as migration_20261218_030000_article_lang from './20261218_030000_article_lang'
 import * as migration_20261218_040000_media_ja from './20261218_040000_media_ja'
@@ -263,5 +264,10 @@ export const migrations = [
     up: migration_20261219_030000_studio.up,
     down: migration_20261219_030000_studio.down,
     name: '20261219_030000_studio',
+  },
+  {
+    up: migration_20261219_040000_studio_sns.up,
+    down: migration_20261219_040000_studio_sns.down,
+    name: '20261219_040000_studio_sns',
   },
 ]
