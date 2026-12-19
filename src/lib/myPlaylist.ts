@@ -158,6 +158,16 @@ export const myPlaylist = {
     ;[songs[i], songs[j]] = [songs[j], songs[i]]
     set({ songs })
   },
+  /** 끌어서 순서 바꾸기 — from 자리 곡을 to 자리로 */
+  reorder(from: number, to: number) {
+    load()
+    const n = state.songs.length
+    if (from === to || from < 0 || to < 0 || from >= n || to >= n) return
+    const songs = [...state.songs]
+    const [x] = songs.splice(from, 1)
+    songs.splice(to, 0, x)
+    set({ songs })
+  },
   rename(name: string) {
     load()
     set({ name: name.trim().slice(0, 40) || DEFAULT_NAME })
@@ -275,6 +285,21 @@ export const myPlaylist = {
       )
     }
     set({ player: { ...p, queue, index: index < p.index ? p.index - 1 : p.index } })
+  },
+  /** 재생 목록(다음 곡)에서 끌어서 순서 바꾸기 — 지금 듣는 곡은 그대로 이어서 들어요 */
+  moveQueue(from: number, to: number) {
+    const p = state.player
+    if (!p) return
+    const n = p.queue.length
+    if (from === to || from < 0 || to < 0 || from >= n || to >= n) return
+    const queue = [...p.queue]
+    const [x] = queue.splice(from, 1)
+    queue.splice(to, 0, x)
+    let index = p.index
+    if (from === p.index) index = to
+    else if (from < p.index && to >= p.index) index -= 1
+    else if (from > p.index && to <= p.index) index += 1
+    set({ player: { ...p, queue, index } })
   },
   /** 다른 플레이어가 소리를 내기 시작할 때 등: 재생바는 남기고 플레이어만 내려요 */
   stop(t?: number) {

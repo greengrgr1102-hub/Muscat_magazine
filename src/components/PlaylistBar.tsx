@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { myPlaylist, savedTime, useMyPlaylist } from '@/lib/myPlaylist'
+import { useDragSort } from '@/lib/useDragSort'
 import { reportBadVideo, setSource, useSource, youtubeFor } from '@/lib/listenSource'
 import { markPlayed, pushRecent } from '@/lib/played'
 import type { Toast } from '@/lib/toast'
@@ -55,6 +56,7 @@ export function PlaylistBar() {
   const [note, setNote] = useState<Toast | null>(null)
   const [queueOpen, setQueueOpen] = useState(false)
   const queueList = useRef<HTMLOListElement>(null)
+  const qsort = useDragSort(queueList, (from, to) => myPlaylist.moveQueue(from, to))
   // 목록을 열면 지금 듣는 곡이 보이게 스크롤해요
   useEffect(() => {
     if (!queueOpen) return
@@ -650,8 +652,20 @@ export function PlaylistBar() {
               {player!.queue.map((s, i) => (
                 <li
                   key={`${s.id}-${i}`}
-                  className={i === player!.index ? 'is-now' : i < player!.index ? 'is-past' : ''}
+                  className={`${i === player!.index ? 'is-now' : i < player!.index ? 'is-past' : ''}${qsort.drag?.from === i ? ' is-drag' : ''}`}
+                  style={qsort.rowStyle(i)}
                 >
+                  <button
+                    type="button"
+                    className="drag-grip mbar-queue__grip"
+                    aria-label={`${s.track} 순서 옮기기 (끌거나 ↑↓ 키)`}
+                    title="끌어서 순서 옮기기"
+                    {...qsort.handle(i)}
+                  >
+                    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M2 4h10M2 7h10M2 10h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                    </svg>
+                  </button>
                   <button
                     type="button"
                     className="mbar-queue__item"

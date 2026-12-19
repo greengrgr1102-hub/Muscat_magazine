@@ -121,6 +121,32 @@ export const Artists: CollectionConfig = {
         },
       ],
     },
+    {
+      type: 'collapsible',
+      label: '데뷔작 (자동)',
+      admin: {
+        initCollapsed: true,
+        description:
+          'Spotify 발매 목록에서 가장 이른 앨범·싱글을 자동으로 찾아 넣어요. 아티스트 페이지 디스코그래피에 DEBUT로 표시돼요. 틀렸으면 고쳐도 되고, 「확인한 날」을 비우면 다시 찾아요.',
+      },
+      fields: [
+        {
+          type: 'row',
+          fields: [
+            { name: 'debutTitle', label: '데뷔작 이름', type: 'text', admin: { width: '50%' } },
+            { name: 'debutDate', label: '발매일', type: 'text', admin: { width: '25%', description: '예: 2017-05-12' } },
+            { name: 'debutCover', label: '커버 키', type: 'text', admin: { width: '25%', description: 'Spotify 커버 주소 끝 24자' } },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            { name: 'spotifyArtistId', label: 'Spotify 아티스트 ID', type: 'text', admin: { width: '50%' } },
+            { name: 'debutCheckedAt', label: '확인한 날', type: 'date', admin: { width: '50%' } },
+          ],
+        },
+      ],
+    },
     listenLinksField('links', '듣기·SNS 링크'),
   ],
 }

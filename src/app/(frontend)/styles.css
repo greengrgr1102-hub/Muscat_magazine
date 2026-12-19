@@ -6756,3 +6756,54 @@ a.disco__link:hover .disco__cover {
   word-break: normal;
   line-break: strict;
 }
+
+/* 끌어서 순서 옮기기 (My Room 좋아요한 곡 · 재생바 다음 곡) */
+.drag-grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-subtle);
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.drag-grip:hover,
+.drag-grip:focus-visible {
+  color: var(--ink);
+  background: var(--tint);
+}
+body.is-sorting,
+body.is-sorting * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+.my-list li.is-drag,
+.mbar-queue li.is-drag {
+  background: var(--bg, #fff);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+}
+.mbar-queue__grip {
+  flex: none;
+  margin-left: 2px;
+}
+.disco__debut {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 5px;
+  border: 1px solid var(--accent-ink);
+  border-radius: 3px;
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  vertical-align: 1px;
+}

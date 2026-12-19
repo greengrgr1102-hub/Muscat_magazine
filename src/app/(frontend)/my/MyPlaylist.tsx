@@ -1,10 +1,11 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { copyText } from '@/lib/copy'
 import { ExportPlaylist } from '@/components/ExportPlaylist'
 import { myPlaylist, shareUrl, useMyPlaylist } from '@/lib/myPlaylist'
 import { toast } from '@/lib/toast'
+import { useDragSort } from '@/lib/useDragSort'
 
 const small = (u?: string | null) => (u ? u.replace('ab67616d0000b273', 'ab67616d00004851') : null)
 
@@ -28,6 +29,8 @@ export function MyPlaylist({ asSection = false }: { asSection?: boolean }) {
     }
   }
   const nowId = player && !player.idle ? player.queue[player.index]?.id : null
+  const listRef = useRef<HTMLOListElement>(null)
+  const { drag, handle, rowStyle } = useDragSort(listRef, (from, to) => myPlaylist.reorder(from, to))
 
   return (
     <>
@@ -116,9 +119,13 @@ export function MyPlaylist({ asSection = false }: { asSection?: boolean }) {
               </button>
             </div>
 
-            <ol className="my-list">
+            <ol className={`my-list${drag ? ' is-dragging' : ''}`} ref={listRef}>
               {songs.map((s, i) => (
-                <li key={s.id} className={nowId === s.id ? 'is-now' : ''}>
+                <li
+                  key={s.id}
+                  className={`${nowId === s.id ? 'is-now' : ''}${drag?.from === i ? ' is-drag' : ''}`}
+                  style={rowStyle(i)}
+                >
                   <span className="my-list__no">{i + 1}</span>
                   <button
                     className="my-list__cover"
@@ -139,18 +146,15 @@ export function MyPlaylist({ asSection = false }: { asSection?: boolean }) {
                   </span>
                   <span className="my-list__tools">
                     <button
-                      onClick={() => myPlaylist.move(s.id, -1)}
-                      disabled={i === 0}
-                      aria-label="위로"
+                      type="button"
+                      className="drag-grip"
+                      aria-label={`${s.track} 순서 옮기기 (끌거나 ↑↓ 키)`}
+                      title="끌어서 순서 옮기기"
+                      {...handle(i)}
                     >
-                      ↑
-                    </button>
-                    <button
-                      onClick={() => myPlaylist.move(s.id, 1)}
-                      disabled={i === songs.length - 1}
-                      aria-label="아래로"
-                    >
-                      ↓
+                      <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                        <path d="M2 4h10M2 7h10M2 10h10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+                      </svg>
                     </button>
                     <button
                       onClick={() => myPlaylist.remove(s.id)}

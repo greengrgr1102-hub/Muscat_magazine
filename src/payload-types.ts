@@ -525,6 +525,11 @@ export interface Artist {
    * 예: 2019 –
    */
   active?: string | null;
+  debutTitle?: string | null;
+  debutDate?: string | null;
+  debutCover?: string | null;
+  spotifyArtistId?: string | null;
+  debutCheckedAt?: string | null;
   links?:
     | {
         service: 'melon' | 'spotify' | 'youtube' | 'apple' | 'bandcamp' | 'soundcloud' | 'instagram' | 'other';
@@ -1116,6 +1121,11 @@ export interface ArtistsSelect<T extends boolean = true> {
   note?: T;
   basedIn?: T;
   active?: T;
+  debutTitle?: T;
+  debutDate?: T;
+  debutCover?: T;
+  spotifyArtistId?: T;
+  debutCheckedAt?: T;
   links?:
     | T
     | {

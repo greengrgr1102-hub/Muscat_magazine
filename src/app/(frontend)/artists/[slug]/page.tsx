@@ -197,7 +197,7 @@ export default async function ArtistPage({
         </section>
       ) : null}
 
-      <Discography picks={picks.docs.filter((p) => !isFeature(p, artist))} />
+      <Discography picks={picks.docs.filter((p) => !isFeature(p, artist))} artist={artist} />
 
       {picks.docs.length ? (
         <section className="wrap section">
@@ -239,7 +239,16 @@ function isFeature(p: Pick, artist: Artist) {
 }
 
 // 이 아티스트 픽의 앨범을 발매 연도별로 쌓아 보여 줘요 (오래된 연도가 위 — 데뷔부터 순서대로)
-function Discography({ picks }: { picks: Pick[] }) {
+function Discography({ picks, artist }: { picks: Pick[]; artist: Artist }) {
+  // 데뷔작(자동): 커버 키가 같거나, 이름이 같고 발매 연도가 같으면 DEBUT 표시
+  const dk = (s?: string | null) => (s || '').toLowerCase().replace(/[\s\p{P}]/gu, '')
+  const isDebut = (a: { key?: string | null; title: string; date?: string | null }) =>
+    Boolean(
+      (artist.debutCover && a.key && a.key === artist.debutCover) ||
+        (artist.debutTitle &&
+          dk(a.title) === dk(artist.debutTitle) &&
+          (a.date || '').slice(0, 4) === (artist.debutDate || '').slice(0, 4)),
+    )
   type Album = {
     title: string
     cover?: string | null
@@ -291,7 +300,10 @@ function Discography({ picks }: { picks: Pick[] }) {
                       ) : (
                         <span className="disco__cover disco__cover--empty" aria-hidden />
                       )}
-                      <span className="disco__title">{a.title}</span>
+                      <span className="disco__title">
+                        {a.title}
+                        {isDebut(a) ? <span className="disco__debut">DEBUT</span> : null}
+                      </span>
                       <span className="disco__meta">
                         {[a.type ? DISCO_TYPE[a.type] : null, `${a.n}곡 픽`]
                           .filter(Boolean)

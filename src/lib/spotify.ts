@@ -509,3 +509,118 @@ export async function trackNamesEn(trackId: string): Promise<{ track: string; ar
     return null
   }
 }
+
+// ---------- 데뷔작 (자동) ----------
+type SpAlbumLite = {
+  name?: string
+  release_date?: string
+  album_type?: string
+  images?: { url: string }[]
+}
+
+/** '2017' → '2017-01-01', '2017-05' → '2017-05-01' (비교용) */
+const fullDate = (d?: string) => (d ? (d.length === 4 ? `${d}-01-01` : d.length === 7 ? `${d}-01` : d) : '9999-12-31')
+const coverKey = (u?: string) => {
+  const m = u?.match(/\/image\/([a-z0-9]+)$/i)
+  return m && m[1].length >= 24 ? m[1].slice(-24) : null
+}
+
+/**
+ * 아티스트마다 Spotify 발매 목록(앨범·싱글)에서 가장 이른 것을 데뷔작으로 넣어요.
+ * 아티스트 ID는 그 아티스트에 연결된 곡의 첫 번째 아티스트에서 가져와요.
+ * 한 번 확인한 아티스트는 「확인한 날」이 있어서 다시 묻지 않아요(비우면 다시 찾음).
+ */
+export async function fillDebut(payload: Payload, budgetMs = 45_000) {
+  const started = Date.now()
+  const deadline = started + budgetMs
+  const cfg = await payload.findGlobal({ slug: 'spotify-sync', overrideAccess: true })
+  if (!spotifyConfigured() || !cfg.refreshToken) return { message: 'Spotify가 연결돼 있지 않아요.' }
+  const paused = pausedMessage(cfg)
+  if (paused) return { message: paused }
+  const todo = await payload.find({
+    collection: 'artists',
+    where: { debutCheckedAt: { exists: false } },
+    limit: 200,
+    depth: 0,
+    overrideAccess: true,
+    select: { name: true, spotifyArtistId: true },
+  })
+  let done = 0
+  let found = 0
+  const missed: string[] = []
+  try {
+    const tok = await refreshAccess(cfg.refreshToken)
+    for (const a of todo.docs) {
+      if (Date.now() > deadline - 6_000) break
+      let aid = a.spotifyArtistId || null
+      if (!aid) {
+        // 이 아티스트에 연결된 곡 하나(피처링 아닌 곡 우선)에서 Spotify 아티스트 ID를 알아내요
+        const picks = await payload.find({
+          collection: 'picks',
+          where: { artist: { equals: a.id } },
+          limit: 10,
+          depth: 0,
+          overrideAccess: true,
+          select: { spotifyUrl: true, artistName: true },
+        })
+        const pk = picks.docs.find((p) => norm((p.artistName || '').split(',')[0]) === norm(a.name || '')) || picks.docs[0]
+        const tid = parseSpotify(pk?.spotifyUrl || '')?.id
+        if (tid) {
+          const t = await getJSON<{ artists?: { id?: string; name?: string }[] }>(
+            `https://api.spotify.com/v1/tracks/${tid}`,
+            tok.access_token,
+            deadline,
+          )
+          const arts = t.body?.artists || []
+          aid = (arts.find((x) => norm(x.name || '') === norm(a.name || '')) || arts[0])?.id || null
+        }
+      }
+      let best: SpAlbumLite | null = null
+      if (aid) {
+        let url: string | null =
+          `https://api.spotify.com/v1/artists/${aid}/albums?include_groups=album,single&limit=10`
+        for (let page = 0; url && page < 30; page++) {
+          const r: { status: number; body?: { items?: SpAlbumLite[]; next?: string | null } } = await getJSON(
+            url,
+            tok.access_token,
+            deadline,
+          )
+          if (!r.body) break
+          for (const al of r.body.items || []) {
+            if (!best || fullDate(al.release_date) < fullDate(best.release_date)) best = al
+          }
+          url = r.body.next || null
+        }
+      }
+      await payload.update({
+        collection: 'artists',
+        id: a.id,
+        overrideAccess: true,
+        data: {
+          spotifyArtistId: aid,
+          debutTitle: best?.name || null,
+          debutDate: best?.release_date || null,
+          debutCover: coverKey(best?.images?.[0]?.url) || null,
+          debutCheckedAt: new Date().toISOString(),
+        },
+      })
+      done++
+      if (best) found++
+      else missed.push(a.name || String(a.id))
+    }
+  } catch (e) {
+    const p = await rememberPause(payload, e)
+    if (p) return { done, found, message: p }
+    return { done, found, message: e instanceof Error ? e.message : String(e) }
+  }
+  const left = todo.totalDocs - done
+  return {
+    done,
+    found,
+    left,
+    missed: missed.slice(0, 20),
+    message: left
+      ? `아티스트 ${done}팀 데뷔작을 확인했어요 (찾음 ${found}). 남은 ${left}팀은 한 번 더 부르면 이어서 해요.`
+      : `데뷔작 확인을 마쳤어요. (이번에 ${done}팀, 찾음 ${found})`,
+  }
+}
