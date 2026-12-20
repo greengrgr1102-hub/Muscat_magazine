@@ -8575,3 +8575,129 @@ body:has(.studio-app) .footer {
   color: var(--inverse-muted);
   white-space: nowrap;
 }
+
+/* 처음 온 사람 안내 카드 — 화면 가운데, 작은 카드 (뒤 화면은 그대로 보여요) */
+.onb {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 70;
+  width: min(380px, calc(100vw - 48px));
+  padding: 24px 24px 22px;
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  transform: translate(-50%, -50%);
+  animation: onb-in 0.35s ease-out;
+}
+@keyframes onb-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 12px));
+  }
+}
+.onb__x {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.onb__x:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.onb__brand {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.onb__brand em {
+  font-family: 'Instrument Serif', serif;
+  font-weight: 400;
+  font-size: 17px;
+}
+.onb__text {
+  margin: 0 28px 16px 0;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.onb__go {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.onb__go a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+.onb__go a:last-child {
+  border-bottom: 0;
+  padding-bottom: 2px;
+}
+.onb__go a svg {
+  flex: none;
+  color: var(--ink-muted);
+  transition: transform 0.2s;
+}
+.onb__go a:hover svg {
+  transform: translateX(3px);
+  color: var(--accent-ink);
+}
+.onb__go-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.onb__go-text strong {
+  font-size: 15px;
+  font-weight: 700;
+}
+.onb__go-text span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.onb__go a:first-child strong {
+  color: var(--accent-ink);
+}
+@media (max-width: 768px) {
+  .onb {
+    padding: 20px 18px 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onb {
+    animation: none;
+  }
+}
+.onb__week {
+  display: block;
+  margin: 14px 0 0 auto;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  color: var(--ink-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.onb__week:hover {
+  color: var(--ink);
+}

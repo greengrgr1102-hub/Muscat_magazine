@@ -6,6 +6,8 @@ import './styles.css'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { SiteAnalytics } from '@/components/SiteAnalytics'
+import { ClickTracker } from '@/components/ClickTracker'
+import { Onboarding } from '@/components/Onboarding'
 import { PageTracker } from '@/components/Track'
 import { PlaylistBar } from '@/components/PlaylistBar'
 import { RoomSync } from '@/components/RoomSync'
@@ -87,6 +89,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <Footer />
         <PlaylistBar />
         <SiteAnalytics />
+        <ClickTracker />
+        <Onboarding />
         <PageTracker />
         <RoomSync />
         {pub ? (

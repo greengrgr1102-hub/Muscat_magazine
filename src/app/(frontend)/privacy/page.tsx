@@ -278,9 +278,9 @@ export default async function PrivacyPage() {
                 <td>10분</td>
               </tr>
               <tr>
-                <td>mm_playlist, mm_played, mm_recent, mm_taste 등</td>
+                <td>mm_playlist, mm_played, mm_recent, mm_taste, mm_onb_until 등</td>
                 <td>브라우저 저장소</td>
-                <td>좋아요·들은 곡·최근 곡·취향 결과·플레이어 위치 같은 설정</td>
+                <td>좋아요·들은 곡·최근 곡·취향 결과·플레이어 위치·첫 화면 안내를 일주일 동안 숨길지 같은 설정</td>
                 <td>직접 지울 때까지</td>
               </tr>
             </tbody>
@@ -296,7 +296,8 @@ export default async function PrivacyPage() {
         <h2>8. 방문 통계와 바깥 서비스</h2>
         <ul>
           <li>
-            방문 통계: 페이지를 본 횟수와 곡 재생 횟수를 숫자로만 세요. 이때 쿠키나 IP 주소를
+            방문 통계: 페이지를 본 횟수, 곡 재생 횟수, 어떤 메뉴·글·바깥 링크(Spotify 등)를 눌렀는지를
+            숫자로만 세요. 누른 기록에는 메뉴 이름이나 글 주소만 담고 이메일 같은 개인정보는 넣지 않아요. 이때 쿠키나 IP 주소를
             저장하지 않아요. Vercel 방문 분석도 쿠키 없이 동작하고, 방문자를 구분하는 값은 하루가
             지나면 버려요.
           </li>

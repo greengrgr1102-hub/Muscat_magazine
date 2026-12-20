@@ -210,7 +210,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
       ) : null}
 
       {related.docs.length ? (
-        <section className="wrap section">
+        <section className="wrap section" data-ev-zone="related">
           <SectionHeader title={related.sameArtist ? 'More from this artist' : 'More articles'} />
           <CardGrid articles={related.docs} />
         </section>
