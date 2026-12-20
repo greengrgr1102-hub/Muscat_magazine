@@ -31,6 +31,9 @@ import {
 import type { Artist, Pick } from '@/payload-types'
 import { ArtistNews } from '@/components/ArtistNews'
 import { hasStudio, postsFor } from '@/lib/studio'
+import { ArtistMusic } from '@/components/ArtistMusic'
+import { FollowButton } from '@/components/FollowButton'
+import { followerCount, publishedReleases } from '@/lib/releases'
 
 type Params = Promise<{ slug: string }>
 type SP = Promise<{ type?: string }>
@@ -61,7 +64,7 @@ export default async function ArtistPage({
 
   const genres = asGenres(artist.genres)
   const filter = TYPE_ORDER.includes(sp.type as never) ? sp.type : undefined
-  const [interviews, all, picks, news, studioOpen] = await Promise.all([
+  const [interviews, all, picks, news, studioOpen, releases, fans] = await Promise.all([
     findArticles({
       where: { and: [{ artists: { in: [artist.id] } }, { type: { equals: 'interview' } }] },
       limit: 10,
@@ -70,6 +73,8 @@ export default async function ArtistPage({
     findPicks({ where: { artist: { equals: artist.id } }, limit: 500 }),
     postsFor(artist.id, 3),
     hasStudio(artist.id),
+    publishedReleases(artist),
+    followerCount(artist.id),
   ])
   const artistHref = `/artists/${encodeURIComponent(artist.slug || slug)}`
   const nonInterview = all.docs.filter((a) => a.type !== 'interview')
@@ -93,6 +98,7 @@ export default async function ArtistPage({
           <div>
             <p className="label">Artist</p>
             <h1 className="display-lg">{artist.name}</h1>
+            <FollowButton artistId={artist.id} initialCount={fans} />
           </div>
           {genres.length ? (
             <div className="chips">
@@ -157,6 +163,8 @@ export default async function ArtistPage({
           )}
         </div>
       </section>
+
+      <ArtistMusic releases={releases} />
 
       {news.total ? <ArtistNews posts={news.docs} total={news.total} base={artistHref} /> : null}
 

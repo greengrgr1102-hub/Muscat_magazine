@@ -6,6 +6,7 @@ import { myPlaylist, useMyPlaylist } from '@/lib/myPlaylist'
 import { usePlayed, useRecent } from '@/lib/played'
 import { loadTaste, type Taste } from '@/lib/taste'
 import { MyPlaylist } from './MyPlaylist'
+import { MyCollection, MyFollowing } from './MyMusic'
 import { MySentLetters } from './MySentLetters'
 import { MyStudio } from './MyStudio'
 import { Withdraw } from './Withdraw'
@@ -150,6 +151,8 @@ export function MyHub({
         </section>
       ) : null}
 
+      <MyFollowing />
+      <MyCollection />
       <MySentLetters />
 
       <section className="wrap my-sec">

@@ -117,6 +117,11 @@ export async function DELETE(req: NextRequest) {
   await w.payload
     .delete({ collection: 'studio-requests', where: { member: { equals: w.m.id } }, overrideAccess: true })
     .catch(() => null)
+  // 팔로우 · 내 컬렉션도 같이 지워요
+  for (const collection of ['follows', 'collection-items'] as const)
+    await w.payload
+      .delete({ collection, where: { member: { equals: w.m.id } }, overrideAccess: true })
+      .catch(() => null)
   await w.payload.delete({ collection: 'members', id: w.m.id, overrideAccess: true })
   const res = NextResponse.json({ ok: true })
   clearSessionCookies(res)

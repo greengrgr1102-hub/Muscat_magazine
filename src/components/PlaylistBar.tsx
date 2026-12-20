@@ -180,6 +180,8 @@ export function PlaylistBar() {
   const [playing, setPlaying] = useState(false)
   const [pos, setPos] = useState({ t: 0, d: 0 })
   const yt = useRef<YTPlayer | null>(null)
+  // 아티스트 스튜디오 곡은 사이트 음원(<audio>)으로 틀어요
+  const au = useRef<HTMLAudioElement | null>(null)
   useEffect(() => setMounted(true), [])
 
   const now = player ? player.queue[player.index] : null
@@ -205,7 +207,7 @@ export function PlaylistBar() {
   const [vid, setVid] = useState<string | null | undefined>(undefined)
   const [blocked, setBlocked] = useState(false)
   useEffect(() => {
-    if (!now || source !== 'youtube') return
+    if (!now || source !== 'youtube' || now.audio) return
     let alive = true
     setBlocked(false)
     if (now.youtubeId) {
@@ -218,9 +220,11 @@ export function PlaylistBar() {
       alive = false
     }
   }, [now, source])
-  const kind: 'yt' | 'sp' | 'wait' | null = !now
+  const kind: 'yt' | 'sp' | 'wait' | 'au' | null = !now
     ? null
-    : source === 'youtube' && vid && !blocked
+    : now.audio
+      ? 'au'
+      : source === 'youtube' && vid && !blocked
       ? 'yt'
       : source === 'youtube' && vid === undefined
         ? 'wait'
@@ -230,9 +234,19 @@ export function PlaylistBar() {
   const songKey = now && live ? `${now.id}:${player!.index}` : null
   useEffect(() => {
     if (!songKey || !now) return
-    sendTrack({ kind: 'play', id: now.id })
-    markPlayed(now.id)
-    pushRecent(now)
+    if (now.audio) {
+      // 스튜디오 곡 — 발매의 들은 횟수 +1
+      fetch('/studio/api/play', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ song: now.id }),
+        keepalive: true,
+      }).catch(() => null)
+    } else {
+      sendTrack({ kind: 'play', id: now.id })
+      markPlayed(now.id)
+      pushRecent(now)
+    }
     window.dispatchEvent(new Event('mm-bar-play'))
     setPos({ t: 0, d: 0 })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -255,6 +269,35 @@ export function PlaylistBar() {
     }, 500)
     return () => clearInterval(id)
   }, [live, kind])
+
+  // ── 스튜디오 곡 재생 (<audio>) ──
+  const audioSrc = kind === 'au' ? now?.audio || null : null
+  useEffect(() => {
+    const a = au.current
+    if (!a) return
+    if (!audioSrc || !live) {
+      a.pause()
+      return
+    }
+    if (a.getAttribute('src') !== audioSrc) {
+      a.src = audioSrc
+      const t0 = savedTime()
+      if (t0) a.currentTime = t0
+    }
+    a.play().catch(() => setPlaying(false))
+  }, [audioSrc, live, songKey])
+  useEffect(() => {
+    if (kind !== 'au') return
+    const a = au.current
+    if (!a) return
+    let n = 0
+    const tick = () => {
+      setPos({ t: a.currentTime || 0, d: Number.isFinite(a.duration) ? a.duration : 0 })
+      if (++n % 8 === 0) myPlaylist.saveTime(a.currentTime || 0)
+    }
+    a.addEventListener('timeupdate', tick)
+    return () => a.removeEventListener('timeupdate', tick)
+  }, [kind])
 
   // 바가 떠 있는 동안 페이지 아래 여백
   useEffect(() => {
@@ -300,15 +343,21 @@ export function PlaylistBar() {
       if (playing) p.pauseVideo()
       else p.playVideo()
     }
+    const a = au.current
+    if (kind === 'au' && a) {
+      if (a.paused) a.play().catch(() => null)
+      else a.pause()
+    }
   }, [player, kind, playing])
 
   const fold = useCallback(() => {
     let t: number | undefined
     try {
-      t = yt.current?.getCurrentTime()
+      t = au.current && !au.current.paused ? au.current.currentTime : yt.current?.getCurrentTime()
     } catch {
       t = undefined
     }
+    au.current?.pause()
     setPlaying(false)
     myPlaylist.stop(t)
   }, [])
@@ -325,7 +374,7 @@ export function PlaylistBar() {
         (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|IFRAME)$/.test(el.tagName))
       )
         return
-      if (e.code === 'Space' && (kind === 'yt' || player?.idle)) {
+      if (e.code === 'Space' && (kind === 'yt' || kind === 'au' || player?.idle)) {
         e.preventDefault()
         toggle()
       } else if (e.key === 'ArrowRight') void next()
@@ -359,7 +408,18 @@ export function PlaylistBar() {
         </div>
       ) : null}
 
-      {now && live && kind !== 'sp' ? (
+      {now && kind === 'au' ? (
+        <audio
+          ref={au}
+          preload="auto"
+          hidden
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => void next()}
+        />
+      ) : null}
+
+      {now && live && (kind === 'yt' || kind === 'wait') ? (
         <div
           ref={videoBox}
           className="mbar-video"
@@ -474,7 +534,7 @@ export function PlaylistBar() {
           </div>
           <div className="mbar__now">
             <Link
-              href={`/picks/${now.id}`}
+              href={now.href || `/picks/${now.id}`}
               className="mbar__cover"
               tabIndex={-1}
               aria-hidden="true"
@@ -485,7 +545,7 @@ export function PlaylistBar() {
               ) : null}
             </Link>
             <div className="mbar__meta">
-              <Link href={`/picks/${now.id}`} className="mbar__track">
+              <Link href={now.href || `/picks/${now.id}`} className="mbar__track">
                 {now.track || 'Untitled'}
               </Link>
               <span className="mbar__sub">
@@ -497,7 +557,9 @@ export function PlaylistBar() {
                 {live ? <span className="mbar__label"> · {player!.label}</span> : null}
               </span>
             </div>
-            <AddButton song={now} compact tone="dark" className="mbar__heart" />
+            {now.audio ? null : (
+              <AddButton song={now} compact tone="dark" className="mbar__heart" />
+            )}
           </div>
 
           <div className="mbar__center">
@@ -530,7 +592,7 @@ export function PlaylistBar() {
                     <Icon d={I.next} />
                   </button>
                 </div>
-                {live && kind === 'yt' ? (
+                {live && (kind === 'yt' || kind === 'au') ? (
                   <div className="mbar__seek">
                     <span>{mmss(pos.t)}</span>
                     <input
@@ -541,7 +603,8 @@ export function PlaylistBar() {
                       aria-label="재생 위치"
                       onChange={(e) => {
                         const t = Number(e.target.value)
-                        yt.current?.seekTo(t, true)
+                        if (kind === 'au' && au.current) au.current.currentTime = t
+                        else yt.current?.seekTo(t, true)
                         setPos((p) => ({ ...p, t }))
                       }}
                       style={{ ['--p' as string]: `${pct}%` }}
@@ -585,22 +648,26 @@ export function PlaylistBar() {
           </div>
 
           <div className="mbar__tools">
-            <div className="mbar__src" role="group" aria-label="듣는 곳">
-              <button
-                type="button"
-                className={source === 'youtube' ? 'is-on' : ''}
-                onClick={() => setSource('youtube')}
-              >
-                YouTube
-              </button>
-              <button
-                type="button"
-                className={source === 'spotify' ? 'is-on' : ''}
-                onClick={() => setSource('spotify')}
-              >
-                Spotify
-              </button>
-            </div>
+            {now?.audio ? (
+              <span className="mbar__studio">Muscat Studio</span>
+            ) : (
+              <div className="mbar__src" role="group" aria-label="듣는 곳">
+                <button
+                  type="button"
+                  className={source === 'youtube' ? 'is-on' : ''}
+                  onClick={() => setSource('youtube')}
+                >
+                  YouTube
+                </button>
+                <button
+                  type="button"
+                  className={source === 'spotify' ? 'is-on' : ''}
+                  onClick={() => setSource('spotify')}
+                >
+                  Spotify
+                </button>
+              </div>
+            )}
             <button
               type="button"
               className={`mbar__icon${queueOpen ? ' is-on' : ''}`}

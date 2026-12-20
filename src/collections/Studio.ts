@@ -309,3 +309,108 @@ export const FanLetters: CollectionConfig = {
     },
   ],
 }
+
+// 발매 — 밴드캠프처럼 아티스트가 싱글 · EP · 앨범 · 데모/라이브를 올려요 (2026-12-20)
+// 듣기는 누구나 전곡(MP3), 받기는 아티스트가 정한 가격 — 0원이면 로그인 회원 무료 받기(WAV · MP3).
+// 결제는 사업자 등록 · 결제대행 계약 뒤에 열어요. 그 전까지 가격이 있는 발매는 「곧 구매할 수 있어요」.
+export const Releases: CollectionConfig = {
+  slug: 'releases',
+  labels: { singular: '발매', plural: '발매 (스튜디오)' },
+  admin: {
+    group: '아티스트 스튜디오',
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'artist', 'kind', 'price', 'status', 'releaseDate'],
+    description: '아티스트가 스튜디오에서 올린 발매예요. 문제가 있으면 「숨김」으로 가릴 수 있어요.',
+  },
+  defaultSort: '-createdAt',
+  access: adminOnly,
+  fields: [
+    { name: 'artist', label: '아티스트', type: 'relationship', relationTo: 'artists', required: true, index: true },
+    { name: 'author', label: '올린 회원', type: 'relationship', relationTo: 'members', admin: { readOnly: true } },
+    { name: 'title', label: '제목', type: 'text', required: true },
+    {
+      name: 'kind',
+      label: '종류',
+      type: 'select',
+      required: true,
+      defaultValue: 'single',
+      options: [
+        { label: '싱글', value: 'single' },
+        { label: 'EP', value: 'ep' },
+        { label: '앨범', value: 'album' },
+        { label: '데모 · 라이브', value: 'demo' },
+      ],
+    },
+    { name: 'releaseDate', label: '발매일', type: 'date' },
+    { name: 'cover', label: '커버 (1:1)', type: 'upload', relationTo: 'media' },
+    { name: 'about', label: '소개 · 크레딧', type: 'textarea', maxLength: 3000 },
+    {
+      name: 'price',
+      label: '가격 (원, 0이면 무료 받기)',
+      type: 'number',
+      min: 0,
+      defaultValue: 0,
+      required: true,
+    },
+    {
+      name: 'trackPrice',
+      label: '곡 따로 가격 (원, 비우면 곡 따로 안 팔아요)',
+      type: 'number',
+      min: 0,
+    },
+    {
+      name: 'tracks',
+      label: '트랙',
+      type: 'array',
+      fields: [
+        { name: 'title', label: '곡 제목', type: 'text', required: true },
+        { name: 'duration', label: '길이 (초)', type: 'number' },
+        { name: 'mp3', label: 'MP3 (스트리밍)', type: 'text' },
+        { name: 'wav', label: 'WAV (다운로드)', type: 'text' },
+        { name: 'lyrics', label: '가사', type: 'textarea' },
+      ],
+    },
+    {
+      name: 'status',
+      label: '상태',
+      type: 'select',
+      required: true,
+      defaultValue: 'draft',
+      options: [
+        { label: '임시 저장', value: 'draft' },
+        { label: '공개', value: 'published' },
+      ],
+      admin: { position: 'sidebar' },
+    },
+    { name: 'rights', label: '권리 확인함', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar', readOnly: true } },
+    { name: 'plays', label: '들은 횟수', type: 'number', defaultValue: 0, admin: { position: 'sidebar', readOnly: true } },
+    { name: 'hidden', label: '숨김', type: 'checkbox', defaultValue: false, admin: { position: 'sidebar' } },
+  ],
+}
+
+// 내 컬렉션 — 팬이 받거나 산 발매
+export const CollectionItems: CollectionConfig = {
+  slug: 'collection-items',
+  labels: { singular: '받은 발매', plural: '받은 발매 (컬렉션)' },
+  admin: { group: '아티스트 스튜디오', defaultColumns: ['release', 'member', 'paid', 'createdAt'] },
+  defaultSort: '-createdAt',
+  access: adminOnly,
+  fields: [
+    { name: 'member', label: '회원', type: 'relationship', relationTo: 'members', required: true, index: true },
+    { name: 'release', label: '발매', type: 'relationship', relationTo: 'releases', required: true, index: true },
+    { name: 'paid', label: '낸 금액 (원)', type: 'number', defaultValue: 0 },
+  ],
+}
+
+// 팔로우 — 팬이 아티스트를 팔로우
+export const Follows: CollectionConfig = {
+  slug: 'follows',
+  labels: { singular: '팔로우', plural: '팔로우' },
+  admin: { group: '아티스트 스튜디오', defaultColumns: ['artist', 'member', 'createdAt'] },
+  defaultSort: '-createdAt',
+  access: adminOnly,
+  fields: [
+    { name: 'member', label: '회원', type: 'relationship', relationTo: 'members', required: true, index: true },
+    { name: 'artist', label: '아티스트', type: 'relationship', relationTo: 'artists', required: true, index: true },
+  ],
+}

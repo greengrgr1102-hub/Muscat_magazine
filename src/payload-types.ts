@@ -78,6 +78,9 @@ export interface Config {
     'studio-requests': StudioRequest;
     'artist-posts': ArtistPost;
     'fan-letters': FanLetter;
+    releases: Release;
+    'collection-items': CollectionItem;
+    follows: Follow;
     genres: Genre;
     tags: Tag;
     media: Media;
@@ -103,6 +106,9 @@ export interface Config {
     'studio-requests': StudioRequestsSelect<false> | StudioRequestsSelect<true>;
     'artist-posts': ArtistPostsSelect<false> | ArtistPostsSelect<true>;
     'fan-letters': FanLettersSelect<false> | FanLettersSelect<true>;
+    releases: ReleasesSelect<false> | ReleasesSelect<true>;
+    'collection-items': CollectionItemsSelect<false> | CollectionItemsSelect<true>;
+    follows: FollowsSelect<false> | FollowsSelect<true>;
     genres: GenresSelect<false> | GenresSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -807,6 +813,10 @@ export interface Member {
    * 스튜디오 신청을 승인하면 자동으로 채워져요. 비우면 주인 해제, 다른 회원으로 바꾸려면 그 회원에게 넣어요.
    */
   studioArtist?: (number | null) | Artist;
+  /**
+   * 기본은 공개 — 회원이 My Room에서 끌 수 있어요.
+   */
+  hideName?: boolean | null;
   room?:
     | {
         [k: string]: unknown;
@@ -897,6 +907,63 @@ export interface FanLetter {
    */
   blocked?: boolean | null;
   hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * 아티스트가 스튜디오에서 올린 발매예요. 문제가 있으면 「숨김」으로 가릴 수 있어요.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "releases".
+ */
+export interface Release {
+  id: number;
+  artist: number | Artist;
+  author?: (number | null) | Member;
+  title: string;
+  kind: 'single' | 'ep' | 'album' | 'demo';
+  releaseDate?: string | null;
+  cover?: (number | null) | Media;
+  about?: string | null;
+  price: number;
+  trackPrice?: number | null;
+  tracks?:
+    | {
+        title: string;
+        duration?: number | null;
+        mp3?: string | null;
+        wav?: string | null;
+        lyrics?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  status: 'draft' | 'published';
+  rights?: boolean | null;
+  plays?: number | null;
+  hidden?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collection-items".
+ */
+export interface CollectionItem {
+  id: number;
+  member: number | Member;
+  release: number | Release;
+  paid?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "follows".
+ */
+export interface Follow {
+  id: number;
+  member: number | Member;
+  artist: number | Artist;
   updatedAt: string;
   createdAt: string;
 }
@@ -1001,6 +1068,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'fan-letters';
         value: number | FanLetter;
+      } | null)
+    | ({
+        relationTo: 'releases';
+        value: number | Release;
+      } | null)
+    | ({
+        relationTo: 'collection-items';
+        value: number | CollectionItem;
+      } | null)
+    | ({
+        relationTo: 'follows';
+        value: number | Follow;
       } | null)
     | ({
         relationTo: 'genres';
@@ -1304,6 +1383,7 @@ export interface MembersSelect<T extends boolean = true> {
   friend?: T;
   lastLoginAt?: T;
   studioArtist?: T;
+  hideName?: T;
   room?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1356,6 +1436,58 @@ export interface FanLettersSelect<T extends boolean = true> {
   reported?: T;
   blocked?: T;
   hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "releases_select".
+ */
+export interface ReleasesSelect<T extends boolean = true> {
+  artist?: T;
+  author?: T;
+  title?: T;
+  kind?: T;
+  releaseDate?: T;
+  cover?: T;
+  about?: T;
+  price?: T;
+  trackPrice?: T;
+  tracks?:
+    | T
+    | {
+        title?: T;
+        duration?: T;
+        mp3?: T;
+        wav?: T;
+        lyrics?: T;
+        id?: T;
+      };
+  status?: T;
+  rights?: T;
+  plays?: T;
+  hidden?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "collection-items_select".
+ */
+export interface CollectionItemsSelect<T extends boolean = true> {
+  member?: T;
+  release?: T;
+  paid?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "follows_select".
+ */
+export interface FollowsSelect<T extends boolean = true> {
+  member?: T;
+  artist?: T;
   updatedAt?: T;
   createdAt?: T;
 }

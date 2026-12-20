@@ -12,6 +12,10 @@ export type Song = {
   coverUrl?: string | null
   embed: string | null
   youtubeId?: string | null
+  /** 아티스트 스튜디오에 올린 곡 — 사이트에서 바로 트는 음원 주소 (id는 음수) */
+  audio?: string | null
+  /** 곡을 누르면 갈 페이지 (스튜디오 곡은 발매 페이지) */
+  href?: string | null
 }
 
 export type Player = {
@@ -124,7 +128,20 @@ const clean = (s: Song): Song => ({
   artistName: s.artistName,
   coverUrl: s.coverUrl,
   embed: s.embed,
+  ...(s.audio ? { audio: s.audio, href: s.href || null } : {}),
 })
+/** 재생바 대기열에 넣는 모양 */
+const slim = (s: Song): Song => ({
+  id: s.id,
+  track: s.track,
+  artistName: s.artistName,
+  coverUrl: s.coverUrl,
+  embed: s.embed,
+  youtubeId: s.youtubeId,
+  ...(s.audio ? { audio: s.audio, href: s.href || null } : {}),
+})
+/** 스튜디오 곡인지 (사이트 음원) */
+export const isStudioSong = (s?: Song | null) => Boolean(s?.audio)
 
 export const myPlaylist = {
   get: () => (load(), state),
@@ -180,16 +197,7 @@ export const myPlaylist = {
   play(queue: Song[], index = 0, label = DEFAULT_NAME) {
     load()
     const target = queue[index]
-    const q = queue
-      .filter((s) => s.embed)
-      .map((s) => ({
-        id: s.id,
-        track: s.track,
-        artistName: s.artistName,
-        coverUrl: s.coverUrl,
-        embed: s.embed,
-        youtubeId: s.youtubeId,
-      }))
+    const q = queue.filter((s) => s.embed || s.audio).map(slim)
     if (!q.length) return
     const i = target
       ? Math.max(
@@ -203,14 +211,7 @@ export const myPlaylist = {
   appendAndPlay(song: Song) {
     const p = state.player
     if (!p) return
-    const s2 = {
-      id: song.id,
-      track: song.track,
-      artistName: song.artistName,
-      coverUrl: song.coverUrl,
-      embed: song.embed,
-      youtubeId: song.youtubeId,
-    }
+    const s2 = slim(song)
     set({ player: { ...p, queue: [...p.queue, s2], index: p.queue.length, idle: false } }, true)
   },
   /**
@@ -219,14 +220,7 @@ export const myPlaylist = {
    */
   noteInline(song: Song) {
     load()
-    const s2 = {
-      id: song.id,
-      track: song.track,
-      artistName: song.artistName,
-      coverUrl: song.coverUrl,
-      embed: song.embed,
-      youtubeId: song.youtubeId,
-    }
+    const s2 = slim(song)
     const p = state.player
     if (p && p.queue[p.index]?.id === song.id) {
       if (!p.idle || !p.elsewhere) set({ player: { ...p, idle: true, elsewhere: true } }, true)

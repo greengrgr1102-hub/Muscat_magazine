@@ -54,6 +54,13 @@ export const Members: CollectionConfig = {
           '스튜디오 신청을 승인하면 자동으로 채워져요. 비우면 주인 해제, 다른 회원으로 바꾸려면 그 회원에게 넣어요.',
       },
     },
+    {
+      name: 'hideName',
+      label: '팔로워 목록에서 이름 숨기기',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: { position: 'sidebar', description: '기본은 공개 — 회원이 My Room에서 끌 수 있어요.' },
+    },
     { name: 'room', label: 'My Room 기록', type: 'json', admin: { readOnly: true } },
   ],
 }
