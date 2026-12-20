@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: a.name,
     description: a.noteHeadline || undefined,
     alternates: { canonical: `/artists/${encodeURIComponent(a.slug || slug)}` },
-    openGraph: { title: a.name },
+    openGraph: { siteName: 'Muscat Magazine', title: a.name },
   }
 }
 

@@ -15,8 +15,18 @@ export default async function HomePage() {
   const featured = featuredRes.docs[0] ?? latestRes.docs[0]
   const latest = latestRes.docs.filter((a) => a.id !== featured?.id).slice(0, 3)
 
+  // 구글 검색 결과에 사이트 이름이 「Vercel」 대신 「Muscat Magazine」으로 나오게 알려 주는 정보
+  const site = {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'Muscat Magazine',
+    alternateName: ['머스캣 매거진', 'Muscat'],
+    url: 'https://www.muscat-mag.co/',
+  }
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(site) }} />
       <section className="hero wrap">
         <h1 className="hero__title">
           <span className="display">{settings.heroLine1}</span>

@@ -13,7 +13,7 @@ export const revalidate = 3600
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
   const payload = await getPayload({ config: await config })
-  const [articles, artists, genres, picks, playlists] = await Promise.all([
+  const [articles, artists, genres, picks, playlists, releases] = await Promise.all([
     payload.find({
       collection: 'articles',
       where: liveWhere(),
@@ -40,8 +40,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       depth: 0,
       select: { slug: true, updatedAt: true },
     }),
+    // 아티스트가 스튜디오에 올린 발매 (공개된 것만)
+    payload.find({
+      collection: 'releases',
+      where: { and: [{ status: { equals: 'published' } }, { hidden: { not_equals: true } }] },
+      limit: 2000,
+      depth: 0,
+      overrideAccess: true,
+      select: { artist: true, updatedAt: true },
+    }),
   ])
   const enc = (s?: string | null) => encodeURIComponent(s || '')
+  const artistSlug = new Map(artists.docs.map((a) => [a.id, a.slug]))
   // 번역 글은 원문이 공개된 뒤에만 (예약 중인 원문의 번역은 빼요)
   const liveIds = new Set(articles.docs.map((d) => String(d.id)))
   articles.docs = articles.docs.filter((d) => {
@@ -106,5 +116,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: d.updatedAt,
       priority: 0.6,
     })),
+    ...releases.docs.flatMap((d) => {
+      const slug = artistSlug.get(Number(d.artist))
+      return slug
+        ? [{ url: `${base}/artists/${enc(slug)}/music/${d.id}`, lastModified: d.updatedAt, priority: 0.5 }]
+        : []
+    }),
   ]
 }

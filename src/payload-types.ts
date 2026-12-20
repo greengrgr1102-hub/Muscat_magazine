@@ -1690,7 +1690,7 @@ export interface SiteSetting {
   youtubeUrl?: string | null;
   blogUrl?: string | null;
   /**
-   * <meta name="google-site-verification" content="여기 값"> 에서 content 값만 붙여 넣으세요.
+   * 서치 콘솔 「HTML 태그」의 메타태그를 통째로 붙여도 돼요. 여러 개면 쉼표로 이어 주세요. 옛 주소(vercel.app) 코드는 따로 넣지 않아도 항상 들어가요.
    */
   googleVerification?: string | null;
   /**

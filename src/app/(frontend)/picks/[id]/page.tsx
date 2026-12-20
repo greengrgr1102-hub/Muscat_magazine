@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title,
     description: pick.comment || "머스캣 매거진 Editor's Picks",
     alternates: { canonical: `/picks/${pick.id}` },
-    openGraph: { title },
+    openGraph: { siteName: 'Muscat Magazine', title },
   }
 }
 

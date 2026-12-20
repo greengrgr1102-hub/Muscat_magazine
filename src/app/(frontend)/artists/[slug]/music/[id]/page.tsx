@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: `${d.v.title} — ${d.artist.name}`,
     description: d.v.about?.slice(0, 140) || `${d.artist.name}의 ${d.v.kindLabel} · 머스캣 스튜디오`,
-    openGraph: { images: d.v.coverUrl ? [d.v.coverUrl] : undefined },
+    openGraph: { siteName: 'Muscat Magazine', images: d.v.coverUrl ? [d.v.coverUrl] : undefined },
   }
 }
 

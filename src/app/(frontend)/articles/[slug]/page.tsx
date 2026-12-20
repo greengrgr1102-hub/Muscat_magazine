@@ -76,7 +76,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
           }
         : {}),
     },
-    openGraph: {
+    openGraph: { siteName: 'Muscat Magazine',
       title: a.title,
       description,
       locale: OG_LOCALE[(a.lang as ArticleLang) || 'ko'],

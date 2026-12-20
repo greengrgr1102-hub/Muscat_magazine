@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   return {
     title: `${r.artist.name} · ${fmtDay(r.post.createdAt)} 소식`,
     description: text,
-    openGraph: {
+    openGraph: { siteName: 'Muscat Magazine',
       title: `${r.artist.name}의 소식`,
       description: text,
       images: r.post.images[0] ? [r.post.images[0].url] : undefined,

@@ -27,9 +27,20 @@ export async function generateMetadata(): Promise<Metadata> {
       .replace(/["'<>]/g, '') || undefined
   const naver = clean(settings?.naverVerification)
   const pub = adsensePub(settings?.adsenseId)
-  // 관리자 화면에 값이 없으면 처음 받은 구글 확인 코드를 기본으로 씁니다.
-  const google =
-    clean(settings?.googleVerification) || 'ygGKovcB3KBkPdntKycyWAO1V5uEgx6ubl18dyvSHwg'
+  // 구글 확인 코드는 여러 개를 같이 달아요 — 옛 주소(vercel.app) 속성의 처음 코드는 항상 두고,
+  // 관리자 화면 칸에 넣은 코드(새 주소 속성 등, 쉼표·줄바꿈으로 여러 개, 메타태그 통째로 붙여도 됨)를 더해요.
+  const googleCodes = (v?: string | null) => {
+    if (!v) return []
+    const fromTags = [...v.matchAll(/content\s*=\s*["']?([\w-]{20,})/gi)].map((m) => m[1])
+    if (fromTags.length) return fromTags
+    return v
+      .split(/[\s,]+/)
+      .map((x) => x.replace(/^.*verification[=:]/i, '').replace(/["'<>]/g, ''))
+      .filter((x) => /^[\w-]{20,}$/.test(x))
+  }
+  const google = [
+    ...new Set(['ygGKovcB3KBkPdntKycyWAO1V5uEgx6ubl18dyvSHwg', ...googleCodes(settings?.googleVerification)]),
+  ]
   return {
     metadataBase: new URL(
       process.env.NEXT_PUBLIC_SERVER_URL ||
