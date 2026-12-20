@@ -8701,3 +8701,33 @@ body:has(.studio-app) .footer {
 .onb__week:hover {
   color: var(--ink);
 }
+
+/* 글 목록 언어 칩 — 외국어 독자용 번역 글 모아 보기 */
+.lang-chips {
+  display: inline-flex;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+.lang-chips a {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+  text-decoration: none;
+}
+.lang-chips a sup {
+  font-weight: 500;
+  margin-left: 1px;
+}
+.lang-chips a.is-on {
+  background: var(--ink);
+  color: var(--bg);
+}
+.lang-chips a:not(.is-on):hover {
+  color: var(--ink);
+}

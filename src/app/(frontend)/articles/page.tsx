@@ -1,15 +1,35 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import type { Where } from 'payload'
 import { CardGrid, Chip } from '@/components/ui'
-import { TYPE_LABEL, TYPE_ORDER, findArticles, getArticleGenres } from '@/lib/data'
+import {
+  LANG_CODE,
+  LANG_HTML,
+  TYPE_LABEL,
+  TYPE_ORDER,
+  findArticles,
+  findTranslations,
+  getArticleGenres,
+  translationCounts,
+  type ArticleLang,
+} from '@/lib/data'
+import { idOf } from '@/lib/studio'
 import { seriesFor } from '@/lib/series'
 
 export const metadata: Metadata = { title: 'Articles', alternates: { canonical: '/articles' } }
 
 const PER_PAGE = 12
 
-type SP = Promise<{ type?: string; genre?: string; page?: string; sort?: string }>
+type SP = Promise<{ type?: string; genre?: string; page?: string; sort?: string; lang?: string }>
+
+// 외국어 독자용 — 언어 칩을 누르면 그 언어로 번역된 글만 모아 보여요
+const FOREIGN = ['en', 'ja', 'zh-tw'] as const
+const DESC: Record<(typeof FOREIGN)[number], [string, string]> = {
+  en: ['Interviews and stories translated into English.', 'Tap a card to read it in English.'],
+  ja: ['日本語に翻訳したインタビューと記事です。', 'カードを押すと日本語で読めます。'],
+  'zh-tw': ['翻譯成繁體中文的專訪與文章。', '點選卡片即可閱讀中文版。'],
+}
 
 export default async function ArticlesPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams
@@ -18,16 +38,30 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
   const genre = genres.find((g) => g.slug === sp.genre)
   const page = Math.max(1, Number(sp.page) || 1)
   const sort = sp.sort === 'old' ? 'publishedAt' : '-publishedAt'
+  const lang = FOREIGN.find((l) => l === sp.lang?.toLowerCase())
+  const counts = await translationCounts()
 
-  const and: Where[] = []
-  if (type) and.push({ type: { equals: type } })
-  if (genre) and.push({ genres: { in: [genre.id] } })
-  const res = await findArticles({ where: and.length ? { and } : undefined, limit: PER_PAGE * page, sort })
+  let res: { docs: Awaited<ReturnType<typeof findArticles>>['docs']; totalDocs: number }
+  if (lang) {
+    // 이 언어 번역이 아직 없으면 영어판으로, 영어판도 없으면 전체 글로
+    if (!counts[lang]) redirect(lang !== 'en' && counts.en ? '/articles?lang=en' : '/articles')
+    let all = await findTranslations(lang)
+    if (type) all = all.filter((a) => a.type === type)
+    if (genre) all = all.filter((a) => (a.genres || []).some((g) => idOf(g) === genre.id))
+    if (sp.sort === 'old') all = [...all].reverse()
+    res = { docs: all.slice(0, PER_PAGE * page), totalDocs: all.length }
+  } else {
+    const and: Where[] = []
+    if (type) and.push({ type: { equals: type } })
+    if (genre) and.push({ genres: { in: [genre.id] } })
+    res = await findArticles({ where: and.length ? { and } : undefined, limit: PER_PAGE * page, sort })
+  }
+  const langs = FOREIGN.filter((l) => counts[l])
   const series = type ? seriesFor(type as never) : null
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams()
-    const next = { type, genre: genre?.slug, sort: sp.sort, ...patch }
+    const next = { lang, type, genre: genre?.slug, sort: sp.sort, ...patch }
     for (const [k, v] of Object.entries(next)) if (v) p.set(k, v)
     const s = p.toString()
     return s ? `/articles?${s}` : '/articles'
@@ -40,11 +74,36 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
           <span className="display-lg">Articles</span>
           <sup className="label">{res.totalDocs}</sup>
         </h1>
-        <p className="muted page-title__desc">
-          리뷰, 큐레이션, 인터뷰, 발매 소식까지.
-          <br />
-          머스캣 매거진의 모든 글을 모았습니다.
-        </p>
+        {lang ? (
+          <p className="muted page-title__desc" lang={LANG_HTML[lang as ArticleLang]}>
+            {DESC[lang][0]}
+            <br />
+            {DESC[lang][1]}
+          </p>
+        ) : (
+          <p className="muted page-title__desc">
+            리뷰, 큐레이션, 인터뷰, 발매 소식까지.
+            <br />
+            머스캣 매거진의 모든 글을 모았습니다.
+          </p>
+        )}
+        {langs.length ? (
+          <nav className="lang-chips" aria-label="Language">
+            <Link href={qs({ lang: undefined, page: undefined })} className={lang ? '' : 'is-on'} hrefLang="ko">
+              KR
+            </Link>
+            {langs.map((l) => (
+              <Link
+                key={l}
+                href={qs({ lang: l, page: undefined })}
+                className={lang === l ? 'is-on' : ''}
+                hrefLang={LANG_HTML[l as ArticleLang]}
+              >
+                {LANG_CODE[l as ArticleLang]} <sup>{counts[l]}</sup>
+              </Link>
+            ))}
+          </nav>
+        ) : null}
       </section>
 
       <section className="wrap">
@@ -62,11 +121,11 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
           <div className="filter-bar__right">
             <details className="dropdown">
               <summary>
-                {genre ? genre.name : '장르 전체'}
+                {genre ? genre.name : lang ? 'All genres' : '장르 전체'}
                 <span aria-hidden="true">↓</span>
               </summary>
               <div className="dropdown__menu">
-                <Link href={qs({ genre: undefined })}>장르 전체</Link>
+                <Link href={qs({ genre: undefined })}>{lang ? 'All genres' : '장르 전체'}</Link>
                 {genres.map((g) => (
                   <Link key={g.id} href={qs({ genre: g.slug || undefined })}>
                     {g.name}
@@ -75,7 +134,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
               </div>
             </details>
             <Link className="dropdown-link" href={qs({ sort: sp.sort === 'old' ? undefined : 'old' })}>
-              {sp.sort === 'old' ? '오래된순' : '최신순'} <span aria-hidden="true">↓</span>
+              {sp.sort === 'old' ? (lang ? 'Oldest' : '오래된순') : lang ? 'Newest' : '최신순'} <span aria-hidden="true">↓</span>
             </Link>
           </div>
         </div>
@@ -93,7 +152,9 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
       ) : null}
 
       <section className="wrap section">
-        <CardGrid articles={res.docs} empty="조건에 맞는 글이 아직 없습니다." />
+        <div lang={lang ? LANG_HTML[lang as ArticleLang] : undefined}>
+          <CardGrid articles={res.docs} empty={lang ? 'No articles yet.' : '조건에 맞는 글이 아직 없습니다.'} />
+        </div>
         {res.totalDocs > res.docs.length ? (
           <div className="pagination">
             <Link className="btn btn--outline" href={qs({ page: String(page + 1) })} scroll={false}>

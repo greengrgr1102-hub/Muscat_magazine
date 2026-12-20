@@ -163,6 +163,26 @@ export async function langVersions(article: Article): Promise<LangVersion[]> {
   return out.length > 1 ? out : []
 }
 
+/** 언어별 번역 글 (원문이 공개된 것만, 비워 둔 커버·아티스트·장르는 원문 것으로) — 외국어 독자용 목록 */
+export async function findTranslations(lang: ArticleLang) {
+  const payload = await getClient()
+  const res = await payload.find({
+    collection: 'articles',
+    where: { and: [published(), { lang: { equals: lang } }, { translationOf: { exists: true } }] },
+    limit: 300,
+    depth: 1,
+    sort: '-publishedAt',
+  })
+  return res.docs.filter((d) => originalOf(d)).map(withOriginalDefaults)
+}
+
+/** 언어별 번역 글 수 (원문이 공개된 것만) */
+export const translationCounts = cache(async () => {
+  const out: Partial<Record<ArticleLang, number>> = {}
+  for (const l of ['en', 'ja', 'zh-tw'] as const) out[l] = (await findTranslations(l)).length
+  return out
+})
+
 /** 번역 글에서 비워 둔 커버·아티스트·장르 등은 원문 것을 써요 */
 export function withOriginalDefaults(article: Article): Article {
   const o = originalOf(article)

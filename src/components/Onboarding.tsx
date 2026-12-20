@@ -146,8 +146,9 @@ export function Onboarding() {
         {(
           [
             ['picks', '/picks'],
-            ['articles', '/articles'],
-          ] as const
+            // 외국어 방문자는 그 언어로 번역된 글 목록으로 (없으면 목록 페이지가 영어판 → 전체 글로 보내요)
+            ['articles', lang === 'ko' ? '/articles' : `/articles?lang=${lang === 'tw' ? 'zh-tw' : lang}`],
+          ] as [ 'picks' | 'articles', string ][]
         ).map(([k, href]) => (
           <Link key={k} href={href} onClick={go(k)}>
             <span className="onb__go-text">
