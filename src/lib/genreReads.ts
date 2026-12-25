@@ -7,6 +7,8 @@ export type GenreText = { title: string; short: string; body: string[]; listen: 
 export type GenreRead = {
   /** 추천 순서대로 앨범 키 */
   listen: string[]
+  /** 목록 카드 커버를 따로 고를 때만 (다른 글과 커버가 겹칠 때) */
+  cover?: string
   albums: Record<string, { title: string; artist: string; year: string }>
   sources: { name: string; url: string }[]
   text: Record<ArticleLang, GenreText>
@@ -18,8 +20,8 @@ const READS = data as unknown as Record<string, GenreRead>
 export const genreReadSlugs = () => Object.keys(READS)
 export const getGenreRead = (slug: string): GenreRead | null => (Object.hasOwn(READS, slug) ? READS[slug] : null)
 
-/** 목록 카드에 쓰는 대표 커버: 추천 첫 앨범 */
-export const leadCover = (r: GenreRead) => coverOf(r.listen[0])
+/** 목록 카드에 쓰는 대표 커버: 따로 고른 게 없으면 추천 첫 앨범 */
+export const leadCover = (r: GenreRead) => coverOf(r.cover ?? r.listen[0])
 
 /** 한국어는 장르 페이지 그대로, 다른 언어는 /genres/shoegaze/en 처럼 */
 export const genreReadHref = (slug: string, lang: ArticleLang) =>
