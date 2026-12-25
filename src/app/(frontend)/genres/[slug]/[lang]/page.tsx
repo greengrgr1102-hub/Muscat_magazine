@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import { GenreRead } from '@/components/GenreRead'
 import { ArrowLink } from '@/components/ui'
 import { LANG_HTML, getGenre, type ArticleLang } from '@/lib/data'
-import { READ_LANGS, genreReadHref, getGenreRead, readDescription } from '@/lib/genreReads'
+import { READ_LANGS, genreReadHref, getGenreRead, readDescription, readTitle } from '@/lib/genreReads'
 import { genreReadAlternates } from '@/lib/genreReadMeta'
 
 type Params = Promise<{ slug: string; lang: string }>
@@ -30,13 +30,13 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const d = await load(params)
   if (!d) return {}
   const t = d.read.text[d.lang]
-  const title = `${d.genre.name}: ${t.title}`
+  const title = readTitle(t, d.genre.name, d.lang)
   const description = readDescription(t)
   return {
     title,
     description,
     alternates: { canonical: genreReadHref(d.slug, d.lang), languages: genreReadAlternates(d.slug) },
-    openGraph: { siteName: 'Muscat Magazine', title, description, locale: OG_LOCALE[d.lang] },
+    openGraph: { siteName: 'Muscat Magazine', title, description, locale: OG_LOCALE[d.lang], images: [{ url: '/og.png', width: 1200, height: 630, alt: 'Muscat Magazine' }] },
   }
 }
 

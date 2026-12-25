@@ -7,7 +7,7 @@ import { GenreRead } from '@/components/GenreRead'
 import { ArrowLink, CardGrid, Chip, SectionHeader } from '@/components/ui'
 import { articleCountFor, artistsByGenre, findArticles, findPickAlbums, getGenre, pickCountForGenre, relatedGenres } from '@/lib/data'
 import { genreReadAlternates } from '@/lib/genreReadMeta'
-import { getGenreRead } from '@/lib/genreReads'
+import { getGenreRead, readTitle } from '@/lib/genreReads'
 
 type Params = Promise<{ slug: string }>
 type SP = Promise<{ page?: string; sort?: string }>
@@ -16,13 +16,16 @@ const PER_PAGE = 24
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { slug } = await params
   const g = await getGenre(decodeURIComponent(slug))
-  return g
-    ? { title: g.name, description: g.description || undefined, alternates: {
-          canonical: `/genres/${g.slug}`,
-          ...(getGenreRead(g.slug || '') ? { languages: genreReadAlternates(g.slug || '') } : {}),
-        },
-      }
-    : {}
+  if (!g) return {}
+  const read = getGenreRead(g.slug || '')
+  return {
+    title: read ? readTitle(read.text.ko, g.name, 'ko') : g.name,
+    description: g.description || undefined,
+    alternates: {
+      canonical: `/genres/${g.slug}`,
+      ...(read ? { languages: genreReadAlternates(g.slug || '') } : {}),
+    },
+  }
 }
 
 // 장르 페이지: Editor's Picks에서 이 장르의 앨범 + 같이 자주 붙는 장르
