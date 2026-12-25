@@ -13,6 +13,7 @@ export default function robots(): MetadataRoute.Robots {
           '/import',
           '/spotify',
           '/api/',
+          '/stats/',
           // 정렬·필터·검색·페이지 번호가 붙은 주소는 같은 내용의 변형이라 수집하지 않아요 (서버 부담)
           '/*?sort=',
           '/*?seed=',
