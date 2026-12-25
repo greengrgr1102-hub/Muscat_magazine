@@ -104,6 +104,13 @@ const norm = (s: string) => s.toLowerCase().replace(/[\s'’"「」()\[\]\-–�
 type Names = { tracks: string[]; artists: string[] }
 
 const stripParen = (t: string) => t.replace(/\s*[([（【].*?[)\]）】]/g, '')
+/** 「羊文学 (양문학)」처럼 괄호에 읽기를 붙인 이름은 괄호 밖·안을 따로도 맞춰 봐요 */
+const nameVariants = (names: string[]) =>
+  [
+    ...new Set(
+      names.flatMap((n) => [n, stripParen(n).trim(), ...[...n.matchAll(/[([（【](.*?)[)\]）】]/g)].map((m) => m[1].trim())]),
+    ),
+  ].filter(Boolean)
 
 function score(it: SearchItem, n: Names) {
   const ch = it.snippet?.channelTitle || ''
@@ -253,10 +260,10 @@ export async function resolveYoutube(
   const en = sid ? await trackNamesEn(sid) : null
   const names: Names = {
     tracks: [...new Set([track, en?.track].filter(Boolean) as string[])],
-    artists: [...new Set([...artist.split(', '), ...(en?.artists || [])].filter(Boolean))],
+    artists: nameVariants([...artist.split(', '), ...(en?.artists || [])]),
   }
   // 「topic」을 붙이면 YouTube Music 공식 음원이 위로 올라와요. 공식 음원은 영어 이름인 경우가 많아 영어 이름으로 찾아요.
-  const qArtist = en?.artists[0] || artist.split(', ')[0]
+  const qArtist = en?.artists[0] || stripParen(artist.split(', ')[0]).trim()
   const qTrack = stripParen(en?.track || track) || en?.track || track
   const q = `${qArtist} ${qTrack} topic`.trim()
   const url = new URL('https://www.googleapis.com/youtube/v3/search')
@@ -462,6 +469,8 @@ export async function fillYoutube(payload: Payload, budgetMs = 50_000) {
 type Upload = { id: string; title: string; channelTitle: string }
 type Pool = (units?: number) => Promise<boolean>
 const SCAN_DAYS = 30
+// 2026-12-25 첫 버전이 찍은 확인 표시는 무시하고 다시 봐요
+const SCAN_RESET_AT = Date.parse('2026-12-25T10:00:00Z')
 
 async function ytGet<T>(path: string, params: Record<string, string>, key: string): Promise<T | null> {
   const url = new URL(`https://www.googleapis.com/youtube/v3/${path}`)
@@ -530,7 +539,7 @@ async function matchSong(
     if (!ranked.length) return null
     if (!(await take(1))) return null
     const secs = await videoSeconds(ranked.map((r) => r.u.id), key)
-    if (!secs) return null
+    if (!secs) throw new Error('api-videos')
     const best =
       ranked.find((r) => lengthOk(secs.get(r.u.id), duration)) ||
       ranked.find((r) => lengthLoose(secs.get(r.u.id), duration))
@@ -540,7 +549,7 @@ async function matchSong(
   const en = sid ? await trackNamesEn(sid) : null
   const names: Names = {
     tracks: [...new Set([song.track, en?.track].filter(Boolean) as string[])],
-    artists: [...new Set([...song.artist.split(', '), ...(en?.artists || [])].filter(Boolean))],
+    artists: nameVariants([...song.artist.split(', '), ...(en?.artists || [])]),
   }
   return pick(names, en?.duration)
 }
@@ -548,24 +557,28 @@ async function matchSong(
 /** 「아티스트 topic」 검색 한 번(100점)으로 공식 채널 후보를 찾아요 */
 async function searchArtistChannels(artist: string, key: string, payload: Payload) {
   if (!(await useQuota(payload, 100))) return null
+  const first = artist.split(', ')[0]
   const j = await ytGet<{ items?: { snippet?: { channelId?: string; channelTitle?: string } }[] }>(
     'search',
-    { part: 'snippet', type: 'video', maxResults: '25', regionCode: 'KR', q: `${artist.split(', ')[0]} topic` },
+    { part: 'snippet', type: 'video', maxResults: '25', regionCode: 'KR', q: `${stripParen(first).trim() || first} topic` },
     key,
   )
   const out = new Map<string, string>()
-  const a = norm(artist.split(', ')[0])
+  const names = nameVariants([first]).map(norm).filter((a) => a.length >= 2)
   for (const it of j?.items || []) {
     const ch = it.snippet?.channelTitle || ''
     const base = norm(ch.replace(/ - Topic$/, '').replace(/vevo$/i, ''))
-    if (it.snippet?.channelId && a.length >= 2 && (base === a || base.startsWith(a))) out.set(it.snippet.channelId, ch)
+    if (it.snippet?.channelId && names.some((a) => base === a || base.startsWith(a))) out.set(it.snippet.channelId, ch)
   }
   return out
 }
 
 /**
  * 아직 영상이 없는 (조건에 맞는) 곡을 아티스트 채널에서 한꺼번에 찾아요.
- * searchArtists: 연결된 영상이 하나도 없는 아티스트에게 쓸 검색 횟수 (곡이 많은 아티스트부터)
+ * 아티스트마다:
+ *   1) 이미 연결된 영상의 채널(1점)에서 맞추고
+ *   2) 그래도 남은 곡이 있으면 「아티스트 topic」 검색 1번(100점)으로 Topic 채널을 더 찾아서 맞춰요 (하루 searchArtists명까지)
+ * 곡은 「맞았거나, 검색까지 해 봤는데 없을 때」만 확인 표시를 찍어요. 검색 차례를 못 받은 곡은 다음 날 다시 봐요.
  */
 export async function scanArtistChannels(payload: Payload, budgetMs = 50_000, searchArtists = 0) {
   const started = Date.now()
@@ -575,7 +588,8 @@ export async function scanArtistChannels(payload: Payload, budgetMs = 50_000, se
     drizzle: { execute: (q: unknown) => Promise<{ rows: Record<string, unknown>[] }> }
   }
   const { sql } = await import('@payloadcms/db-postgres')
-  const since = new Date(Date.now() - SCAN_DAYS * 86400_000).toISOString()
+  // 이 시각 전에 찍힌 확인 표시는 무시해요 (첫 버전이 잘못 찍은 것들을 다시 보려고)
+  const since = new Date(Math.max(Date.now() - SCAN_DAYS * 86400_000, SCAN_RESET_AT)).toISOString()
   const rows = (
     await db.drizzle.execute(
       sql`select id, artist_name, track, spotify_url, country from picks
@@ -596,7 +610,7 @@ export async function scanArtistChannels(payload: Payload, budgetMs = 50_000, se
     await db.drizzle.execute(sql`select artist_name, youtube_id from picks where youtube_id is not null`)
   ).rows) {
     const a = String(r.artist_name || '')
-    if (byArtist.has(a)) known.set(a, [...(known.get(a) || []), String(r.youtube_id)].slice(0, 5))
+    if (byArtist.has(a)) known.set(a, [...(known.get(a) || []), String(r.youtube_id)].slice(0, 8))
   }
   // 연결된 영상이 있는 아티스트 먼저(싸요), 그다음 곡이 많은 아티스트
   const order = [...byArtist.keys()].sort(
@@ -609,56 +623,89 @@ export async function scanArtistChannels(payload: Payload, budgetMs = 50_000, se
   let found = 0
   let searches = 0
   let stop: string | null = null
+
+  const save = async (id: number, youtubeId: string | null) => {
+    const now = new Date().toISOString()
+    await payload.update({
+      collection: 'picks',
+      id,
+      overrideAccess: true,
+      data: youtubeId ? { youtubeId, youtubeCheckedAt: now } : { youtubeCheckedAt: now },
+    })
+  }
+  const uploadsFor = async (channels: Map<string, string>) => {
+    const out: Upload[] = []
+    for (const [cid, title] of channels) {
+      if (!uploadsCache.has(cid)) uploadsCache.set(cid, await uploadsOf(cid, title, key, take))
+      out.push(...uploadsCache.get(cid)!)
+    }
+    return out
+  }
+  // 곡들을 영상 목록에 맞춰 보고, 맞은 곡은 저장 · 남은 곡을 돌려줘요
+  const matchAll = async (artist: string, songs: Record<string, unknown>[], uploads: Upload[]) => {
+    if (!uploads.length) return songs
+    const left: Record<string, unknown>[] = []
+    for (let i = 0; i < songs.length; i += 4) {
+      const batch = songs.slice(i, i + 4)
+      const ids = await Promise.all(
+        batch.map((r) =>
+          matchSong({ track: String(r.track || ''), artist, spotify: String(r.spotify_url || '') }, uploads, key, take),
+        ),
+      )
+      for (let k = 0; k < batch.length; k++) {
+        if (ids[k]) {
+          found++
+          tried++
+          await save(Number(batch[k].id), ids[k])
+        } else left.push(batch[k])
+      }
+    }
+    return left
+  }
+
   try {
     for (const artist of order) {
       if (Date.now() - started > budgetMs) {
         stop = 'time'
         break
       }
-      const songs = byArtist.get(artist)!
-      let channels = new Map<string, string>()
+      let songs = byArtist.get(artist)!
+      const seen = new Set<string>()
       if (known.has(artist)) {
         const ch = await channelsOf(known.get(artist)!, key, take)
+        const channels = new Map<string, string>()
         for (const v of ch.values()) channels.set(v.channelId, v.channelTitle)
-      } else {
-        if (searches >= searchArtists) continue
+        for (const c of channels.keys()) seen.add(c)
+        songs = await matchAll(artist, songs, await uploadsFor(channels))
+      }
+      if (!known.has(artist) && searches >= searchArtists) continue
+      if (songs.length && searches >= searchArtists) {
+        // 오늘 검색 차례가 끝났어요. 남은 곡이 1~2곡이면 확인 표시(곡별 검색이 맡아요),
+        // 3곡 이상이면 다음 날 「아티스트 topic」 검색 차례를 기다려요
+        if (songs.length < 3)
+          for (const r of songs) {
+            tried++
+            await save(Number(r.id), null)
+          }
+        artists++
+        continue
+      }
+      if (songs.length) {
         searches++
-        const found0 = await searchArtistChannels(artist, key, payload)
-        if (found0 === null) {
+        const res = await searchArtistChannels(artist, key, payload)
+        if (res === null) {
           stop = 'quota'
           break
         }
-        channels = found0
-      }
-      const uploads: Upload[] = []
-      for (const [cid, title] of channels) {
-        if (!uploadsCache.has(cid)) uploadsCache.set(cid, await uploadsOf(cid, title, key, take))
-        uploads.push(...uploadsCache.get(cid)!)
-      }
-      artists++
-      // 한 아티스트 곡들은 네 곡씩 동시에
-      for (let i = 0; i < songs.length; i += 4) {
-        const batch = songs.slice(i, i + 4)
-        const ids = await Promise.all(
-          batch.map((r) =>
-            uploads.length
-              ? matchSong(
-                  { track: String(r.track || ''), artist, spotify: String(r.spotify_url || '') },
-                  uploads,
-                  key,
-                  take,
-                )
-              : Promise.resolve(null),
-          ),
-        )
-        for (let k = 0; k < batch.length; k++) {
+        for (const c of seen) res.delete(c)
+        songs = await matchAll(artist, songs, await uploadsFor(res))
+        // 검색까지 했는데 남은 곡: 이 아티스트 채널엔 없어요 → 확인 표시 (곡별 검색이 따로 한 번 더 찾아봐요)
+        for (const r of songs) {
           tried++
-          const now = new Date().toISOString()
-          const data = ids[k] ? { youtubeId: ids[k], youtubeCheckedAt: now } : { youtubeCheckedAt: now }
-          if (ids[k]) found++
-          await payload.update({ collection: 'picks', id: Number(batch[k].id), overrideAccess: true, data })
+          await save(Number(r.id), null)
         }
       }
+      artists++
     }
   } catch (e) {
     stop = String((e as Error).message || 'error')
