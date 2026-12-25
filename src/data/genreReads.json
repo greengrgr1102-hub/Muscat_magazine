@@ -1,0 +1,650 @@
+{
+  "shoegaze": {
+    "listen": [
+      "b34c97fed869ed66e0bcac0b",
+      "2034cd95baac59bc9ddb5fb2",
+      "fc67b2b3b7a2282fbdbc3842",
+      "504952ad2f35c23ad660cd0f",
+      "183b3bf74fbc15e35601ee10"
+    ],
+    "sources": [
+      {
+        "name": "Wikipedia: Shoegaze",
+        "url": "https://en.wikipedia.org/wiki/Shoegaze"
+      },
+      {
+        "name": "The Quietus: Moose — …XYZ",
+        "url": "https://thequietus.com/?p=2825"
+      },
+      {
+        "name": "HuffPost: 앤디 로스의 회고",
+        "url": "https://huffingtonpost.co.uk/entry/shoegaze_b_9892330"
+      },
+      {
+        "name": "Tape Op: My Bloody Valentine",
+        "url": "https://new.tapeop.com/interviews/26/my-bloody-valentine-2"
+      },
+      {
+        "name": "Wikipedia: Loveless",
+        "url": "https://en.wikipedia.org/wiki/Loveless_(album)"
+      },
+      {
+        "name": "Loud And Quiet: 슬로다이브 재결성 인터뷰",
+        "url": "https://loudandquiet.com/interview/slowdives-first-extensive-interview-since-split-1995"
+      },
+      {
+        "name": "Drowned in Sound: 2014년 런던 공연",
+        "url": "https://drownedinsound.com/news/4147778"
+      },
+      {
+        "name": "Wikipedia: To See the Next Part of the Dream",
+        "url": "https://en.wikipedia.org/wiki/To_See_the_Next_Part_of_the_Dream"
+      },
+      {
+        "name": "Fender: 케빈 실즈 인터뷰",
+        "url": "https://www.fender.com/articles/fender-performances/my-bloody-valentines-kevin-shields-on-the-jazzmaster-and-his-iconic-albums"
+      },
+      {
+        "name": "Jellybones: 파란노을 인터뷰",
+        "url": "https://jellybones.net/interviews/parannoul"
+      },
+      {
+        "name": "NME: 슬로다이브 깜짝 공연",
+        "url": "https://www.nme.com/news/music/slowdive-5-1239373"
+      },
+      {
+        "name": "Guitar World: 마이 블러디 발렌타인의 기타",
+        "url": "https://www.guitarworld.com/features/5-ways-my-bloody-valentine-changed-the-sound-of-guitar-playing-forever"
+      }
+    ],
+    "text": {
+      "ko": {
+        "title": "가사를 못 외운 남자",
+        "short": "슈게이징. 80년대 말 영국에서 기타 노이즈와 리버브를 벽처럼 쌓고 보컬을 그 안에 묻은 록.",
+        "body": [
+          "1991년 3월 15일, 런던 뉴크로스의 공연장 더 베뉴. 러시(Lush)의 공연에 앞서 신인 밴드 무스(Moose)가 무대에 섰다. 보컬 러셀 예이츠는 공연 내내 바닥만 봤다. 객석에 있던 음반사 대표 앤디 로스가 신발만 쳐다보는 애들이라고 농담을 했다.",
+          "나중에 무스의 기타리스트가 이유를 밝혔다. 예이츠가 가사를 못 외워서 바닥에 놓은 종이를 읽고 있었다고 한다.",
+          "*",
+          "두 달 뒤 음악지 NME가 슬로다이브(Slowdive)의 새 음반 소식에 이 별명을 썼고, 그대로 장르 이름이 됐다. 원래 놀리는 말이라 그렇게 불린 밴드들은 대체로 싫어했다.",
+          "기타리스트들이 바닥을 본 데는 다른 이유도 있었다. 발밑에 이펙터를 잔뜩 깔아 놓고 연주하는 내내 밟아야 했다.",
+          "이 장르에서 가장 자주 불려 나오는 앨범은 마이 블러디 발렌타인(My Bloody Valentine)의 〈Loveless〉다. 1989년 2월에 녹음을 시작해 1991년 9월에 끝냈다. 스튜디오를 여러 번 옮겼는데, 하루 써 보고 안 맞는다며 나온 곳도 있었다.",
+          "기타를 친 케빈 실즈는 음을 떨리게 하는 막대를 손에 쥔 채 코드를 쳤다. 그래서 코드가 울릴 때마다 음이 조금 휘었다가 돌아온다. 테이프가 늘어난 소리와 비슷하다. 실즈의 말로는 우연히 찾은 주법이다. 빌린 기타의 막대가 유난히 높게 달려 있었고, 그걸 쥐고 빠르게 치다 보니 그 소리가 났다. 하루 오후에 벌어진 일이라고 한다. 많은 사람이 기타를 수십 겹 쌓은 소리로 짐작했지만, 이 막대와 리버스 리버브가 큰 몫을 했다. 리버스 리버브는 울림이 거꾸로 부풀어 오르는 효과다.",
+          ">처음이라면 〈Loveless〉의 첫 곡 ‘Only Shallow’를 볼륨을 조금 올려서.",
+          "가사는 잘 안 들린다. 보컬을 기타와 비슷한 크기로 섞어 놓아서 영어가 모국어인 사람도 놓친다. 못 알아들어도 괜찮으니 기타 소리부터 들으면 된다.",
+          "비슷한 말로 드림팝이 있다. 갤럭시 500의 딘 웨어햄은 슈게이징이 소리로 밀어붙이는 쪽이고, 드림팝은 멜로디가 들어갈 자리를 더 남겨 둔다고 설명했다. 실제로는 한 밴드가 두 이름으로 다 불리는 일이 흔하다. 머스캣에서도 양문학과 TRPP에는 두 장르가 같이 붙어 있다.",
+          "*",
+          "〈Loveless〉는 영국 앨범 차트 24위까지 올랐다. 같은 해 가을에 너바나의 〈Nevermind〉가 나왔고, 몇 년 뒤에는 브릿팝이 영국을 휩쓸었다. 3월의 그 공연에서 무스와 함께 오프닝을 맡았던 밴드가 블러(Blur)였다.",
+          "별명이 처음 지면에 실릴 때 이름이 나온 슬로다이브는 유난히 고생했다. 초기 EP 세 장은 음악지 멜로디 메이커가 연달아 이주의 싱글로 뽑았다. 그런데 1993년에 2집 〈Souvlaki〉가 나오자 같은 잡지의 평론가가 이 앨범을 다시 듣느니 죽을 가득 채운 욕조에 빠지는 편이 낫다고 썼다.",
+          "1995년 2월에 3집 〈Pygmalion〉이 나왔고, 일주일 뒤 소속사 크리에이션이 계약을 끊었다. 크리에이션은 당시 오아시스로 한창 잘나가던 회사다. 슬로다이브는 얼마 안 가 해체했다.",
+          "2000년대 들어 인터넷으로 옛날 음반을 찾아 듣던 사람들이 슈게이징을 다시 꺼냈다. 〈Souvlaki〉는 이제 장르를 대표하는 앨범으로 꼽힌다. 슬로다이브는 2014년 스페인의 음악 축제 프리마베라 사운드에서 제안을 받고 다시 모였다. 5월에 런던의 작은 바에서 깜짝 공연을 했고, 다음 날 공식 재결성 공연을 열었다. 공식 공연은 표가 3분도 안 돼 매진됐다. 2017년에는 22년 만에 새 앨범을 냈다.",
+          "일본에서는 1997년에 싱글로 데뷔한 Supercar가 이듬해 첫 앨범 [[〈Three Out Change!!〉|fc67b2b3b7a2282fbdbc3842]]를 냈다. 요즘 팀으로는 [[양문학|2034cd95baac59bc9ddb5fb2]]과 [[kurayamisaka|189a09a5e2020fdac951ea0d]]가 있다.",
+          "*",
+          "한국에서는 1997년에 잠(zzzaam)이 나왔다. 크라잉넛과 노브레인이 공연하던 홍대 클럽 드럭 출신이다. 2004년 이후 활동을 멈췄다가 2024년에 20년 만의 새 앨범 〈빛나〉를 냈다.",
+          "2021년 2월에는 서울의 1인 프로젝트 파란노을이 〈To See the Next Part of the Dream〉을 밴드캠프에 올렸다. 기타와 드럼도 컴퓨터의 가상 악기로 만들었다. 자기소개는 방에서 음악을 만드는 학생이라는 말이 거의 전부였다. 처음에는 반응이 없다가 음악 커뮤니티 레이트 유어 뮤직에서 퍼졌고, 한 달 뒤 피치포크에 리뷰가 실렸다.",
+          "2024년 3월 9일, 슬로다이브가 서울에서 첫 단독 공연을 했다. 그날 오프닝을 맡은 사람이 파란노을이었다. 건반 앞에 앉아 30분 동안 다섯 곡을 불렀다."
+        ],
+        "listen": [
+          "처음이라면 여기부터. 서울에서 온 슈게이징.",
+          "노래가 비교적 또렷하게 들린다. 시끄러운 게 걱정이면 여기부터.",
+          "일본 밴드 Supercar의 첫 앨범.",
+          "오래 활동한 한국 밴드의 최근작.",
+          "밴드 이름에 슈게이저가 들어간다."
+        ]
+      },
+      "en": {
+        "title": "The Singer Who Forgot His Lyrics",
+        "short": "Rock from late-’80s Britain that piles guitar noise and reverb into a wall and buries the vocals inside it.",
+        "body": [
+          "March 15, 1991. The Venue, New Cross, London. Before Lush came on, a new band called Moose played. Their singer, Russell Yates, stared at the floor for the whole set. Andy Ross, who ran a record label, was in the crowd, and he joked that they were a bunch of shoegazers.",
+          "Moose’s guitarist later explained why. Yates couldn’t remember the words, so he was reading them off sheets of paper on the floor.",
+          "*",
+          "Two months later the music weekly NME used the nickname in a news item about Slowdive’s new record, and it stuck as the name of a genre. It had started as an insult, and most of the bands who got called it hated it.",
+          "The guitarists had another reason to look down. The floor in front of them was covered in effects pedals, and they had to keep stepping on them all through the song.",
+          "The album that comes up most often in this genre is My Bloody Valentine’s Loveless. Recording began in February 1989 and finished in September 1991. The band kept changing studios, and left some of them after a single day because they didn’t feel right.",
+          "Kevin Shields strummed his chords while holding on to the tremolo arm, the metal bar that bends the pitch. Each chord sags slightly and then comes back, a bit like a stretched tape. Shields says he found it by accident. The arm on a borrowed guitar happened to be set unusually high, he held it while strumming fast, and there was the sound. It all happened in one afternoon, he says. Many listeners assumed they were hearing dozens of guitars stacked up, but much of it came from that bar and from reverse reverb, an effect that makes the echo swell up backwards.",
+          ">New to it? Start with “Only Shallow,” the first song on Loveless, and turn it up a little.",
+          "You won’t catch many of the words. The voice is mixed about as loud as the guitars, so even native English speakers miss them. That’s fine. Listen to the guitars first.",
+          "Dream pop is a close neighbor. Dean Wareham of Galaxie 500 has said that shoegaze comes at you with sheer sound, while dream pop leaves more room for melody. In practice plenty of bands get called both. On Muscat, Hitsujibungaku and TRPP are tagged with both.",
+          "*",
+          "Loveless reached No. 24 on the UK album chart. Nirvana’s Nevermind came out that same autumn, and a few years later Britpop took over Britain. The other opening act at that March show, alongside Moose, was Blur.",
+          "Slowdive, the band in the news item where the nickname first saw print, had an especially hard time. The weekly Melody Maker made each of their first three EPs its Single of the Week. Then their second album, Souvlaki, came out in 1993, and a critic at the same paper wrote that he would rather drown in a bath of porridge than hear it again.",
+          "Their third album, Pygmalion, came out in February 1995. A week later their label, Creation, dropped them. Creation was doing very well at the time with Oasis. Slowdive soon split up.",
+          "In the 2000s, people digging through old records online brought shoegaze back, and Souvlaki is now counted among the genre’s best albums. In 2014 the Spanish festival Primavera Sound asked Slowdive to play, and they got back together. That May they played a surprise set in a small London bar, then their official comeback show the next night. Tickets for the official one had sold out in under three minutes. In 2017 they released their first album in 22 years.",
+          "In Japan, Supercar debuted with a single in 1997 and released their first album, [[Three Out Change!!|fc67b2b3b7a2282fbdbc3842]], the following year. Among newer bands there are [[Hitsujibungaku|2034cd95baac59bc9ddb5fb2]] and [[kurayamisaka|189a09a5e2020fdac951ea0d]].",
+          "*",
+          "In Korea, zzzaam appeared in 1997. They came out of Drug, a club in Seoul’s Hongdae area where punk bands like Crying Nut and No Brain played. They went quiet after 2004, then returned in 2024 with Shine, their first album in 20 years.",
+          "In February 2021, a one-person project from Seoul called Parannoul put To See the Next Part of the Dream on Bandcamp. Even the guitars and drums were made with virtual instruments on a computer. The bio said little more than that this was a student making music in a bedroom. Nobody noticed at first. Then it spread through the music community Rate Your Music, and a month later Pitchfork ran a review.",
+          "On March 9, 2024, Slowdive played their first headline show in Seoul. The opening act that night was Parannoul, who sat at a keyboard and sang five songs in 30 minutes."
+        ],
+        "listen": [
+          "If you’re new, start here. Shoegaze from Seoul.",
+          "The vocals are fairly clear. A good way in if noise worries you.",
+          "The first album by the Japanese band Supercar.",
+          "A recent record from a long-running Korean band.",
+          "They put “shoegazer” right in the band name."
+        ]
+      },
+      "ja": {
+        "title": "歌詞を覚えられなかった男",
+        "short": "80年代末のイギリスで生まれた、ギターノイズとリバーブを壁のように積み上げ、その中にボーカルを埋めたロック。",
+        "body": [
+          "1991年3月15日、ロンドン・ニュークロスのライブハウス、ザ・ヴェニュー。ラッシュ（Lush）の前に、ムース（Moose）という新人バンドがステージに立った。ボーカルのラッセル・イェーツは、演奏のあいだずっと床を見ていた。客席にいたレーベル代表のアンディ・ロスが、靴ばかり見ている連中だと冗談を言った。",
+          "のちにムースのギタリストが理由を明かしている。イェーツは歌詞を覚えられず、床に置いた紙を読んでいたのだという。",
+          "*",
+          "2か月後、音楽紙NMEがスロウダイヴ（Slowdive）の新譜の記事でこのあだ名を使い、そのままジャンルの名前になった。もともとからかう言葉だったので、そう呼ばれたバンドはたいてい嫌がった。",
+          "ギタリストたちが床を見ていたのには、別の理由もあった。足元にエフェクターをずらりと並べ、演奏のあいだずっと踏み続けなければならなかった。",
+          "このジャンルでいちばんよく名前が挙がるアルバムは、マイ・ブラッディ・ヴァレンタイン（My Bloody Valentine）の『Loveless』だ。1989年2月に録音を始め、終わったのは1991年9月。スタジオを何度も移り、1日使っただけで合わないと出てしまったところもあった。",
+          "ギターのケヴィン・シールズは、音程を揺らすトレモロアームを握ったままコードを弾いた。だからコードが鳴るたびに音が少したわみ、また戻る。伸びたテープの音に似ている。本人によれば、偶然見つけた弾き方だという。借りたギターのアームがやけに高い位置についていて、それを握ったまま速く弾いていたらあの音が出た。ある日の午後に起きたことだそうだ。ギターを何十本も重ねた音だと思った人は多かったが、このアームとリバース・リバーブの働きが大きかった。リバース・リバーブは、響きが逆向きにふくらんでいく効果だ。",
+          ">はじめてなら『Loveless』の1曲目「Only Shallow」を、少しだけ音量を上げて。",
+          "歌詞はあまり聞き取れない。ボーカルがギターと同じくらいの大きさで混ぜてあるので、英語が母語の人でも聞き逃す。わからなくて大丈夫。まずギターの音から聴けばいい。",
+          "近い言葉にドリームポップがある。ギャラクシー500のディーン・ウェアハムは、シューゲイズは音で押してくるほうで、ドリームポップはメロディーの入る場所をもう少し残しておくと説明している。実際には、ひとつのバンドが両方の名前で呼ばれることも多い。Muscatでも、羊文学とTRPPには両方のジャンルがついている。",
+          "*",
+          "『Loveless』は全英アルバムチャートで24位まで上がった。同じ年の秋にニルヴァーナの『Nevermind』が出て、数年後にはブリットポップがイギリスを席巻する。3月のあのライブで、ムースと一緒にオープニングを務めていたバンドがブラー（Blur）だった。",
+          "あだ名がはじめて活字になった記事に名前の出たスロウダイヴは、とりわけ苦労した。初期のEP3枚は、音楽紙メロディ・メイカーが続けて「今週のシングル」に選んだ。ところが1993年にセカンド『Souvlaki』が出ると、同じ紙の評論家が、もう一度これを聴くくらいならおかゆを張った風呂で溺れるほうがましだと書いた。",
+          "1995年2月にサード『Pygmalion』が出て、その1週間後、所属レーベルのクリエイションが契約を切った。クリエイションは当時、オアシスで勢いに乗っていた会社だ。スロウダイヴはまもなく解散した。",
+          "2000年代に入ると、インターネットで昔のレコードを探して聴く人たちが、シューゲイズを再び引っぱり出した。『Souvlaki』は今ではジャンルを代表するアルバムに数えられている。スロウダイヴは2014年、スペインの音楽フェス、プリマヴェーラ・サウンドから声がかかって再結成した。5月にロンドンの小さなバーでサプライズ公演をして、翌日に正式な再結成ライブを開いた。正式なほうのチケットは3分もたたずに売り切れていた。2017年には22年ぶりの新作を出した。",
+          "日本では、1997年にシングルでデビューしたSUPERCARが、翌年にファーストアルバム[[『スリーアウトチェンジ』|fc67b2b3b7a2282fbdbc3842]]を出した。最近のバンドなら[[羊文学|2034cd95baac59bc9ddb5fb2]]と[[kurayamisaka|189a09a5e2020fdac951ea0d]]がいる。",
+          "*",
+          "韓国では1997年にzzzaam（チャム）が登場した。CRYING NUTやNo Brainが出ていたソウル・弘大（ホンデ）のクラブ「ドラッグ」の出身だ。2004年を最後に活動が止まり、2024年に20年ぶりの新作『shine』を出した。",
+          "2021年2月には、ソウルの一人プロジェクト、Parannoul（パランノウル）が『To See the Next Part of the Dream』をBandcampに上げた。ギターもドラムもパソコンの仮想楽器で作っている。自己紹介は、部屋で音楽を作っている学生だという一言がほとんどすべてだった。はじめは反応がなかったが、音楽コミュニティのRate Your Musicで広まり、1か月後にはピッチフォークにレビューが載った。",
+          "2024年3月9日、スロウダイヴがソウルではじめての単独公演を開いた。その日のオープニングを務めたのがParannoulだった。キーボードの前に座り、30分で5曲を歌った。"
+        ],
+        "listen": [
+          "はじめてならここから。ソウルのシューゲイズ。",
+          "歌が比較的はっきり聞こえる。うるさいのが心配なら、まずこれ。",
+          "SUPERCARのファーストアルバム。",
+          "長く活動する韓国のバンドの近作。",
+          "バンド名に「シューゲイザー」が入っている。"
+        ]
+      },
+      "zh-tw": {
+        "title": "記不住歌詞的主唱",
+        "short": "80年代末誕生於英國的搖滾：把吉他噪音和殘響疊成一道牆，再把人聲埋進去。",
+        "body": [
+          "1991年3月15日，倫敦新十字的演出場地 The Venue。在 Lush 上場之前，新樂團 Moose 先登台。主唱 Russell Yates 整場都盯著地板。台下的唱片公司老闆 Andy Ross 開玩笑說，這群人只會看自己的鞋子。",
+          "後來 Moose 的吉他手說出了原因：Yates 記不住歌詞，一直在讀放在地上的紙。",
+          "*",
+          "兩個月後，音樂週刊 NME 在 Slowdive 的新作消息裡用了這個綽號，它就這樣成了樂風的名字。這本來是句嘲笑的話，被這樣叫的樂團大多不喜歡。",
+          "吉他手低著頭還有另一個理由。他們腳邊擺滿了效果器，整首歌都得不停地踩。",
+          "談到這個樂風，最常被提起的專輯是 My Bloody Valentine 的《Loveless》。錄音從1989年2月開始，到1991年9月才結束。樂團換過好幾間錄音室，有的只用了一天就覺得不對而離開。",
+          "吉他手 Kevin Shields 刷和弦時，手裡一直握著能改變音高的搖桿。所以每次刷下去，音都會微微彎曲再彈回來，有點像被拉長的錄音帶。他說這是碰巧發現的彈法。借來的吉他搖桿裝得特別高，他握著它快速刷弦，就刷出了那個聲音。據說全發生在一個下午。很多人以為那是幾十層吉他疊出來的，其實這根搖桿和反向殘響出了很大的力。反向殘響是一種讓餘音倒著膨脹起來的效果。",
+          ">第一次聽的話，從《Loveless》的第一首〈Only Shallow〉開始，音量稍微開大一點。",
+          "歌詞不太聽得清楚。人聲混得和吉他差不多大聲，連英語母語者也會漏聽。聽不懂沒關係，先聽吉他就好。",
+          "和它很接近的還有夢幻流行（Dream Pop）。Galaxie 500 的 Dean Wareham 說過，瞪鞋是用聲音直接壓過來，夢幻流行則會多留一點空間給旋律。實際上，同一個樂團常常兩種名字都有人叫。在 Muscat 上，羊文學和 TRPP 也同時標了這兩個樂風。",
+          "*",
+          "《Loveless》在英國專輯榜最高來到第24名。同年秋天，Nirvana 發行了《Nevermind》，幾年後英式搖滾席捲英國。而3月那場演出裡，和 Moose 一起暖場的另一個樂團，正是 Blur。",
+          "綽號第一次印成鉛字時被點名的 Slowdive，日子特別難過。早期三張 EP 接連被音樂週刊 Melody Maker 選為當週單曲。可是1993年第二張專輯《Souvlaki》一出，同一份刊物的樂評人就寫道，與其再聽一次，他寧可淹死在裝滿燕麥粥的浴缸裡。",
+          "1995年2月，第三張專輯《Pygmalion》發行。一週後，唱片公司 Creation 就和他們解約了。當時的 Creation 正因為 Oasis 而風光。Slowdive 不久後解散。",
+          "進入2000年代，在網路上挖老唱片的人重新翻出了瞪鞋，《Souvlaki》如今被視為這個樂風的代表作。2014年，西班牙的 Primavera Sound 音樂節邀請 Slowdive 演出，他們因此重組。5月，他們先在倫敦一間小酒吧突襲演出，隔天舉行正式的復出演唱會。正式場的票不到三分鐘就賣完了。2017年，他們發行了睽違22年的新專輯。",
+          "在日本，1997年以單曲出道的 SUPERCAR，隔年推出首張專輯[[《Three Out Change!!》|fc67b2b3b7a2282fbdbc3842]]。近年的樂團則有[[羊文學|2034cd95baac59bc9ddb5fb2]]和[[kurayamisaka|189a09a5e2020fdac951ea0d]]。",
+          "*",
+          "在韓國，zzzaam 於1997年出現。他們出身首爾弘大的俱樂部 Drug，Crying Nut 和 No Brain 也在那裡演出。2004年之後他們停了下來，直到2024年才推出睽違20年的新專輯《shine》。",
+          "2021年2月，首爾的單人計畫 Parannoul（파란노을）把《To See the Next Part of the Dream》放上 Bandcamp。連吉他和鼓都是用電腦裡的虛擬樂器做的。自我介紹幾乎只有一句：在房間裡做音樂的學生。起初沒什麼人注意，後來在音樂社群 Rate Your Music 傳開，一個月後 Pitchfork 刊出了樂評。",
+          "2024年3月9日，Slowdive 在首爾舉行第一場專場演出。當天負責暖場的就是 Parannoul。他坐在鍵盤前，30分鐘唱了五首歌。"
+        ],
+        "listen": [
+          "第一次聽就從這張開始。來自首爾的瞪鞋。",
+          "歌聲相對清楚。怕吵的話先聽這張。",
+          "日本樂團 SUPERCAR 的首張專輯。",
+          "活動多年的韓國樂團近作。",
+          "團名裡就有 Shoegazer。"
+        ]
+      }
+    },
+    "albums": {
+      "b34c97fed869ed66e0bcac0b": {
+        "title": "Here to stay",
+        "artist": "TRPP",
+        "year": "2022"
+      },
+      "2034cd95baac59bc9ddb5fb2": {
+        "title": "12 hugs (like butterflies)",
+        "artist": "羊文学 (양문학)",
+        "year": "2023"
+      },
+      "fc67b2b3b7a2282fbdbc3842": {
+        "title": "Three Out Change!!",
+        "artist": "Supercar",
+        "year": "1998"
+      },
+      "504952ad2f35c23ad660cd0f": {
+        "title": "Bad Timing",
+        "artist": "Bye Bye Badman",
+        "year": "2025"
+      },
+      "183b3bf74fbc15e35601ee10": {
+        "title": "crystallize (remastered)",
+        "artist": "Tokyo Shoegazer",
+        "year": "2022"
+      },
+      "189a09a5e2020fdac951ea0d": {
+        "title": "kimi wo omotte iru",
+        "artist": "kurayamisaka",
+        "year": "2022"
+      }
+    }
+  },
+  "slowcore": {
+    "listen": [
+      "dfed999f959177dfc4f33cdc",
+      "e91befd4ba6bab28b501c716",
+      "a1a7f053aca5381d7f4f94e0",
+      "ec56c2294e0b9e4d40e20ea6"
+    ],
+    "sources": [
+      {
+        "name": "The Quietus: Low 데뷔 25주년",
+        "url": "https://thequietus.com/?p=26020"
+      },
+      {
+        "name": "KEXP: 앨런 스파호크 인터뷰",
+        "url": "https://kexp.org/read/2017/6/7/feelin-minnesota-exclusive-interview-with-alan-sparhawk-of-low/"
+      },
+      {
+        "name": "Miami New Times: Slow and Low",
+        "url": "https://www.miaminewtimes.com/music/slow-and-low-6354655/"
+      },
+      {
+        "name": "Wikipedia: Sun Kil Moon",
+        "url": "https://en.wikipedia.org/wiki/Sun_Kil_Moon"
+      },
+      {
+        "name": "Uncut: 로우 인터뷰",
+        "url": "https://uncut.co.uk/?p=137820"
+      },
+      {
+        "name": "Walker Art Center: 27분짜리 공연",
+        "url": "https://www.walkerart.org/reader/drone-not-drones-behind-the-slogan-that-capped-lows-infamous-27-minute-set/"
+      },
+      {
+        "name": "Bandcamp Daily: 박수영",
+        "url": "https://daily.bandcamp.com/lists/sooyoung-park-album-list"
+      },
+      {
+        "name": "Wikipedia: Low",
+        "url": "https://en.wikipedia.org/wiki/Low_(band)"
+      },
+      {
+        "name": "Wikipedia: Galaxie 500",
+        "url": "https://en.wikipedia.org/wiki/Galaxie_500"
+      },
+      {
+        "name": "The Current: 로우 25주년",
+        "url": "https://www.thecurrent.org/episode/2019/08/07/low-25-years-in"
+      }
+    ],
+    "text": {
+      "ko": {
+        "title": "조용히 하면 화낼까?",
+        "short": "슬로코어. 90년대 미국 인디에서 느린 템포, 성긴 악기, 낮은 목소리로 우울을 오래 늘이는 음악에 붙은 이름.",
+        "body": [
+          "1993년 미국 미네소타주 덜루스. 앨런 스파호크는 밴드 연습을 하다가 베이시스트와 장난 같은 얘기를 했다. 다들 그런지를 듣는 동네 클럽에서 아주 느리고 조용한 곡을 연주하면 사람들이 어떻게 나올까. 스파호크는 나중에 인터뷰에서 짜증 나게 해 보고 싶었다고 말했다.",
+          "둘은 진짜로 밴드를 만들었다. 이름은 로우(Low). 드럼은 스파호크의 아내 미미 파커가 맡았다. 스네어, 심벌, 플로어탐을 하나씩만 놓고 거의 브러시로 쳤다.",
+          "*",
+          "스파호크는 브라이언 이노와 조이 디비전을 좋아했고, 악기를 최소한만 쓰고 싶었다고 한다. 크게 연주하는 건 쉬운 선택이라고도 했다.",
+          "처음에는 공연을 한 번만 해 볼 생각이었다. 다른 밴드들과 같이 서면 관객이 사오십 명쯤 됐는데, 그중 네다섯 명은 아주 좋아했고 나머지는 슬슬 자리를 떴다. 로우는 그걸로 충분했다고 한다.",
+          "클럽에서는 떠드는 손님이 많았다. 첫 곡이 시작되자마자 술을 사러 가는 사람도 있었다. 그럴 때 로우는 소리를 더 줄였다. 반대로 관객이 바닥에 앉아 조용히 듣는 공연도 있었다. 워낙 느려서 오래 서서 듣기가 힘들었다고 한다. 졸리다는 뜻으로 스노어코어(snorecore)라고 부르는 사람도 있었다.",
+          "슬로코어는 음과 음 사이가 길다. 기타를 한 번 치고 그 소리가 거의 사라질 때쯤 다음 음을 친다. 드럼도 띄엄띄엄 나온다. 3분짜리 팝에 익숙하면 처음 1분은 아직 시작을 안 한 것처럼 들린다.",
+          ">처음이라면 로우의 데뷔작 〈I Could Live in Hope〉(1994)를 틀어 놓고 설거지를 해 보자.",
+          "가사는 대체로 어둡고 목소리는 낮다. 집중해서 들으면 처지는 날도 있어서, 딴 일을 하면서 듣는 편이 잘 맞는 사람도 많을 것 같다.",
+          "*",
+          "정작 스파호크는 슬로코어라는 말을 싫어했다. 1998년 인터뷰에서 제일 촌스러운 이름으로 꼽으며 그 말이 싫다고 했다. 비슷한 시기의 코데인(Codeine), 레드 하우스 페인터스(Red House Painters), 베드헤드(Bedhead)도 같이 묶이지만, 활동한 도시도 영향받은 음악도 제각각이었다.",
+          "먼저 느리게 연주한 밴드로는 갤럭시 500(Galaxie 500)이 자주 꼽힌다. 1987년 미국 매사추세츠주 케임브리지에서 시작했고, 울림이 많은 소리로 느릿느릿 연주했다. 로우도 이 밴드의 영향을 받았다. 여기저기 돌린 데모 테이프 하나가 갤럭시 500의 프로듀서 크레이머에게 닿았고, 크레이머가 로우의 첫 앨범을 맡았다.",
+          "레드 하우스 페인터스의 마크 코즐렉은 2002년부터 선 킬 문(Sun Kil Moon)이라는 이름을 쓴다. 한국 권투 선수 문성길에서 따온 이름이다. 코즐렉은 권투 팬이고, 문성길은 두 체급에서 세계 챔피언을 했다. 첫 앨범에는 ‘Duk Koo Kim’이라는 곡도 있다. 1982년 세계 타이틀전 뒤에 숨진 김득구 선수 이야기다.",
+          "한국계 미국인이 이끈 밴드도 있다. 박수영이 노래하고 기타를 친 씸(Seam)이다. 1991년에 노스캐롤라이나에서 시작해 시카고로 옮겼다. 1995년에는 씸의 베이시스트 윌리엄 신 등과 함께 〈Ear of the Dragon〉을 기획했다. 아시아계 멤버가 있는 북미 인디 밴드들의 곡을 모은 앨범이다. 씸으로 한국 투어를 하면서 델리스파이스를 만났고, 델리스파이스 3집에 ‘Watermelon’이라는 곡을 보탰다. 씸의 마지막 투어는 2000년 한국이었다.",
+          "요즘 한국에서는 [[소실(Sosil)|e91befd4ba6bab28b501c716]]이 집에서 혼자 녹음하며 이쪽 음악을 한다. [[BrokenTeeth의 〈추락은 천천히〉|a1a7f053aca5381d7f4f94e0]]도 머스캣에서 같이 들을 수 있다. 처음 듣는 사람에게는 [[시가렛 애프터 섹스|dfed999f959177dfc4f33cdc]]가 편할 것이다. 드림팝으로 더 자주 불리지만 느린 속도와 낮은 목소리는 비슷하다.",
+          "*",
+          "로우는 이름이 알려진 뒤에도 관객을 곤란하게 했다. 2013년 6월 미니애폴리스의 야외 축제 록 더 가든에서 27분 동안 한 곡만 연주했다. 1996년 곡 ‘Do You Know How to Waltz?’였다. 앨범에서도 14분짜리인데 그걸 두 배 가까이 늘렸다. 새 앨범이 나온 해였는데 신곡은 하나도 하지 않았다. 끝나고 스파호크가 한 말은 “Drone, not drones” 한마디였다. 한 음을 길게 끄는 드론 음악과 폭격에 쓰는 무인기 드론을 겹친 말장난으로, 친구가 만든 스티커에서 가져왔다.",
+          "오랜 팬들은 좋아했지만 트위터에는 욕이 쏟아졌고, 로우를 욕하려고 만든 계정까지 생겼다. 밴드는 그 계정의 글을 직접 리트윗했다. 이듬해 미니애폴리스에서는 이 말을 제목으로 내건 28시간짜리 드론 공연이 열렸다.",
+          "2022년 봄, 영국 잡지 언컷에서 한 독자가 로우에게 물었다. 관객이 더 빠르고 크게 연주하라고 야유하는 걸 멈추기까지 얼마나 걸렸느냐고. 파커는 아직도 그럴 것 같다고 답했다. 그래도 단독 공연에 오는 관객은 대체로 친절했다고 덧붙였다. 파커는 그해 11월에 세상을 떠났다. 이듬해 스파호크는 로우가 파커와 함께 끝났다고 밝혔다."
+        ],
+        "listen": [
+          "슬로코어를 몰라도 들어 봤을 만한 밴드. 밤에 작게.",
+          "집에서 혼자 녹음한 느린 노래.",
+          "머스캣이 열 곡을 담은 앨범.",
+          "2025년에 나온 앨범."
+        ]
+      },
+      "en": {
+        "title": "Will They Get Mad If We Play Quietly?",
+        "short": "A name given to ’90s American indie music that draws out its gloom with slow tempos, sparse playing and low voices.",
+        "body": [
+          "Duluth, Minnesota, 1993. During band practice, Alan Sparhawk and his bassist started joking around. Everyone in the local clubs was into grunge. What would people do if a band got up and played something very slow and very quiet? Sparhawk later told an interviewer that they had wanted to annoy people.",
+          "The two of them really did start that band. They called it Low. Sparhawk’s wife, Mimi Parker, played drums, using just one snare, one cymbal and one floor tom, almost always with brushes.",
+          "*",
+          "Sparhawk liked Brian Eno and Joy Division and wanted to use as little as possible. Playing loud, he said, was the easy option.",
+          "At first they only planned to do one show. On bills with other bands there might be forty or fifty people. Four or five of them would really like it, and the rest would drift off. For Low, that was enough.",
+          "Clubs were full of people talking. Some headed for the bar as soon as the first song began. When that happened, Low turned down even further. At other shows the audience sat on the floor and listened in silence. The music was so slow that standing through it was hard. Some people called it “snorecore.”",
+          "Slowcore leaves long gaps between notes. The guitar plays once, and the next note comes when the first has almost died away. The drums are just as sparse. If you’re used to three-minute pop songs, the first minute can sound as if it hasn’t started yet.",
+          ">New to it? Put on Low’s debut, I Could Live in Hope (1994), and do the dishes.",
+          "The lyrics are mostly dark and the voices are low. Some days it can drag you down if you listen closely, so many people may find it works better while they’re doing something else.",
+          "*",
+          "Sparhawk himself disliked the word slowcore. In a 1998 interview he picked it as the cheesiest name for their music and said he hated it. Codeine, Red House Painters and Bedhead, from around the same time, get filed under it too, but they came from different cities and had different influences.",
+          "Galaxie 500 are often named as the band who slowed down first. They started in Cambridge, Massachusetts, in 1987 and played unhurried songs drenched in reverb. They were an influence on Low. One of the demo tapes Low sent around reached Kramer, Galaxie 500’s producer, and he produced Low’s first album.",
+          "Mark Kozelek of Red House Painters has used the name Sun Kil Moon since 2002. It comes from the Korean boxer Moon Sung-kil. Kozelek is a boxing fan, and Moon was a world champion in two weight classes. The first Sun Kil Moon album also has a song called “Duk Koo Kim,” about the Korean boxer who died after a world title fight in 1982.",
+          "There was also a band led by a Korean American. Sooyoung Park sang and played guitar in Seam, which began in North Carolina in 1991 and moved to Chicago. In 1995 he and others, including Seam’s bassist William Shin, organized Ear of the Dragon, a compilation of North American indie bands with Asian members. While touring Korea with Seam he met the band Deli Spice, and he gave them a song, “Watermelon,” for their third album. Seam’s last tour was in Korea in 2000.",
+          "In Korea today, [[Sosil|e91befd4ba6bab28b501c716]] makes this kind of music alone at home. You can also hear [[BrokenTeeth’s 추락은 천천히 (“Fall Slowly”)|a1a7f053aca5381d7f4f94e0]] on Muscat. If you’re new to all this, [[Cigarettes After Sex|dfed999f959177dfc4f33cdc]] may be the easiest start. They’re more often called dream pop, but the slow pace and low voice are similar.",
+          "*",
+          "Low kept putting audiences in a tough spot even after they were well known. In June 2013 they played Rock the Garden, an outdoor festival in Minneapolis, and spent all 27 minutes on one song: “Do You Know How to Waltz?” from 1996. It was already 14 minutes long on the album, and they nearly doubled it. They had a new album out that year and played nothing from it. All Sparhawk said at the end was “Drone, not drones.” It was a pun on drone music and military drones, taken from a friend’s sticker.",
+          "Longtime fans loved it, but Twitter filled up with abuse. Someone even opened an account just to curse at Low, and the band retweeted it. The next year, Minneapolis hosted a 28-hour drone concert named after the line.",
+          "In spring 2022, a reader of the British magazine Uncut asked Low how long it had taken before audiences stopped heckling them to play louder and faster. Parker said she thought they might still do it. She added that people at their own shows were mostly nice. Parker died that November. The following year, Sparhawk confirmed that Low had ended with her."
+        ],
+        "listen": [
+          "You may know this band even if you don’t know slowcore. At night, quietly.",
+          "Slow songs recorded alone at home.",
+          "Muscat has picked ten songs from this album.",
+          "An album from 2025."
+        ]
+      },
+      "ja": {
+        "title": "静かにやったら怒るかな？",
+        "short": "90年代アメリカのインディーで、遅いテンポ、まばらな楽器、低い声で憂鬱を長く引き延ばす音楽についた名前。",
+        "body": [
+          "1993年、アメリカ・ミネソタ州ダルース。バンドの練習中、アラン・スパーホークはベーシストと冗談まじりの話をした。みんながグランジを聴いている地元のクラブで、ものすごく遅くて静かな曲をやったら、客はどうするだろう。スパーホークはのちのインタビューで、いらいらさせてみたかったと話している。",
+          "ふたりは本当にバンドを作った。名前はロウ（Low）。ドラムはスパーホークの妻、ミミ・パーカーが担当した。スネア、シンバル、フロアタムをひとつずつだけ置き、ほとんどブラシで叩いた。",
+          "*",
+          "スパーホークはブライアン・イーノとジョイ・ディヴィジョンが好きで、楽器は最小限にしたかったという。大きな音で演奏するのは楽な選択だ、とも言っている。",
+          "はじめは一度だけライブをしてみるつもりだった。ほかのバンドと一緒に出ると客は4、50人ほどで、そのうち4、5人はとても気に入り、残りはぽつぽつと席を立った。ロウにはそれで十分だったそうだ。",
+          "クラブにはしゃべっている客が多かった。1曲目が始まったとたん、酒を買いに行く人もいた。そんなとき、ロウは音をさらに小さくした。反対に、客が床に座って静かに聴くライブもあった。あまりに遅いので、長く立って聴くのは大変だったらしい。眠くなるという意味で、スノアコア（snorecore）と呼ぶ人もいた。",
+          "スロウコアは音と音のあいだが長い。ギターを一度鳴らし、その音がほとんど消えるころに次の音を弾く。ドラムもまばらだ。3分のポップソングに慣れていると、最初の1分はまだ始まっていないように聞こえる。",
+          ">はじめてなら、ロウのデビュー作『I Could Live in Hope』（1994）をかけて皿洗いをしてみよう。",
+          "歌詞はだいたい暗く、声は低い。集中して聴くと気持ちが沈む日もあるので、何かをしながら聴くほうが合う人も多いと思う。",
+          "*",
+          "当のスパーホークは、スロウコアという言葉が嫌いだった。1998年のインタビューでは、いちばんダサい呼び名に挙げて、この言葉は嫌いだと言っている。同じころのコデイン（Codeine）、レッド・ハウス・ペインターズ（Red House Painters）、ベッドヘッド（Bedhead）も一緒にくくられるが、活動した街も影響を受けた音楽もばらばらだった。",
+          "先に遅く演奏したバンドとしては、ギャラクシー500（Galaxie 500）がよく挙がる。1987年にマサチューセッツ州ケンブリッジで始まり、響きの多い音でゆったり演奏した。ロウもこのバンドの影響を受けている。あちこちに送ったデモテープの1本がギャラクシー500のプロデューサー、クレイマーに届き、彼がロウのファーストアルバムを手がけた。",
+          "レッド・ハウス・ペインターズのマーク・コズレックは、2002年からサン・キル・ムーン（Sun Kil Moon）を名乗っている。韓国のボクサー、文成吉（ムン・ソンギル）からとった名前だ。コズレックはボクシング好きで、文成吉は2階級で世界王者になった選手である。最初のアルバムには「Duk Koo Kim」という曲もある。1982年の世界タイトルマッチのあとに亡くなった金得九（キム・ドゥック）の話だ。",
+          "韓国系アメリカ人が率いたバンドもある。パク・スヨンが歌とギターを担当したシーム（Seam）だ。1991年にノースカロライナで始まり、シカゴに移った。1995年には、シームのベーシスト、ウィリアム・シンらと一緒に『Ear of the Dragon』を企画した。アジア系メンバーのいる北米のインディーバンドの曲を集めたアルバムだ。シームで韓国をツアーしたときにDELISPICEと出会い、彼らの3作目に「Watermelon」という曲を提供した。シームの最後のツアーは2000年の韓国だった。",
+          "いまの韓国では、[[Sosil（ソシル）|e91befd4ba6bab28b501c716]]が家でひとり録音しながら、こうした音楽を作っている。[[BrokenTeethの『추락은 천천히』（墜落はゆっくりと）|a1a7f053aca5381d7f4f94e0]]もMuscatで一緒に聴ける。はじめての人には[[シガレッツ・アフター・セックス|dfed999f959177dfc4f33cdc]]が聴きやすいだろう。ドリームポップと呼ばれることのほうが多いが、遅さと低い声は似ている。",
+          "*",
+          "ロウは名前が知られてからも客を困らせた。2013年6月、ミネアポリスの野外フェス、ロック・ザ・ガーデンで、27分間ずっと1曲だけを演奏した。1996年の「Do You Know How to Waltz?」だ。アルバムでも14分ある曲を、倍近くに延ばした。新作が出た年だったのに、新曲はひとつもやらなかった。終わってスパーホークが言ったのは「Drone, not drones」のひとことだけ。音を長く伸ばすドローン音楽と、爆撃に使う無人機のドローンをかけた言葉遊びで、友人が作ったステッカーから借りたものだ。",
+          "昔からのファンは喜んだが、ツイッターには悪口があふれ、ロウをののしるためのアカウントまでできた。バンドはその投稿を自分たちでリツイートした。翌年ミネアポリスでは、この言葉をタイトルにした28時間のドローン公演が開かれた。",
+          "2022年の春、イギリスの雑誌アンカットで、読者がロウに質問した。もっと大きく速くやれという野次がやむまで、どのくらいかかったか。パーカーは、いまでも言われるかもしれないと答えた。それでも、自分たちの公演に来る客はたいてい親切だったと付け加えている。パーカーはその年の11月に亡くなった。翌年、スパーホークは、ロウはパーカーとともに終わったと明らかにした。"
+        ],
+        "listen": [
+          "スロウコアを知らなくても、聴いたことがあるかもしれないバンド。夜に、小さな音で。",
+          "家でひとり録音した、ゆっくりした歌。",
+          "Muscatが10曲を選んだアルバム。",
+          "2025年に出たアルバム。"
+        ]
+      },
+      "zh-tw": {
+        "title": "小聲演奏，他們會生氣嗎？",
+        "short": "90年代美國獨立音樂中，用緩慢的速度、稀疏的樂器和低沉的嗓音把憂鬱拉得很長的音樂。",
+        "body": [
+          "1993年，美國明尼蘇達州德盧斯。樂團練習時，Alan Sparhawk 和貝斯手半開玩笑地聊了起來。當地俱樂部的人都在聽油漬搖滾，如果上台演奏又慢又安靜的歌，大家會有什麼反應？Sparhawk 後來受訪時說，當時就是想惹人煩。",
+          "兩個人真的組了這個團，取名 Low。鼓手是 Sparhawk 的妻子 Mimi Parker。她只擺一個小鼓、一片銅鈸、一個落地鼓，幾乎都用鼓刷演奏。",
+          "*",
+          "Sparhawk 喜歡 Brian Eno 和 Joy Division，想把樂器減到最少。他也說過，大聲演奏是比較輕鬆的選擇。",
+          "起初他們只打算演一場。和其他樂團同台時，台下大約四五十人，其中四五個人非常喜歡，其他人慢慢走開。對 Low 來說，這樣就夠了。",
+          "俱樂部裡聊天的客人很多，有人第一首歌一開始就去買酒。遇到這種情況，Low 會把音量再調小。相反地，也有觀眾坐在地板上安靜聽完的演出。音樂實在太慢，站久了很吃力。還有人說聽了想睡，叫它 snorecore（打呼核）。",
+          "慢核的音和音之間隔得很長。吉他彈一下，等聲音快要消失了才彈下一個音，鼓也稀稀落落。習慣三分鐘流行歌的人，會覺得前一分鐘好像還沒開始。",
+          ">第一次聽的話，放 Low 的首張專輯《I Could Live in Hope》（1994），然後去洗碗。",
+          "歌詞大多灰暗，聲音也低。有些日子專心聽會讓人心情低落，所以邊做別的事邊聽，可能更適合很多人。",
+          "*",
+          "Sparhawk 本人其實討厭慢核這個詞。1998年受訪時，他說這是最俗氣的稱呼，也說自己討厭這個詞。同時期的 Codeine、Red House Painters、Bedhead 也常被歸在一起，但他們來自不同城市，受到的影響也各不相同。",
+          "更早放慢速度的樂團，常被提到的是 Galaxie 500。他們1987年在美國麻州劍橋成軍，用充滿殘響的聲音慢慢演奏。Low 也受到他們影響。Low 四處寄出的試聽帶，有一捲到了 Galaxie 500 的製作人 Kramer 手上，他便製作了 Low 的首張專輯。",
+          "Red House Painters 的 Mark Kozelek 從2002年起使用 Sun Kil Moon 這個名字，取自韓國拳擊手文成吉。Kozelek 是拳擊迷，文成吉則是兩個量級的世界冠軍。第一張專輯裡還有一首〈Duk Koo Kim〉，寫的是1982年世界冠軍戰後去世的韓國拳擊手金得九。",
+          "也有由韓裔美國人帶領的樂團，就是朴秀英（Sooyoung Park）擔任主唱與吉他手的 Seam。樂團1991年在北卡羅來納成軍，後來搬到芝加哥。1995年，他和 Seam 的貝斯手 William Shin 等人一起企劃了《Ear of the Dragon》，收錄有亞裔成員的北美獨立樂團作品。Seam 在韓國巡演時，他認識了 Deli Spice，並為對方的第三張專輯提供了一首〈Watermelon〉。Seam 的最後一次巡演，是2000年在韓國。",
+          "現在的韓國，[[Sosil（소실）|e91befd4ba6bab28b501c716]]一個人在家錄製這類音樂。在 Muscat 上也能聽到[[BrokenTeeth 的《추락은 천천히》（慢慢墜落）|a1a7f053aca5381d7f4f94e0]]。第一次聽的人，從 [[Cigarettes After Sex|dfed999f959177dfc4f33cdc]] 開始可能比較容易。他們更常被稱為夢幻流行，但緩慢的速度和低沉的聲音很相近。",
+          "*",
+          "成名之後，Low 還是會讓觀眾為難。2013年6月，他們在明尼亞波利斯的戶外音樂節 Rock the Garden 上，27分鐘只演奏一首歌，1996年的〈Do You Know How to Waltz?〉。專輯版本已經有14分鐘，他們又拉長了將近一倍。那年他們剛出新專輯，卻一首新歌都沒演。結束時 Sparhawk 只說了一句「Drone, not drones」。這是雙關語，一邊是把音拉得很長的 drone 音樂，一邊是用來轟炸的無人機，出自朋友做的貼紙。",
+          "老歌迷很喜歡，推特上卻罵聲一片，甚至有人專門開帳號來罵 Low，樂團還親自轉推了那則貼文。隔年，明尼亞波利斯辦了一場以這句話為名、長達28小時的 drone 演出。",
+          "2022年春天，英國雜誌 Uncut 的一位讀者問 Low：過了多久，觀眾才不再喊著要你們彈大聲一點、快一點？Parker 說，他們現在可能還是會這樣喊。她又補充，來看自己專場的觀眾大多很友善。Parker 在那年11月去世。隔年，Sparhawk 表示 Low 已隨著她一起結束。"
+        ],
+        "listen": [
+          "就算不認識慢核，也可能聽過這個樂團。適合夜裡小聲聽。",
+          "一個人在家錄下的慢歌。",
+          "Muscat 收錄了其中十首歌的專輯。",
+          "2025年發行的專輯。"
+        ]
+      }
+    },
+    "albums": {
+      "dfed999f959177dfc4f33cdc": {
+        "title": "Cigarettes After Sex",
+        "artist": "Cigarettes After Sex",
+        "year": "2017"
+      },
+      "e91befd4ba6bab28b501c716": {
+        "title": "몽상은나의조랑말",
+        "artist": "Sosil",
+        "year": "2025"
+      },
+      "a1a7f053aca5381d7f4f94e0": {
+        "title": "추락은 천천히",
+        "artist": "BrokenTeeth",
+        "year": "2023"
+      },
+      "ec56c2294e0b9e4d40e20ea6": {
+        "title": "shion",
+        "artist": "Yukiguni",
+        "year": "2025"
+      }
+    }
+  },
+  "city-pop": {
+    "listen": [
+      "87828495cbe9ed95f3fee3f6",
+      "cfd93d36fe2365f9436587d1",
+      "af12a920f8a4256f4fe32d35",
+      "fb8b07d29db0c456d7449e14",
+      "7ad9d9466c4538f9ec154064"
+    ],
+    "sources": [
+      {
+        "name": "Wikipedia: Plastic Love",
+        "url": "https://en.wikipedia.org/wiki/Plastic_Love"
+      },
+      {
+        "name": "Kotaku: 사진과 영상 이야기",
+        "url": "https://kotaku.com/decades-later-mariya-takeuchi-s-plastic-love-is-a-top-1848081072"
+      },
+      {
+        "name": "Mixmag Asia: 86위에서 톱 10까지",
+        "url": "https://mixmag.asia/read/mariya-takeuchis-plastic-love-reaches-the-top-10-japan-local"
+      },
+      {
+        "name": "코리아타임스: 유키카 〈서울여자〉",
+        "url": "https://www.koreatimes.co.kr/www/art/2020/08/732_295046.html"
+      },
+      {
+        "name": "Highsnobiety: 재발매 음반",
+        "url": "https://www.highsnobiety.com/p/plastic-love-reissue"
+      },
+      {
+        "name": "Wikipedia: Soul Lady",
+        "url": "https://en.wikipedia.org/wiki/Soul_Lady"
+      },
+      {
+        "name": "서울신문: 김현철 인터뷰",
+        "url": "https://m.seoul.co.kr/news/2019/05/21/20190521024003"
+      },
+      {
+        "name": "Japan Times: 마쓰바라 미키와 틱톡",
+        "url": "https://www.japantimes.co.jp/culture/2021/03/11/music/tiktok-miki-matsubara"
+      },
+      {
+        "name": "Hypebeast: 5억 회",
+        "url": "https://hypebeast.com/2026/7/miki-matsubara-city-pop-classic-mayonaka-no-doorstay-with-me-surpasses-500-million-spotify-streams"
+      },
+      {
+        "name": "Tokyo Weekender: 시티팝 안내",
+        "url": "https://www.tokyoweekender.com/2020/07/a-complete-guide-to-city-pop/"
+      },
+      {
+        "name": "Wikipedia: A Long Vacation",
+        "url": "https://en.wikipedia.org/wiki/A_Long_Vacation"
+      },
+      {
+        "name": "Wikipedia: Mayonaka no Door",
+        "url": "https://en.wikipedia.org/wiki/Mayonaka_no_Door"
+      },
+      {
+        "name": "Wikipedia: Night Tempo",
+        "url": "https://en.wikipedia.org/wiki/Night_Tempo"
+      },
+      {
+        "name": "노컷뉴스: 김현철 인터뷰",
+        "url": "https://www.nocutnews.co.kr/news/5160377"
+      },
+      {
+        "name": "Wikipedia: Mignonne",
+        "url": "https://en.wikipedia.org/wiki/Mignonne_(album)"
+      }
+    ],
+    "text": {
+      "ko": {
+        "title": "86위였던 노래",
+        "short": "시티팝. 70년대 중반~80년대 일본에서 AOR·퓨전 재즈·펑크·디스코를 일본어 팝으로 소화한 도회적인 팝.",
+        "body": [
+          "2017년 7월 5일, 유튜브에 8분짜리 노래가 올라왔다. 썸네일은 웃고 있는 여자의 흑백 사진, 제목은 다케우치 마리야의 ‘Plastic Love’. 얼마 안 가 이 영상이 전 세계 사람들의 추천 목록에 뜨기 시작했다. 왜 이 노래가 뽑혔는지는 아직도 밝혀지지 않았다.",
+          "1985년 싱글로 나왔을 때는 일본 차트 86위였고, 판매량은 1만 장 안팎이었다. 정작 이 노래가 실린 앨범 〈VARIETY〉는 1984년에 1위를 했다. 앨범은 잘됐는데 이 곡만 묻힌 것이다. 유튜브 조회수는 2021년 초에 5천만을 넘겼다.",
+          "*",
+          "썸네일 사진은 다른 싱글의 표지다. 1980년에 나온 ‘Sweetest Music’이고, 로스앤젤레스의 사진가 앨런 레번슨이 찍었다. 자기 사진이 허락 없이 쓰인 걸 안 레번슨이 신고해서 영상이 한동안 내려갔다. 레번슨은 사진가 이름을 적는 조건으로 신고를 거뒀다. 2021년에 다시 나온 ‘Plastic Love’ 음반은 아예 이 사진을 표지로 썼고, 일본 차트 5위로 들어왔다.",
+          "가사는 실연한 뒤로 연애를 게임처럼 하는 사람의 이야기다. 반주만 들으면 그런 내용인 줄 모른다. 베이스가 경쾌하고 관악기가 화려하다. 색소폰 솔로는 미국 연주자 어니 와츠가 불었다.",
+          ">유튜브의 8분짜리는 늘린 버전이다. 원곡은 4분 53초.",
+          "*",
+          "시티팝의 시작으로 자주 꼽히는 밴드는 슈가 베이브(Sugar Babe)다. 야마시타 다쓰로와 오누키 다에코가 있던 밴드로, 1975년에 싱글 ‘DOWN TOWN’과 앨범 〈SONGS〉를 냈다. 처음에는 잘 안 팔렸고 공연에서 야유도 받았다. 밴드는 이듬해 해체했다. 오누키는 1976년에 솔로 앨범 〈Grey Skies〉를 냈고, 1978년에 나온 [[〈MIGNONNE〉|af12a920f8a4256f4fe32d35]]이 세 번째 앨범이다. 야마시타는 다케우치 마리야와 결혼했고 ‘Plastic Love’를 프로듀싱했다.",
+          "이 사람들은 미국의 소울, 디스코, 재즈 퓨전을 듣고 일본어로 비슷한 음악을 만들었다. 80년대 일본은 경기가 좋아서 솜씨 좋은 연주자를 불러 스튜디오에서 오래 녹음할 수 있었다. 지금 들어도 드럼과 베이스 소리가 깔끔하다. 가사에는 밤거리, 드라이브, 바다가 자주 나온다.",
+          "앨범 표지도 한몫했다. 일러스트레이터 나가이 히로시가 그린 수영장과 야자수, 파란 하늘이 대표적이다. 오타키 에이이치의 1981년 앨범 〈A Long Vacation〉 표지가 그의 그림이다. 두 사람이 1979년에 같은 제목으로 먼저 낸 그림책이 있었다. 요즘 시티팝 플레이리스트 썸네일도 이 그림들과 많이 닮았다.",
+          "90년대 초 거품 경제가 무너질 무렵 시티팝도 인기가 식었다. 2010년대에 샘플을 찾던 인터넷 프로듀서들이 먼저 이 시절 노래를 잘라 썼고, 그다음이 ‘Plastic Love’였다. 한국의 DJ 나이트 템포도 2016년에 이 곡을 리믹스했다. 문제의 8분짜리 영상이 올라오기 한 해 전이다.",
+          "2020년에는 마쓰바라 미키의 ‘真夜中のドア〜Stay With Me’가 퍼졌다. 마쓰바라가 열아홉 살이던 1979년에 낸 데뷔곡으로, 당시 일본 차트 28위였다. 10월에 인도네시아 가수 레이니치가 부른 커버가 먼저 인기를 끌었고, 비슷한 때 틱톡에서는 일본인 엄마에게 이 노래를 틀어 주고 반응을 찍는 영상이 유행했다. 젊을 때 듣던 노래를 알아보고 반가워하는 엄마들이 나왔다. 노래는 스포티파이 글로벌 바이럴 차트 1위에 3주 가까이 있었고, 2026년 7월에는 재생 5억 회를 넘겼다. 20세기에 나온 일본 노래로는 처음이다. 마쓰바라는 2004년에 세상을 떠났다.",
+          "*",
+          "한국에서는 김현철의 1989년 데뷔 앨범이 다시 불려 나왔다. 정작 본인은 시티팝이 뭔지 몰랐다. 기자가 전화로 시티팝을 아느냐고 묻자, 그게 뭐냐며 아이스크림 이름 같다고 했다. 나중에는 일본에 있는 후배가 여기 아마추어 DJ들이 형 1집을 튼다고 알려 왔다.",
+          "2018년에는 가수 죠지가 그 앨범의 ‘오랜만에’를 새로 불렀고, 김현철은 죠지와 한 무대에 섰다. 김현철은 음악이 다시 재미있어지지 않으면 그만둘 생각으로 오래 쉬고 있었다. 그해 5월부터 악기와 컴퓨터를 다시 사들여 곡을 썼고, 2019년에 13년 만의 새 음반인 미니앨범을 냈다.",
+          "2020년에는 일본 출신 가수 유키카가 한국어 앨범 [[〈서울여자〉|fb8b07d29db0c456d7449e14]]를 냈다. 타이틀곡은 꿈을 찾아 서울에 온 사람의 이야기다. 빌보드는 이 앨범을 그해 케이팝 앨범 3위로 꼽았다. 같은 해 10월에는 프로듀서 브론즈가 [[〈Aquarium〉|7ad9d9466c4538f9ec154064]]을 냈다. 유키카도 한 곡을 불렀다.",
+          "일본에서는 RYUSENKEI가 유튜브 붐이 오기 한참 전인 2006년에 이미 [[〈TOKYO SNIPER〉|8872c759a9efc66624850732]]를 냈다. 2010년대에는 Yogee New Waves 같은 젊은 밴드들이 비슷한 소리를 들고나와 네오 시티팝으로 불렸다. 머스캣에는 옛날 시티팝과 요즘 시티팝이 같이 있으니 번갈아 들어 봐도 좋겠다."
+        ],
+        "listen": [
+          "‘Plastic Love’가 실린 앨범.",
+          "여름에 듣기 좋은 80년대 시티팝.",
+          "슈가 베이브 멤버였던 오누키 다에코의 세 번째 솔로 앨범.",
+          "일본 출신 가수가 한국어로 부른 시티팝.",
+          "한국 프로듀서 브론즈가 여러 가수와 만든 앨범."
+        ]
+      },
+      "en": {
+        "title": "The Song That Peaked at No. 86",
+        "short": "Urban Japanese pop from the mid-’70s through the ’80s that took in AOR, jazz fusion, funk and disco.",
+        "body": [
+          "On July 5, 2017, an eight-minute song appeared on YouTube. The thumbnail was a black-and-white photo of a smiling woman, and the title was Mariya Takeuchi’s “Plastic Love.” Before long the video was turning up in recommendations all over the world. Nobody has worked out why it was this song.",
+          "When it came out as a single in 1985, it reached No. 86 in Japan and sold somewhere around 10,000 copies. Variety, the album it’s on, had gone to No. 1 in 1984. The album did well and this one song got lost. By early 2021 the video had passed 50 million views.",
+          "*",
+          "The thumbnail photo comes from a different single. It was the cover of “Sweetest Music,” released in 1980, and it was taken by Los Angeles photographer Alan Levenson. When Levenson found out it was being used without permission, he filed a claim, and the video went down for a while. He dropped the claim on condition that he was credited. When “Plastic Love” was reissued in 2021, it used that very photo as its cover, and it entered the Japanese chart at No. 5.",
+          "The lyrics are about someone who, after a broken heart, treats romance as a game. You wouldn’t guess it from the music. The bass is bouncy and the horns are bright. The saxophone solo is by the American player Ernie Watts.",
+          ">The eight-minute version on YouTube is an extended one. The original runs 4:53.",
+          "*",
+          "The band most often named as the start of city pop is Sugar Babe, with Tatsuro Yamashita and Taeko Onuki. In 1975 they released the single “DOWN TOWN” and the album Songs. It didn’t sell well at first, and they were booed on stage. They split up the next year. Onuki released her solo album Grey Skies in 1976, and [[Mignonne|af12a920f8a4256f4fe32d35]], from 1978, is her third. Yamashita married Mariya Takeuchi and produced “Plastic Love.”",
+          "These musicians listened to American soul, disco and jazz fusion and made something similar in Japanese. The economy was strong in ’80s Japan, so it was possible to hire excellent players and spend a long time in the studio. The drums and bass still sound clean today. Streets at night, driving and the sea come up a lot in the lyrics.",
+          "The album covers helped too. The best known are Hiroshi Nagai’s illustrations of swimming pools, palm trees and blue skies. He painted the cover of Eiichi Ohtaki’s 1981 album A Long Vacation. The two had already made a picture book with the same title in 1979. Today’s city pop playlist thumbnails look a lot like these paintings.",
+          "City pop faded in the early ’90s, around the time Japan’s bubble economy burst. In the 2010s, internet producers looking for samples were the first to cut up songs from that era. “Plastic Love” came next. The Korean DJ Night Tempo remixed it in 2016, a year before that eight-minute video went up.",
+          "In 2020, Miki Matsubara’s “Mayonaka no Door (Stay With Me)” spread around the world. It was her debut single, released in 1979 when she was 19, and it had reached No. 28 in Japan. In October a cover by the Indonesian singer Rainych took off first. Around the same time, people on TikTok began playing the song to their Japanese mothers and filming the reaction, and the mothers lit up at a song from their youth. It stayed at No. 1 on Spotify’s Global Viral chart for close to three weeks, and in July 2026 it passed 500 million plays, the first Japanese song from the 20th century to do so. Matsubara died in 2004.",
+          "*",
+          "In Korea, people went back to Kim Hyun-chul’s 1989 debut album. He himself had no idea what city pop was. When a reporter called to ask if he’d heard of it, he said it sounded like the name of an ice cream. Later, a younger musician friend in Japan told him that amateur DJs there were playing his first album.",
+          "In 2018 the singer George recorded a new version of “It’s Been a While” from that album, and Kim joined him on stage. Kim had been away from music for years, thinking he would quit if it didn’t become fun again. That May he started buying back instruments and a computer and writing songs. In 2019 he released a mini-album, his first new record in 13 years.",
+          "In 2020 Yukika, a singer from Japan, released a Korean-language album, [[Soul Lady|fb8b07d29db0c456d7449e14]]. The title track is about someone who comes to Seoul to follow a dream. Billboard ranked it third among that year’s K-pop albums. That October the producer Bronze released [[Aquarium|7ad9d9466c4538f9ec154064]], and Yukika sings on one song.",
+          "In Japan, RYUSENKEI had already released [[TOKYO SNIPER|8872c759a9efc66624850732]] in 2006, long before the YouTube boom. In the 2010s, young bands like Yogee New Waves came along with a similar sound and were called neo city pop. Muscat has both the old and the new, so try going back and forth between them."
+        ],
+        "listen": [
+          "The album with “Plastic Love” on it.",
+          "’80s city pop that suits summer.",
+          "The third solo album by Taeko Onuki, once of Sugar Babe.",
+          "City pop sung in Korean by a singer from Japan.",
+          "Korean producer Bronze with a cast of guest singers."
+        ]
+      },
+      "ja": {
+        "title": "86位だった歌",
+        "short": "70年代半ばから80年代の日本で、AOR、フュージョン、ファンク、ディスコを日本語のポップスにした都会的な音楽。",
+        "body": [
+          "2017年7月5日、YouTubeに8分の曲が上がった。サムネイルは笑っている女性のモノクロ写真、タイトルは竹内まりやの「プラスティック・ラブ」。まもなくこの動画が、世界中の人のおすすめ欄に出はじめた。なぜこの曲が選ばれたのかは、いまもわかっていない。",
+          "1985年にシングルで出たときは、オリコン86位、売り上げは1万枚前後だった。いっぽうで、この曲が入ったアルバム『VARIETY』は1984年に1位になっている。アルバムは売れたのに、この曲だけ埋もれていたわけだ。YouTubeの再生回数は、2021年はじめに5000万回を超えた。",
+          "*",
+          "サムネイルの写真は、別のシングルのジャケットだ。1980年に出た「SWEETEST MUSIC」で、ロサンゼルスの写真家アラン・レヴェンソンが撮った。自分の写真が無断で使われていると知ったレヴェンソンが申し立てをして、動画はしばらく消えていた。彼は、撮影者の名前を載せることを条件に申し立てを取り下げた。2021年に再発された「プラスティック・ラブ」のレコードはこの写真をそのままジャケットに使い、オリコン5位で初登場した。",
+          "歌詞は、失恋してから恋愛をゲームのように楽しむようになった人の話だ。演奏だけ聴くと、そんな内容とは思わない。ベースは軽快で、ホーンは華やか。サックスのソロは、アメリカの奏者アーニー・ワッツが吹いている。",
+          ">YouTubeの8分のものは引き延ばした版。原曲は4分53秒。",
+          "*",
+          "シティポップの始まりとしてよく挙がるのが、山下達郎と大貫妙子のいたシュガー・ベイブだ。1975年にシングル「DOWN TOWN」とアルバム『SONGS』を出した。はじめはあまり売れず、ライブで野次も浴びた。バンドは翌年に解散する。大貫は1976年にソロアルバム『Grey Skies』を出し、1978年の[[『MIGNONNE』|af12a920f8a4256f4fe32d35]]が3枚目になる。山下は竹内まりやと結婚し、「プラスティック・ラブ」をプロデュースした。",
+          "この人たちはアメリカのソウル、ディスコ、フュージョンを聴き、日本語で似た音楽を作った。80年代の日本は景気がよく、腕のいい奏者を呼んで、スタジオで時間をかけて録音できた。いま聴いてもドラムとベースの音がきれいだ。歌詞には夜の街、ドライブ、海がよく出てくる。",
+          "ジャケットの力も大きかった。代表的なのは、イラストレーターの永井博が描いたプールとヤシの木と青い空だ。大滝詠一の1981年のアルバム『A LONG VACATION』のジャケットが彼の絵である。ふたりは1979年に、同じタイトルの絵本を先に出していた。いまのシティポップのプレイリストのサムネイルも、この絵によく似ている。",
+          "90年代はじめ、バブルがはじけるころにシティポップの人気も冷めた。2010年代、サンプルを探していたネットのプロデューサーたちが先にこの時代の曲を切り貼りして使い、その次が「プラスティック・ラブ」だった。韓国のDJ、Night Tempoも2016年にこの曲をリミックスしている。例の8分の動画が上がる1年前だ。",
+          "2020年には、松原みきの「真夜中のドア〜Stay With Me」が広まった。松原が19歳だった1979年のデビュー曲で、当時はオリコン28位。10月にインドネシアの歌手レイニッチのカバーが先に人気になり、同じころTikTokでは、日本人の母親にこの曲を聴かせて反応を撮る動画がはやった。若いころに聴いた歌だと気づいて喜ぶ母親たちが映っていた。曲はSpotifyのグローバル・バイラルチャートで3週間近く1位に立ち、2026年7月には再生5億回を超えた。20世紀に出た日本の曲としてははじめてだ。松原は2004年に亡くなっている。",
+          "*",
+          "韓国では、キム・ヒョンチョルの1989年のデビューアルバムが再び聴かれるようになった。当の本人は、シティポップが何か知らなかった。記者が電話で知っているかと聞くと、それは何だ、アイスクリームの名前みたいだと答えた。のちに日本にいる後輩から、こっちのアマチュアDJがヒョン（兄さん）の1枚目をかけていると連絡が来た。",
+          "2018年には、歌手のジョージ（George）がそのアルバムの「久しぶりに（오랜만에）」を歌い直し、キム・ヒョンチョルも一緒にステージに立った。キム・ヒョンチョルは、音楽がまた楽しくならなければやめるつもりで、長く休んでいた。その年の5月から楽器とパソコンを買い直して曲を書き、2019年に13年ぶりの新作となるミニアルバムを出した。",
+          "2020年には、日本出身の歌手YUKIKAが韓国語のアルバム[[『ソウル女子（서울여자）』|fb8b07d29db0c456d7449e14]]を出した。表題曲は、夢を追ってソウルに来た人の話だ。ビルボードはこのアルバムを、その年のK-POPアルバム3位に選んだ。同じ年の10月には、プロデューサーのBronzeが[[『Aquarium』|7ad9d9466c4538f9ec154064]]を出し、YUKIKAも1曲歌っている。",
+          "日本では、流線形がYouTubeのブームよりずっと前の2006年に[[『TOKYO SNIPER』|8872c759a9efc66624850732]]を出していた。2010年代にはYogee New Wavesのような若いバンドが似た音で現れ、ネオ・シティポップと呼ばれた。Muscatには昔のシティポップといまのシティポップが両方あるので、交互に聴いてみるのもいい。"
+        ],
+        "listen": [
+          "「プラスティック・ラブ」が入ったアルバム。",
+          "夏に聴きたい80年代シティポップ。",
+          "シュガー・ベイブにいた大貫妙子の3枚目のソロアルバム。",
+          "日本出身の歌手が韓国語で歌うシティポップ。",
+          "韓国のプロデューサーBronzeが、いろいろな歌手と作ったアルバム。"
+        ]
+      },
+      "zh-tw": {
+        "title": "只拿過第86名的歌",
+        "short": "70年代中期到80年代的日本，把 AOR、融合爵士、放克和迪斯可化為日語流行歌的都會音樂。",
+        "body": [
+          "2017年7月5日，YouTube 上出現了一首8分鐘的歌。縮圖是一位微笑女子的黑白照片，標題是竹內瑪莉亞的〈Plastic Love〉。沒過多久，這支影片開始出現在全世界的推薦清單裡。為什麼偏偏是這首歌，至今沒有人知道。",
+          "1985年以單曲發行時，它在日本排行榜只到第86名，賣了一萬張上下。收錄這首歌的專輯《VARIETY》，1984年卻拿下第一名。專輯賣得很好，只有這首歌被埋沒了。到2021年初，YouTube 播放次數已經超過五千萬。",
+          "*",
+          "縮圖照片其實是另一張單曲的封面：1980年的〈Sweetest Music〉，由洛杉磯攝影師 Alan Levenson 拍攝。他發現照片未經同意被使用後提出申訴，影片一度下架。後來他以標註攝影師姓名為條件撤回申訴。2021年重新發行的〈Plastic Love〉唱片，乾脆就用這張照片當封面，並以第5名進入日本排行榜。",
+          "歌詞寫的是一個失戀之後，把戀愛當成遊戲的人。光聽伴奏，很難想到是這樣的內容。貝斯輕快，管樂華麗。薩克斯風獨奏由美國樂手 Ernie Watts 吹奏。",
+          ">YouTube 上的8分鐘版是加長版。原曲是4分53秒。",
+          "*",
+          "最常被視為城市流行起點的樂團是 Sugar Babe，成員有山下達郎和大貫妙子。1975年，他們發行了單曲〈DOWN TOWN〉和專輯《SONGS》。一開始賣得不好，演出時還被喝倒采，隔年就解散了。大貫妙子在1976年推出個人專輯《Grey Skies》，1978年的[[《MIGNONNE》|af12a920f8a4256f4fe32d35]]是她的第三張。山下達郎後來和竹內瑪莉亞結婚，並製作了〈Plastic Love〉。",
+          "這些人聽美國的靈魂樂、迪斯可和融合爵士，再用日語做出相近的音樂。80年代的日本經濟很好，請得起技術精湛的樂手，也能在錄音室裡慢慢錄。現在聽來，鼓和貝斯的聲音依然乾淨。歌詞裡常出現夜晚的街道、兜風和海。",
+          "專輯封面也有功勞。最具代表性的是插畫家永井博筆下的泳池、棕櫚樹和藍天。大瀧詠一1981年的專輯《A LONG VACATION》封面就是他畫的。兩人在1979年就先出過一本同名繪本。現在城市流行播放清單的縮圖，也和這些畫很像。",
+          "90年代初泡沫經濟破滅前後，城市流行也退燒了。2010年代，在網路上找取樣素材的製作人先把這個年代的歌剪來使用，接著才輪到〈Plastic Love〉。韓國 DJ Night Tempo 在2016年也混音過這首歌，比那支8分鐘影片早了一年。",
+          "2020年，松原美紀的〈真夜中のドア〜Stay With Me〉傳遍各地。這是她1979年19歲時的出道曲，當年在日本排到第28名。10月，印尼歌手 Rainych 的翻唱先紅了起來。差不多同一時間，TikTok 上流行把這首歌放給日本媽媽聽，再拍下她們的反應。影片裡的媽媽認出年輕時聽過的歌，都很開心。這首歌在 Spotify 全球病毒榜上當了將近三週的第一名，2026年7月播放次數突破五億，是第一首做到的20世紀日本歌曲。松原美紀已於2004年去世。",
+          "*",
+          "在韓國，大家重新聽起金賢哲（김현철）1989年的首張專輯。他本人卻不知道什麼是城市流行。記者打電話問他聽過沒有，他說那是什麼，聽起來像冰淇淋的名字。後來在日本的後輩告訴他，那邊的業餘 DJ 正在放他的第一張專輯。",
+          "2018年，歌手 George（죠지）重新演唱了那張專輯裡的〈好久不見（오랜만에）〉，金賢哲也和他同台演出。金賢哲原本想，如果音樂不再變得有趣就不做了，因此休息了很久。那年5月起，他重新買回樂器和電腦開始寫歌，2019年推出迷你專輯，是他睽違13年的新作。",
+          "2020年，日本出身的歌手 YUKIKA 推出韓語專輯[[《首爾女子（서울여자）》|fb8b07d29db0c456d7449e14]]。同名歌曲寫的是為了夢想來到首爾的人。《告示牌》把它選為當年 K-pop 專輯第三名。同年10月，製作人 Bronze 發行了[[《Aquarium》|7ad9d9466c4538f9ec154064]]，YUKIKA 也唱了其中一首。",
+          "在日本，流線形早在 YouTube 熱潮之前的2006年，就發行了[[《TOKYO SNIPER》|8872c759a9efc66624850732]]。2010年代，Yogee New Waves 等年輕樂團帶著相近的聲音出現，被稱為新城市流行。Muscat 上新舊兩種城市流行都有，不妨輪流聽聽看。"
+        ],
+        "listen": [
+          "收錄〈Plastic Love〉的專輯。",
+          "適合夏天聽的80年代城市流行。",
+          "前 Sugar Babe 成員大貫妙子的第三張個人專輯。",
+          "日本出身的歌手用韓語唱的城市流行。",
+          "韓國製作人 Bronze 與多位歌手合作的專輯。"
+        ]
+      }
+    },
+    "albums": {
+      "87828495cbe9ed95f3fee3f6": {
+        "title": "VARIETY (30th Anniversary Edition)",
+        "artist": "Mariya Takeuchi",
+        "year": "1984"
+      },
+      "cfd93d36fe2365f9436587d1": {
+        "title": "Timely!!",
+        "artist": "Anri",
+        "year": "1983"
+      },
+      "af12a920f8a4256f4fe32d35": {
+        "title": "MIGNONNE",
+        "artist": "Taeko Onuki",
+        "year": "1978"
+      },
+      "fb8b07d29db0c456d7449e14": {
+        "title": "서울여자",
+        "artist": "유키카",
+        "year": "2020"
+      },
+      "7ad9d9466c4538f9ec154064": {
+        "title": "Aquarium",
+        "artist": "Bronze, Hoody",
+        "year": "2020"
+      },
+      "8872c759a9efc66624850732": {
+        "title": "TOKYO SNIPER",
+        "artist": "RYUSENKEI",
+        "year": "2006"
+      }
+    }
+  }
+}

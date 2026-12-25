@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import type { Where } from 'payload'
-import { CardGrid, Chip } from '@/components/ui'
+import { GenreReadCard } from '@/components/GenreReadCard'
+import { ArticleCard, Chip } from '@/components/ui'
 import {
   LANG_CODE,
   LANG_HTML,
@@ -16,10 +18,14 @@ import {
 } from '@/lib/data'
 import { idOf } from '@/lib/studio'
 import { seriesFor } from '@/lib/series'
+import { genreReadSlugs } from '@/lib/genreReads'
 
 export const metadata: Metadata = { title: 'Articles', alternates: { canonical: '/articles' } }
 
 const PER_PAGE = 12
+// 장르 읽기 글은 발행일 순서와 상관없이 글 세 개마다 하나씩 사이에 끼워요 (카드에 날짜도 적지 않아요)
+const READ_TYPE = 'genre'
+const READ_EVERY = 3
 
 type SP = Promise<{ type?: string; genre?: string; page?: string; sort?: string; lang?: string }>
 
@@ -33,7 +39,8 @@ const DESC: Record<(typeof FOREIGN)[number], [string, string]> = {
 
 export default async function ArticlesPage({ searchParams }: { searchParams: SP }) {
   const sp = await searchParams
-  const type = TYPE_ORDER.includes(sp.type as never) ? sp.type : undefined
+  const onlyReads = sp.type === READ_TYPE
+  const type = onlyReads || TYPE_ORDER.includes(sp.type as never) ? sp.type : undefined
   const genres = await getArticleGenres()
   const genre = genres.find((g) => g.slug === sp.genre)
   const page = Math.max(1, Number(sp.page) || 1)
@@ -42,7 +49,9 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
   const counts = await translationCounts()
 
   let res: { docs: Awaited<ReturnType<typeof findArticles>>['docs']; totalDocs: number }
-  if (lang) {
+  if (onlyReads) {
+    res = { docs: [], totalDocs: 0 }
+  } else if (lang) {
     // 이 언어 번역이 아직 없으면 영어판으로, 영어판도 없으면 전체 글로
     if (!counts[lang]) redirect(lang !== 'en' && counts.en ? '/articles?lang=en' : '/articles')
     let all = await findTranslations(lang)
@@ -57,7 +66,22 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
     res = await findArticles({ where: and.length ? { and } : undefined, limit: PER_PAGE * page, sort })
   }
   const langs = FOREIGN.filter((l) => counts[l])
-  const series = type ? seriesFor(type as never) : null
+  // 다른 종류를 골랐을 땐 빼고, 장르를 골랐으면 그 장르 글만
+  const reads = type && !onlyReads ? [] : genreReadSlugs().filter((s) => !genre || s === genre.slug)
+  const total = res.totalDocs + reads.length
+  const cards: ReactNode[] = []
+  let nextRead = 0
+  const addRead = () => {
+    const slug = reads[nextRead++]
+    cards.push(<GenreReadCard key={`read-${slug}`} slug={slug} lang={lang || 'ko'} />)
+  }
+  res.docs.forEach((a, i) => {
+    cards.push(<ArticleCard key={a.id} article={a} index={i} />)
+    if ((i + 1) % READ_EVERY === 0 && nextRead < reads.length) addRead()
+  })
+  // 글이 모자라 못 끼운 것은 마지막 쪽 끝에
+  if (res.docs.length >= res.totalDocs) while (nextRead < reads.length) addRead()
+  const series = type && !onlyReads ? seriesFor(type as never) : null
 
   const qs = (patch: Record<string, string | undefined>) => {
     const p = new URLSearchParams()
@@ -72,7 +96,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
       <section className="page-title wrap">
         <h1 className="page-title__h">
           <span className="display-lg">Articles</span>
-          <sup className="label">{res.totalDocs}</sup>
+          <sup className="label">{total}</sup>
         </h1>
         {lang ? (
           <p className="muted page-title__desc" lang={LANG_HTML[lang as ArticleLang]}>
@@ -117,6 +141,9 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
                 {TYPE_LABEL[t]}
               </Chip>
             ))}
+            <Chip href={qs({ type: READ_TYPE })} active={onlyReads}>
+              Genre
+            </Chip>
           </div>
           <div className="filter-bar__right">
             <details className="dropdown">
@@ -153,7 +180,11 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
 
       <section className="wrap section">
         <div lang={lang ? LANG_HTML[lang as ArticleLang] : undefined}>
-          <CardGrid articles={res.docs} empty={lang ? 'No articles yet.' : '조건에 맞는 글이 아직 없습니다.'} />
+          {cards.length ? (
+            <div className="card-grid">{cards}</div>
+          ) : (
+            <p className="empty">{lang ? 'No articles yet.' : '조건에 맞는 글이 아직 없습니다.'}</p>
+          )}
         </div>
         {res.totalDocs > res.docs.length ? (
           <div className="pagination">
@@ -161,7 +192,7 @@ export default async function ArticlesPage({ searchParams }: { searchParams: SP 
               <span>더 보기</span>
             </Link>
             <p className="label">
-              {res.docs.length} / {res.totalDocs}
+              {cards.length} / {total}
             </p>
           </div>
         ) : null}

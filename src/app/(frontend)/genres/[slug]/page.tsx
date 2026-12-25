@@ -3,8 +3,11 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { AlbumGrid } from '@/components/AlbumGrid'
 import { ArtistRow } from '@/components/ArtistRow'
+import { GenreRead } from '@/components/GenreRead'
 import { ArrowLink, CardGrid, Chip, SectionHeader } from '@/components/ui'
 import { articleCountFor, artistsByGenre, findArticles, findPickAlbums, getGenre, pickCountForGenre, relatedGenres } from '@/lib/data'
+import { genreReadAlternates } from '@/lib/genreReadMeta'
+import { getGenreRead } from '@/lib/genreReads'
 
 type Params = Promise<{ slug: string }>
 type SP = Promise<{ page?: string; sort?: string }>
@@ -14,7 +17,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params
   const g = await getGenre(decodeURIComponent(slug))
   return g
-    ? { title: g.name, description: g.description || undefined, alternates: { canonical: `/genres/${g.slug}` } }
+    ? { title: g.name, description: g.description || undefined, alternates: {
+          canonical: `/genres/${g.slug}`,
+          ...(getGenreRead(g.slug || '') ? { languages: genreReadAlternates(g.slug || '') } : {}),
+        },
+      }
     : {}
 }
 
@@ -34,6 +41,7 @@ export default async function GenrePage({ params, searchParams }: { params: Para
     artistsByGenre(genre.id),
     findArticles({ where: { genres: { in: [genre.id] } }, limit: 6 }),
   ])
+  const read = getGenreRead(genre.slug || '')
   const counts = await Promise.all(artists.docs.map((a) => articleCountFor('artists', a.id)))
   const href = (o: { sort?: string; page?: number }) => {
     const p = new URLSearchParams()
@@ -76,6 +84,8 @@ export default async function GenrePage({ params, searchParams }: { params: Para
           </div>
         ) : null}
       </section>
+
+      {read ? <GenreRead read={read} slug={genre.slug || ''} lang="ko" fold /> : null}
 
       <section className="wrap section">
         <SectionHeader title="Albums" right={<span className="muted">{albums.totalDocs}</span>} />

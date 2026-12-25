@@ -4,6 +4,8 @@ import config from '@payload-config'
 import { siteUrl } from '@/lib/spotify'
 import { liveWhere } from '@/lib/live'
 import { SERIES } from '@/lib/series'
+import { READ_LANGS, genreReadHref, genreReadSlugs, getGenreRead } from '@/lib/genreReads'
+import { genreReadAlternates } from '@/lib/genreReadMeta'
 
 const HREFLANG: Record<string, string> = { ko: 'ko', ja: 'ja', en: 'en', 'zh-tw': 'zh-TW' }
 
@@ -104,8 +106,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...genres.docs.map((d) => ({
       url: `${base}/genres/${enc(d.slug)}`,
       lastModified: d.updatedAt,
-      priority: 0.4,
+      priority: getGenreRead(d.slug || '') ? 0.7 : 0.4,
+      ...(getGenreRead(d.slug || '') ? { alternates: { languages: genreReadAlternates(d.slug || '', base) } } : {}),
     })),
+    // 장르 읽기 번역판
+    ...genreReadSlugs().flatMap((slug) =>
+      READ_LANGS.filter((l) => l !== 'ko').map((l) => ({
+        url: `${base}${genreReadHref(slug, l)}`,
+        priority: 0.7,
+        alternates: { languages: genreReadAlternates(slug, base) },
+      })),
+    ),
     ...picks.docs.map((d) => ({
       url: `${base}/picks/${d.id}`,
       lastModified: d.updatedAt,
