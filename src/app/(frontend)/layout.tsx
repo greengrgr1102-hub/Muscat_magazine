@@ -25,7 +25,15 @@ export async function generateMetadata(): Promise<Metadata> {
       ?.trim()
       .replace(/^.*verification[=:]\s*/i, '')
       .replace(/["'<>]/g, '') || undefined
-  const naver = clean(settings?.naverVerification)
+  // 네이버 확인 코드도 여러 개를 같이 달아요 — 새 주소(www.muscat-mag.co) 사이트 코드는 항상 두고,
+  // 관리자 화면 칸의 코드(옛 주소 사이트 등)를 더해요.
+  const naver = [
+    ...new Set(
+      ['3c3eb6ef07fcd3fe2d41750a37d0222af4ee9eeb', clean(settings?.naverVerification)].filter(
+        (x): x is string => Boolean(x),
+      ),
+    ),
+  ]
   const pub = adsensePub(settings?.adsenseId)
   // 구글 확인 코드는 여러 개를 같이 달아요 — 옛 주소(vercel.app) 속성의 처음 코드는 항상 두고,
   // 관리자 화면 칸에 넣은 코드(새 주소 속성 등, 쉼표·줄바꿈으로 여러 개, 메타태그 통째로 붙여도 됨)를 더해요.
@@ -73,7 +81,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     verification: {
       google,
-      other: naver ? { 'naver-site-verification': naver } : undefined,
+      other: { 'naver-site-verification': naver },
     },
     // 애드센스 사이트 소유 확인용 메타 태그
     other: pub ? { 'google-adsense-account': `ca-${pub}` } : undefined,
