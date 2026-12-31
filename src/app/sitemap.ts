@@ -111,7 +111,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: d.updatedAt,
       priority: 0.6,
     })),
-    ...genres.docs.map((d) => ({
+    ...genres.docs
+      .filter((d) => getGenreRead(d.slug || '')) // 장르 읽기 글이 있는 장르만
+      .map((d) => ({
       url: `${base}/genres/${enc(d.slug)}`,
       lastModified: d.updatedAt,
       priority: getGenreRead(d.slug || '') ? 0.7 : 0.4,

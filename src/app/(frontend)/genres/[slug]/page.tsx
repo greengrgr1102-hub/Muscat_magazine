@@ -8,6 +8,7 @@ import { ArrowLink, CardGrid, Chip, SectionHeader } from '@/components/ui'
 import { articleCountFor, artistsByGenre, findArticles, findPickAlbums, getGenre, pickCountForGenre, relatedGenres } from '@/lib/data'
 import { genreReadAlternates } from '@/lib/genreReadMeta'
 import { getGenreRead, readTitle } from '@/lib/genreReads'
+import { NOINDEX } from '@/lib/indexable'
 
 type Params = Promise<{ slug: string }>
 type SP = Promise<{ page?: string; sort?: string }>
@@ -25,6 +26,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
       canonical: `/genres/${g.slug}`,
       ...(read ? { languages: genreReadAlternates(g.slug || '') } : {}),
     },
+    // 장르 읽기 글이 없는(한 줄 설명과 곡 목록뿐인) 장르는 검색에 올리지 않아요 (사이트에서는 그대로)
+    ...(read ? {} : { robots: NOINDEX }),
   }
 }
 
