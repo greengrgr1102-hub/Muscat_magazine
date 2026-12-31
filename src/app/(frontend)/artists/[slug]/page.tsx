@@ -30,6 +30,7 @@ import {
 } from '@/lib/data'
 import type { Artist, Pick } from '@/payload-types'
 import { ArtistNews } from '@/components/ArtistNews'
+import { NOINDEX, artistHasWriting } from '@/lib/indexable'
 import { hasStudio, postsFor } from '@/lib/studio'
 import { ArtistMusic } from '@/components/ArtistMusic'
 import { FollowButton } from '@/components/FollowButton'
@@ -42,11 +43,16 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params
   const a = await getArtist(decodeURIComponent(slug))
   if (!a) return {}
+  // 소개 글도, 연결된 글(인터뷰 등)도 없는 아티스트는 검색에 올리지 않아요 (사이트에서는 그대로)
+  const writing =
+    artistHasWriting(a) ||
+    (await findArticles({ where: { artists: { in: [a.id] } }, limit: 1 })).totalDocs > 0
   return {
     title: a.name,
     description: a.noteHeadline || undefined,
     alternates: { canonical: `/artists/${encodeURIComponent(a.slug || slug)}` },
     openGraph: { siteName: 'Muscat Magazine', title: a.name },
+    ...(writing ? {} : { robots: NOINDEX }),
   }
 }
 

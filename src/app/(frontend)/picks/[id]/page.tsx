@@ -7,6 +7,7 @@ import { ArrowLink, SectionHeader } from '@/components/ui'
 import { ViewTracker } from '@/components/Track'
 import { AddButton } from '@/components/AddButton'
 import { albumKeyOf, asGenres, getPick, similarPicks } from '@/lib/data'
+import { NOINDEX, pickHasWriting } from '@/lib/indexable'
 
 type Params = Promise<{ id: string }>
 
@@ -19,6 +20,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     description: pick.comment || "머스캣 매거진 Editor's Picks",
     alternates: { canonical: `/picks/${pick.id}` },
     openGraph: { siteName: 'Muscat Magazine', title },
+    // 에디터 코멘트가 없는 곡은 검색에 올리지 않아요 (사이트에서는 그대로)
+    ...(pickHasWriting(pick) ? {} : { robots: NOINDEX }),
   }
 }
 

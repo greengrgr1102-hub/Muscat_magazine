@@ -6,6 +6,7 @@ import { liveWhere } from '@/lib/live'
 import { SERIES } from '@/lib/series'
 import { READ_LANGS, genreReadHref, genreReadSlugs, getGenreRead } from '@/lib/genreReads'
 import { genreReadAlternates } from '@/lib/genreReadMeta'
+import { artistHasWriting, pickHasWriting } from '@/lib/indexable'
 
 const HREFLANG: Record<string, string> = { ko: 'ko', ja: 'ja', en: 'en', 'zh-tw': 'zh-TW' }
 
@@ -21,13 +22,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       where: liveWhere(),
       limit: 2000,
       depth: 0,
-      select: { slug: true, updatedAt: true, lang: true, translationOf: true },
+      select: { slug: true, updatedAt: true, lang: true, translationOf: true, artists: true },
     }),
     payload.find({
       collection: 'artists',
       limit: 2000,
       depth: 0,
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, note: true, noteHeadline: true },
     }),
     payload.find({
       collection: 'genres',
@@ -35,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       depth: 0,
       select: { slug: true, updatedAt: true },
     }),
-    payload.find({ collection: 'picks', limit: 2000, depth: 0, select: { updatedAt: true } }),
+    payload.find({ collection: 'picks', limit: 5000, depth: 0, select: { updatedAt: true, comment: true } }),
     payload.find({
       collection: 'playlists',
       limit: 200,
@@ -53,6 +54,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   ])
   const enc = (s?: string | null) => encodeURIComponent(s || '')
+  // 직접 쓴 글이 있는 페이지만 검색엔진에 알려요 (곡: 에디터 코멘트, 아티스트: 소개 글이나 연결된 글)
+  const writtenArtists = new Set<number>()
+  for (const d of articles.docs)
+    for (const x of (d.artists as unknown[] | null | undefined) || [])
+      writtenArtists.add(Number(x && typeof x === 'object' ? (x as { id: unknown }).id : x))
+  const artistDocs = artists.docs.filter((d) => artistHasWriting(d) || writtenArtists.has(Number(d.id)))
+  const pickDocs = picks.docs.filter((d) => pickHasWriting(d))
   const artistSlug = new Map(artists.docs.map((a) => [a.id, a.slug]))
   // 번역 글은 원문이 공개된 뒤에만 (예약 중인 원문의 번역은 빼요)
   const liveIds = new Set(articles.docs.map((d) => String(d.id)))
@@ -98,7 +106,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
       ...alternatesFor(d),
     })),
-    ...artists.docs.map((d) => ({
+    ...artistDocs.map((d) => ({
       url: `${base}/artists/${enc(d.slug)}`,
       lastModified: d.updatedAt,
       priority: 0.6,
@@ -117,7 +125,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         alternates: { languages: genreReadAlternates(slug, base) },
       })),
     ),
-    ...picks.docs.map((d) => ({
+    ...pickDocs.map((d) => ({
       url: `${base}/picks/${d.id}`,
       lastModified: d.updatedAt,
       priority: 0.5,
