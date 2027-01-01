@@ -20,6 +20,20 @@ const EN_NAME: Record<string, string> = {
   산만한시선: 'Sanmanhan Siseon',
   최제니: 'Jenny Choi',
   '생활의 설계': 'Seikatsu no Sekkei',
+  서문근희: 'Seomun Geunhee',
+  // evenif 멤버 (인터뷰 답한 사람 이름)
+  박준영: 'Park Junyoung',
+  민지선: 'Min Jiseon',
+  박성호: 'Park Sungho',
+}
+
+/** 외국어 글에서 한글 이름 대신 쓸 이름: 아티스트의 다른 표기(nameAlt)가 한글이 아니면 그것, 아니면 위 영어 이름 */
+export function nameFor(name: string, lang?: Lang, alt?: string | null): string {
+  if (!name || !lang || lang === 'ko' || !HANGUL.test(name)) return name
+  const en = EN_NAME[name.trim()]
+  if (en && lang !== 'ja') return en
+  if (alt && !HANGUL.test(alt)) return alt
+  return en || name
 }
 
 // 「사진 제공: 이름」·「사진: 이름」 → 기사 언어로

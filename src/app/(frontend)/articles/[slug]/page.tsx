@@ -6,6 +6,7 @@ import { RichText } from '@/components/RichText'
 import { ViewTracker } from '@/components/Track'
 import { AnswerListen } from '@/components/AnswerListen'
 import { listenFromRichText } from '@/lib/listen'
+import { nameFor } from '@/lib/mediaText'
 import { seriesFor } from '@/lib/series'
 import { ArrowLink, Caption, CardGrid, Chip, Icon, Img, ListenLinks, SectionHeader, articleHref } from '@/components/ui'
 import type { Article, User } from '@/payload-types'
@@ -18,6 +19,7 @@ import {
   asMedia,
   formatDate,
   getArticle,
+  inLang,
   langVersions,
   nextArticle,
   originalOf,
@@ -94,7 +96,10 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const base = originalOf(found) ?? article
   const lang = found.lang || 'ko'
 
-  const [related, next, versions] = await Promise.all([relatedArticles(base), nextArticle(base), langVersions(found)])
+  const [rel0, next0, versions] = await Promise.all([relatedArticles(base), nextArticle(base), langVersions(found)])
+  // 외국어 글이면 관련 글·다음 글도 같은 언어 번역이 있으면 그걸로
+  const [relDocs, [next]] = await Promise.all([inLang(rel0.docs, lang), inLang([next0], lang)])
+  const related = { ...rel0, docs: relDocs }
   const artists = asArtists(article.artists)
   const author = typeof article.author === 'object' ? (article.author as User | null) : null
   const isPlaylist = article.type === 'playlist'
@@ -104,7 +109,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
     ['Category', TYPE_LABEL[article.type]],
     ['Published', formatDate(article.publishedAt)],
   ]
-  if (author?.name) metaInfo.push(['Editor', author.name])
+  if (author?.name) metaInfo.push(['Editor', nameFor(author.name, lang)])
   if (artists.length)
     metaInfo.push([
       'Artists',
@@ -112,7 +117,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
         {artists.map((ar, i) => (
           <span key={ar.id}>
             <Link href={`/artists/${ar.slug}`} className="underline">
-              {ar.name}
+              {nameFor(ar.name, lang, ar.nameAlt)}
             </Link>
             {i < artists.length - 1 ? ', ' : ''}
           </span>
@@ -121,9 +126,19 @@ export default async function ArticlePage({ params }: { params: Params }) {
     ])
 
   const meta = [formatDate(article.publishedAt)]
-  if (isPlaylist && article.tracks?.length) meta.push(`${article.tracks.length}곡`)
-  if (article.type === 'release' && article.releases?.length) meta.push(`이번 주 ${article.releases.length}건`)
-  if (article.readingTime) meta.push(`읽는 시간 ${article.readingTime}분`)
+  const n = (ko: string, en: string, ja: string, zh: string) => (lang === 'en' ? en : lang === 'ja' ? ja : lang === 'zh-tw' ? zh : ko)
+  if (isPlaylist && article.tracks?.length) {
+    const c = article.tracks.length
+    meta.push(n(`${c}곡`, `${c} tracks`, `${c}曲`, `${c} 首`))
+  }
+  if (article.type === 'release' && article.releases?.length) {
+    const c = article.releases.length
+    meta.push(n(`이번 주 ${c}건`, `${c} this week`, `今週 ${c}件`, `本週 ${c} 張`))
+  }
+  if (article.readingTime) {
+    const m = article.readingTime
+    meta.push(n(`읽는 시간 ${m}분`, `${m} min read`, `読了時間 ${m}分`, `閱讀時間 ${m} 分鐘`))
+  }
 
   return (
     <article lang={lang !== 'ko' ? LANG_HTML[lang] : undefined}>
@@ -302,8 +317,11 @@ function InterviewBody({ article }: { article: Article }) {
     }
   }
   const faceFor = (speaker?: string | null): Face | null => {
-    if (speaker?.trim()) return members.get(norm(speaker)) || { name: speaker.trim() }
-    return band ? { name: band.name, img: thumbOf(band.face || band.photo) } : null
+    if (speaker?.trim()) {
+      const f = members.get(norm(speaker)) || { name: speaker.trim() }
+      return { ...f, name: nameFor(f.name, article.lang) }
+    }
+    return band ? { name: nameFor(band.name, article.lang, band.nameAlt), img: thumbOf(band.face || band.photo) } : null
   }
   return (
     <>

@@ -613,6 +613,25 @@ export async function relatedArticles(article: Article, limit = 3) {
   return { docs: [...res.docs, ...more.docs], sameArtist: false }
 }
 
+/** 외국어 글에서 보여 줄 목록: 같은 언어 번역이 있는 글은 번역으로 바꿔요 */
+export async function inLang<T extends Article | null>(docs: T[], lang?: string | null): Promise<T[]> {
+  const ids = docs.filter(Boolean).map((d) => (d as Article).id)
+  if (!lang || lang === 'ko' || !ids.length) return docs
+  const payload = await getClient()
+  const res = await payload.find({
+    collection: 'articles',
+    where: { and: [published(), { lang: { equals: lang } }, { translationOf: { in: ids } }] },
+    depth: 1,
+    limit: ids.length * 2,
+  })
+  const byOrig = new Map<number, Article>()
+  for (const d of res.docs) {
+    const o = typeof d.translationOf === 'object' ? d.translationOf?.id : d.translationOf
+    if (o != null && !byOrig.has(o)) byOrig.set(o, withOriginalDefaults(d))
+  }
+  return docs.map((d) => (d && byOrig.get((d as Article).id)) || d) as T[]
+}
+
 export async function nextArticle(article: Article) {
   const res = await findArticles({
     where: { publishedAt: { less_than: article.publishedAt } },
