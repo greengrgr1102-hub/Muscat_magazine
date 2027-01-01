@@ -19,6 +19,7 @@ const EN_NAME: Record<string, string> = {
   변정아: 'Byun Jeonga',
   산만한시선: 'Sanmanhan Siseon',
   최제니: 'Jenny Choi',
+  '생활의 설계': 'Seikatsu no Sekkei',
 }
 
 // 「사진 제공: 이름」·「사진: 이름」 → 기사 언어로
