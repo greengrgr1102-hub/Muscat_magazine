@@ -21,6 +21,7 @@ const EN_NAME: Record<string, string> = {
   최제니: 'Jenny Choi',
   '생활의 설계': 'Seikatsu no Sekkei',
   서문근희: 'Seomun Geunhee',
+  녹음: 'Nokeum',
   // evenif 멤버 (인터뷰 답한 사람 이름)
   박준영: 'Park Junyoung',
   민지선: 'Min Jiseon',
