@@ -27,10 +27,18 @@ const EN_NAME: Record<string, string> = {
   박성호: 'Park Sungho',
 }
 
+// 일본어 글에서는 한국 사람 이름을 가타카나로 (없으면 영어 이름)
+const JA_NAME: Record<string, string> = {
+  박준영: 'パク・ジュニョン',
+  민지선: 'ミン・ジソン',
+  박성호: 'パク・ソンホ',
+}
+
 /** 외국어 글에서 한글 이름 대신 쓸 이름: 아티스트의 다른 표기(nameAlt)가 한글이 아니면 그것, 아니면 위 영어 이름 */
 export function nameFor(name: string, lang?: Lang, alt?: string | null): string {
   if (!name || !lang || lang === 'ko' || !HANGUL.test(name)) return name
   const en = EN_NAME[name.trim()]
+  if (lang === 'ja' && JA_NAME[name.trim()]) return JA_NAME[name.trim()]
   if (en && lang !== 'ja') return en
   if (alt && !HANGUL.test(alt)) return alt
   return en || name
